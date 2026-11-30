@@ -4,6 +4,9 @@ import remarkGfm from "remark-gfm";
 
 // 해설 파일에 textFormat: "markdown"이 있을 때만 쓴다. 코드·목록·표·굵게를 표시하며,
 // 해설 안의 HTML은 실행하지 않고(react-markdown 기본값) 그림은 대체 글자만 보여 준다.
+// 해설은 "0~9", "0~255"처럼 ~를 범위 표시로 쓴다. GFM 기본값은 ~ 하나로도 취소선을 만들므로 끈다(~~ 두 개만 취소선).
+const remarkPlugins: [[typeof remarkGfm, { singleTilde: boolean }]] = [[remarkGfm, { singleTilde: false }]];
+
 const shared: Components = {
   strong: ({ children }) => <strong className="font-bold text-slate-950 dark:text-white">{children}</strong>,
   // 인라인 코드는 사이트 공통 code 스타일(app/globals.css)을 따른다. 그 규칙은 레이어 밖이라 클래스로 못 덮으므로,
@@ -45,7 +48,7 @@ const shared: Components = {
 export function ExplanationMarkdownBlock({ text, className }: { text: string; className?: string }) {
   return (
     <div className={`min-w-0 space-y-2 [overflow-wrap:break-word] ${className ?? ""}`}>
-      <Markdown remarkPlugins={[remarkGfm]} components={shared}>
+      <Markdown remarkPlugins={remarkPlugins} components={shared}>
         {text}
       </Markdown>
     </div>
@@ -55,7 +58,7 @@ export function ExplanationMarkdownBlock({ text, className }: { text: string; cl
 /** 표 칸·구별 포인트·관계 설명처럼 한 줄 안에 들어가는 자리에 쓴다. 문단 태그를 만들지 않는다. */
 export function ExplanationMarkdownInline({ text }: { text: string }) {
   return (
-    <Markdown remarkPlugins={[remarkGfm]} components={{ ...shared, p: ({ children }: { children?: ReactNode }) => <>{children}</> }}>
+    <Markdown remarkPlugins={remarkPlugins} components={{ ...shared, p: ({ children }: { children?: ReactNode }) => <>{children}</> }}>
       {text}
     </Markdown>
   );

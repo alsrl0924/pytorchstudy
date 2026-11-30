@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pytorch-study-app/pytorch-question-bank.schema.json",
+  "title": "PyTorch·CNN question bank (public/data/question-bank.json)",
+  "description": "Built by scripts/build-question-bank.py. Rules: docs/QUESTION_BANK_RULES.md (project section). exams/clusters exist only so the shared template tools run.",
+  "type": "object",
+  "required": ["meta", "parts", "sections", "contexts", "exams", "clusters", "questions"],
+  "$defs": {
+    "id": { "type": "string", "pattern": "^q\\d{3}$" },
+    "clusterId": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+  },
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["examId", "examName", "generatedAt", "sourceFile", "sourceLabel", "questions", "choice", "short"],
+      "properties": {
+        "examId": { "const": "pytorch-cnn" },
+        "examName": { "type": "string" },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "sourceFile": { "type": "string" },
+        "sourceLabel": { "type": "string" },
+        "questions": { "type": "integer" },
+        "choice": { "type": "integer" },
+        "short": { "type": "integer" },
+        "outputPrediction": { "type": "integer" },
+        "calculation": { "type": "integer" }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": { "type": "object", "required": ["id", "title"], "properties": { "id": { "type": "integer" }, "title": { "type": "string" } } }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "part", "title"],
+        "properties": { "id": { "type": "string", "pattern": "^\\d-\\d{1,2}$" }, "part": { "type": "integer" }, "title": { "type": "string" } }
+      }
+    },
+    "contexts": {
+      "type": "array",
+      "description": "본문 blocks cut verbatim from the PDF layout text (source-data/contexts.json).",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "page", "kind", "text"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "page": { "type": "integer" },
+          "kind": { "enum": ["code", "table"] },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "exams": { "type": "array", "maxItems": 0 },
+    "clusters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "subject", "representativeId", "occurrenceIds"],
+        "properties": {
+          "id": { "$ref": "#/$defs/clusterId" },
+          "subject": { "type": "string" },
+          "representativeId": { "$ref": "#/$defs/id" },
+          "occurrenceIds": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "#/$defs/id" } }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "clusterId", "number", "part", "section", "subject", "kind", "type", "stem", "options", "sourceExplanation", "sourceFile", "page"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "clusterId": { "$ref": "#/$defs/clusterId" },
+          "number": { "type": "integer", "minimum": 1 },
+          "part": { "type": "integer" },
+          "section": { "type": "string" },
+          "subject": { "type": "string" },
+          "kind": { "enum": ["선다형", "출력 예측", "계산"] },
+          "type": { "enum": ["choice", "short"] },
+          "stem": { "type": "string", "description": "Verbatim (spacing from the PDF)." },
+          "code": { "type": "string", "description": "Verbatim code or matrix block of the question." },
+          "ref": {
+            "type": "object",
+            "description": "본문 context or previous question the stem points to.",
+            "properties": { "context": { "type": "string" }, "question": { "$ref": "#/$defs/id" } }
+          },
+          "options": { "type": "array", "items": { "type": "string" }, "description": "4 for choice, empty for short." },
+          "answer": { "type": "integer", "minimum": 1, "maximum": 4, "description": "Choice only." },
+          "answerText": { "type": "string", "description": "Short only, verbatim from appendix 2." },
+          "answerParts": {
+            "type": "array",
+            "description": "Short only: answerText split for grading (' / ' or (가)(나)(다)).",
+            "items": { "type": "object", "required": ["label", "text"], "properties": { "label": { "type": ["string", "null"] }, "text": { "type": "string" } } }
+          },
+          "sourceExplanation": { "type": "string", "description": "Appendix 2 explanation, verbatim." },
+          "sourceFile": { "type": "string" },
+          "page": { "type": "integer" }
+        },
+        "allOf": [
+          { "if": { "properties": { "type": { "const": "choice" } } }, "then": { "required": ["answer"], "properties": { "options": { "minItems": 4, "maxItems": 4 } } } },
+          { "if": { "properties": { "type": { "const": "short" } } }, "then": { "required": ["answerText", "answerParts"], "properties": { "options": { "maxItems": 0 } } } }
+        ]
+      }
+    }
+  }
+}

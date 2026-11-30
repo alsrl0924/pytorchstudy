@@ -1,0 +1,47 @@
+{
+  "clusterId": "ba5d23981366a43f",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 ③ 장치가 달라 오류가 발생한다입니다. 텐서끼리 연산하려면 둘이 같은 장치에 있어야 합니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "텐서는 만들어질 때 CPU 또는 GPU(`cuda`) 중 한 장치의 메모리에 놓입니다. 일반적인 텐서끼리의 연산은 같은 장치에서만 이루어지므로 `x`(GPU)와 `y`(CPU)를 `x + y`로 더하면 PyTorch가 어느 쪽으로 맞추지 않고 오류를 냅니다.",
+      "같은 장치로 옮긴 뒤 계산해야 합니다. 예를 들어 `y.to(x.device)`로 `y`를 `x`와 같은 장치로 옮기면 `x + y`가 계산됩니다."
+    ]
+  },
+  "options": [
+    {
+      "verdict": "X",
+      "text": "PyTorch는 CPU 텐서를 GPU로 자동으로 옮겨 맞춰 주지 않습니다. 직접 옮겨야 합니다."
+    },
+    {
+      "verdict": "X",
+      "text": "GPU 텐서가 CPU로 자동 변환되어 계산되는 것도 아닙니다. 장치가 다르면 오류가 납니다."
+    },
+    {
+      "verdict": "O",
+      "text": "GPU 텐서와 CPU 텐서는 장치가 달라 직접 연산할 수 없고, `x + y`는 오류를 일으킵니다."
+    },
+    {
+      "verdict": "X",
+      "text": "장치가 달라도 오류 없이 값이 0인 텐서가 나오는 일은 없습니다. 연산 자체가 거부됩니다."
+    }
+  ],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q13",
+      "실행 확인 없음: answer-verification.json의 notRun (GPU가 필요한 문항, 이 PC의 검증 환경은 CPU뿐)",
+      "PyTorch 문서 CUDA semantics (https://docs.pytorch.org/docs/2.15/notes/cuda.html): \"any attempts to launch ops on tensors spread across different devices will raise an error\" 및 copy-like 메서드 to()/cuda()가 예외라는 문장 확인. 이 문장은 GPU 간 연산 맥락이며 CPU-GPU 혼합 오류를 직접 명시하지는 않고, 0차원 CPU 스칼라 예외 여부는 열람한 부분에서 확인하지 못해 설명에 '일반적인 텐서끼리'로 범위를 한정함",
+      "정답 키 의심 없음: 교재 정답 ③은 문서 설명과 모순되지 않음"
+    ],
+    "checkedOccurrences": [
+      "q013"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

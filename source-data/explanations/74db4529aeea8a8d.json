@@ -1,0 +1,31 @@
+{
+  "clusterId": "74db4529aeea8a8d",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `torch.float16` / `torch.int16` / `torch.int64`입니다. `half()`는 16비트 실수, `short()`는 16비트 정수, `long()`은 64비트 정수로 바꿉니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`FloatTensor`로 만든 텐서는 32비트 실수입니다. 각 메서드는 원래 텐서는 그대로 두고 자료형을 바꾼 새 텐서를 돌려주며, 이름과 비트 수를 짝지어 외우면 됩니다. `half`는 32비트의 절반인 16비트 실수입니다.",
+      "1. `ft.half().dtype`는 16비트 실수이므로 `torch.float16`입니다.\n2. `ft.short().dtype`는 16비트 정수이므로 `torch.int16`입니다.\n3. `ft.long().dtype`는 64비트 정수이므로 `torch.int64`입니다.",
+      "```\ntorch.float16\ntorch.int16\ntorch.int64\n```"
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q11",
+      "PyTorch 실행 확인: answer-verification.json q011 (torch 2.15.0+cpu): torch.float16 / torch.int16 / torch.int64 일치",
+      "PyTorch 문서 tensor_attributes (https://docs.pytorch.org/docs/2.15/tensor_attributes.html): torch.float16=torch.half(16비트 실수), torch.int16=torch.short(16비트 정수), torch.int64=torch.long(64비트 정수), torch.float32=torch.float 확인 (Tensor.half/short/long 개별 문서 페이지는 열리지 않아 확인하지 못함)",
+      "정답 키 의심 없음: 교재 정답과 공식 문서의 자료형 표가 일치"
+    ],
+    "checkedOccurrences": [
+      "q011"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

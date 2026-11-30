@@ -1,0 +1,863 @@
+{
+  "summary": {
+    "torch": "2.15.0+cpu",
+    "python": "3.14.7",
+    "checked": 92,
+    "match": 92,
+    "mismatch": [],
+    "notRun": [
+      "q001",
+      "q002",
+      "q003",
+      "q004",
+      "q005",
+      "q013",
+      "q016",
+      "q040",
+      "q044",
+      "q052",
+      "q058",
+      "q060",
+      "q064",
+      "q077",
+      "q079",
+      "q087",
+      "q109",
+      "q110"
+    ],
+    "notRunReason": "concept questions without runnable behavior, or behavior needing a GPU (q013) or uninitialized memory (q005)"
+  },
+  "results": [
+    {
+      "id": "q006",
+      "number": 6,
+      "kind": "출력 예측",
+      "code": "x = torch.tensor([3, 2.3]); result = str(x.dtype)",
+      "expected": "torch.float32",
+      "actual": "torch.float32",
+      "status": "match"
+    },
+    {
+      "id": "q007",
+      "number": 7,
+      "kind": "출력 예측",
+      "code": "x = torch.zeros(4, 2, dtype=torch.long); result = str(x.dtype)",
+      "expected": "torch.int64",
+      "actual": "torch.int64",
+      "status": "match"
+    },
+    {
+      "id": "q008",
+      "number": 8,
+      "kind": "출력 예측",
+      "code": "x = torch.tensor([3, 2.3]); x = x.new_ones(2, 4, dtype=torch.double); result = f'{x.shape} / {x.dtype}'",
+      "expected": "torch.Size([2, 4]) / torch.float64",
+      "actual": "torch.Size([2, 4]) / torch.float64",
+      "status": "match"
+    },
+    {
+      "id": "q009",
+      "number": 9,
+      "kind": "선다형",
+      "code": "v = torch.rand(1_000_000); observed = f'min {v.min().item():.6f}, max {v.max().item():.6f}'; ok = bool(v.max() < 1 and v.min() >= 0)",
+      "expectedOption": 4,
+      "observed": "min 0.000000, max 0.999999",
+      "status": "match"
+    },
+    {
+      "id": "q010",
+      "number": 10,
+      "kind": "출력 예측",
+      "code": "result = repr(torch.FloatTensor([1.7, -1.7]).int())",
+      "expected": "tensor([ 1, -1], dtype=torch.int32)",
+      "actual": "tensor([ 1, -1], dtype=torch.int32)",
+      "status": "match"
+    },
+    {
+      "id": "q011",
+      "number": 11,
+      "kind": "출력 예측",
+      "code": "ft = torch.FloatTensor([1, 2, 3]); result = f'{ft.half().dtype} / {ft.short().dtype} / {ft.long().dtype}'",
+      "expected": "torch.float16 / torch.int16 / torch.int64",
+      "actual": "torch.float16 / torch.int16 / torch.int64",
+      "status": "match"
+    },
+    {
+      "id": "q012",
+      "number": 12,
+      "kind": "선다형",
+      "code": "e = raises(lambda: torch.randn(2).item()); observed = str(e); ok = bool(e and e.startswith('RuntimeError'))",
+      "expectedOption": 4,
+      "observed": "RuntimeError: a Tensor with 2 elements cannot be converted to Scalar",
+      "status": "match"
+    },
+    {
+      "id": "q014",
+      "number": 14,
+      "kind": "출력 예측",
+      "code": "t0 = torch.tensor(0); result = f'{t0.ndim} / {t0.shape}'",
+      "expected": "0 / torch.Size([])",
+      "actual": "0 / torch.Size([])",
+      "status": "match"
+    },
+    {
+      "id": "q015",
+      "number": 15,
+      "kind": "출력 예측",
+      "code": "t = torch.tensor([[1, 2, 3], [4, 5, 6]]); result = f'{t.ndim} / {t.shape}'",
+      "expected": "2 / torch.Size([2, 3])",
+      "actual": "2 / torch.Size([2, 3])",
+      "status": "match"
+    },
+    {
+      "id": "q017",
+      "number": 17,
+      "kind": "선다형",
+      "code": "x = torch.randn(2, 4); observed = f'size()={x.size()}, shape={x.shape}, type={type(x.shape).__name__}'; ok = x.size() == x.shape and isinstance(x.shape, torch.Size)",
+      "expectedOption": 1,
+      "observed": "size()=torch.Size([2, 4]), shape=torch.Size([2, 4]), type=Size",
+      "status": "match"
+    },
+    {
+      "id": "q018",
+      "number": 18,
+      "kind": "출력 예측",
+      "code": "a = torch.tensor([[-0.8, 0.3]]); result = repr(torch.clamp(a, -0.5, 0.5))",
+      "expected": "tensor([[-0.5000, 0.3000]])",
+      "actual": "tensor([[-0.5000,  0.3000]])",
+      "status": "match"
+    },
+    {
+      "id": "q019",
+      "number": 19,
+      "kind": "출력 예측",
+      "code": "result = repr(torch.floor(torch.tensor([-0.8, 0.3])))",
+      "expected": "tensor([-1., 0.])",
+      "actual": "tensor([-1.,  0.])",
+      "status": "match"
+    },
+    {
+      "id": "q020",
+      "number": 20,
+      "kind": "출력 예측",
+      "code": "x = torch.tensor([[1., 7., 3.], [4., 2., 9.]]); v, i = x.max(dim=0); result = f'values = {v.tolist()} / indices = {i.tolist()}'",
+      "expected": "values = [4., 7., 9.] / indices = [1, 0, 1]",
+      "actual": "values = [4.0, 7.0, 9.0] / indices = [1, 0, 1]",
+      "status": "match"
+    },
+    {
+      "id": "q021",
+      "number": 21,
+      "kind": "출력 예측",
+      "code": "x = torch.tensor([[1., 7., 3.], [4., 2., 9.]]); v, i = x.max(dim=1); result = f'values = {v.tolist()} / indices = {i.tolist()}'",
+      "expected": "values = [7., 9.] / indices = [1, 2]",
+      "actual": "values = [7.0, 9.0] / indices = [1, 2]",
+      "status": "match"
+    },
+    {
+      "id": "q022",
+      "number": 22,
+      "kind": "출력 예측",
+      "code": "x = torch.tensor([[1., 2.], [3., 4.]]); y = torch.tensor([[0., 1.], [1., 0.]]); result = f'{(x * y).tolist()} / {torch.matmul(x, y).tolist()}'",
+      "expected": "[[0., 2.], [3., 0.]] / [[2., 1.], [4., 3.]]",
+      "actual": "[[0.0, 2.0], [3.0, 0.0]] / [[2.0, 1.0], [4.0, 3.0]]",
+      "status": "match"
+    },
+    {
+      "id": "q023",
+      "number": 23,
+      "kind": "출력 예측",
+      "code": "x = torch.tensor([1., 2.]); y = torch.tensor([10., 20.]); y.add_(x); result = f'{x!r} / {y!r}'",
+      "expected": "tensor([1., 2.]) / tensor([11., 22.])",
+      "actual": "tensor([1., 2.]) / tensor([11., 22.])",
+      "status": "match"
+    },
+    {
+      "id": "q024",
+      "number": 24,
+      "kind": "출력 예측",
+      "code": "x = torch.Tensor([[1, 2], [3, 4]]); result = f'{x[:, 1]!r} / {x[1, :]!r}'",
+      "expected": "tensor([2., 4.]) / tensor([3., 4.])",
+      "actual": "tensor([2., 4.]) / tensor([3., 4.])",
+      "status": "match"
+    },
+    {
+      "id": "q025",
+      "number": 25,
+      "kind": "출력 예측",
+      "code": "x = torch.randn(4, 5); result = f'{size(x.view(20))} / {size(x.view(5, -1))} / {size(x.view(-1, 10))}'",
+      "expected": "(20) / (5, 4) / (2, 10)",
+      "actual": "(20,) / (5, 4) / (2, 10)",
+      "status": "match"
+    },
+    {
+      "id": "q026",
+      "number": 26,
+      "kind": "선다형",
+      "code": "e = raises(lambda: torch.randn(4, 5).view(3, -1)); observed = str(e); ok = bool(e and e.startswith('RuntimeError'))",
+      "expectedOption": 4,
+      "observed": "RuntimeError: shape '[3, -1]' is invalid for input of size 20",
+      "status": "match"
+    },
+    {
+      "id": "q027",
+      "number": 27,
+      "kind": "출력 예측",
+      "code": "t = torch.rand(3, 3); result = f'{t.unsqueeze(dim=0).shape} / {t.unsqueeze(dim=2).shape} / {torch.rand(2, 1, 3, 1).squeeze().shape}'",
+      "expected": "torch.Size([1, 3, 3]) / torch.Size([3, 3, 1]) / torch.Size([2, 3])",
+      "actual": "torch.Size([1, 3, 3]) / torch.Size([3, 3, 1]) / torch.Size([2, 3])",
+      "status": "match"
+    },
+    {
+      "id": "q028",
+      "number": 28,
+      "kind": "출력 예측",
+      "code": "x = torch.FloatTensor([1, 4]); y = torch.FloatTensor([2, 5]); z = torch.FloatTensor([3, 6]); result = str(torch.stack([x, y, z]).shape)",
+      "expected": "torch.Size([3, 2])",
+      "actual": "torch.Size([3, 2])",
+      "status": "match"
+    },
+    {
+      "id": "q029",
+      "number": 29,
+      "kind": "출력 예측",
+      "code": "a = torch.rand(1, 3, 3); b = torch.rand(1, 3, 3); result = f'{size(torch.cat((a, b), dim=1))} / {size(torch.cat((a, b), dim=2))}'",
+      "expected": "(1, 6, 3) / (1, 3, 6)",
+      "actual": "(1, 6, 3) / (1, 3, 6)",
+      "status": "match"
+    },
+    {
+      "id": "q030",
+      "number": 30,
+      "kind": "출력 예측",
+      "code": "tensor = torch.rand(3, 6); c = torch.chunk(tensor, 3, dim=1); s = torch.split(tensor, 3, dim=1); result = f'chunk: {len(c)}조각, 각 {size(c[0])} / split: {len(s)}조각, 각 {size(s[0])}'",
+      "expected": "chunk: 3조각, 각 (3, 2) / split: 2조각, 각 (3, 3)",
+      "actual": "chunk: 3조각, 각 (3, 2) / split: 2조각, 각 (3, 3)",
+      "status": "match"
+    },
+    {
+      "id": "q031",
+      "number": 31,
+      "kind": "출력 예측",
+      "code": "a = torch.ones(3); b = a.numpy(); a.add_(1); result = str(b)",
+      "expected": "[2. 2. 2.]",
+      "actual": "[2. 2. 2.]",
+      "status": "match"
+    },
+    {
+      "id": "q032",
+      "number": 32,
+      "kind": "출력 예측",
+      "code": "a = torch.randn(3, 3); a = a * 3; result = str(a.requires_grad)",
+      "expected": "False",
+      "actual": "False",
+      "status": "match"
+    },
+    {
+      "id": "q033",
+      "number": 33,
+      "kind": "출력 예측",
+      "code": "x = torch.ones(3, 3, requires_grad=True); result = str(x.grad_fn)",
+      "expected": "None",
+      "actual": "None",
+      "status": "match"
+    },
+    {
+      "id": "q034",
+      "number": 34,
+      "kind": "계산",
+      "code": "x = torch.ones(2, 2, requires_grad=True); z = x * x; out = z.mean(); out.backward(); result = f'{x.grad[0, 0].item()} ({x.grad!r})'",
+      "expected": "0.5 (tensor([[0.5, 0.5], [0.5, 0.5]]))",
+      "actual": "0.5 (tensor([[0.5000, 0.5000],\n        [0.5000, 0.5000]]))",
+      "status": "match"
+    },
+    {
+      "id": "q035",
+      "number": 35,
+      "kind": "계산",
+      "code": "a = torch.ones(2, 2, requires_grad=True); b = a + 2; c = b ** 2; out = c.mean(); out.backward(); result = str(a.grad.unique().item())",
+      "expected": "1.5",
+      "actual": "1.5",
+      "status": "match"
+    },
+    {
+      "id": "q036",
+      "number": 36,
+      "kind": "출력 예측",
+      "code": "a = torch.ones(2, 2, requires_grad=True); b = a + 2; c = b ** 2; out = c.mean(); out.backward(); result = str(b.grad)",
+      "expected": "None",
+      "actual": "None",
+      "status": "match",
+      "warnings": [
+        "The .grad attribute of a Tensor that is not a leaf Tensor is being accessed. Its .grad attribute won't be populated during autograd.backward(). If you indeed wa"
+      ]
+    },
+    {
+      "id": "q037",
+      "number": 37,
+      "kind": "계산",
+      "code": "x = torch.tensor(3., requires_grad=True); y = x ** 2; y.backward(); y = x ** 2; y.backward(); result = str(x.grad.item())",
+      "expected": "12",
+      "actual": "12.0",
+      "status": "match"
+    },
+    {
+      "id": "q038",
+      "number": 38,
+      "kind": "출력 예측",
+      "code": "x = torch.randn(3, requires_grad=True)\nwith torch.no_grad():\n    r = (x ** 2).requires_grad\nresult = str(r)",
+      "expected": "False",
+      "actual": "False",
+      "status": "match"
+    },
+    {
+      "id": "q039",
+      "number": 39,
+      "kind": "선다형",
+      "code": "x = torch.randn(3, requires_grad=True); y = x.detach(); observed = f'requires_grad={y.requires_grad}, equal={bool(x.eq(y).all())}'; ok = (not y.requires_grad) and bool(x.eq(y).all())",
+      "expectedOption": 2,
+      "observed": "requires_grad=False, equal=True",
+      "status": "match"
+    },
+    {
+      "id": "q041",
+      "number": 41,
+      "kind": "계산",
+      "code": "px = torch.tensor([0., 51., 255.]) / 255; n = (px - 0.5) / 0.5; result = ' / '.join(f'{v:.1f}' for v in n.tolist())",
+      "expected": "−1.0 / −0.6 / 1.0",
+      "actual": "-1.0 / -0.6 / 1.0",
+      "status": "match"
+    },
+    {
+      "id": "q042",
+      "number": 42,
+      "kind": "출력 예측",
+      "code": "# MNIST itself is not downloaded: a dataset of 1x28x28 images (the MNIST image shape) stands in.\nds = TensorDataset(torch.zeros(64, 1, 28, 28), torch.zeros(64, dtype=torch.long)); images, labels = next(iter(DataLoader(ds, batch_size=8, shuffle=True))); result = f'{images.shape} / {labels.shape}'",
+      "expected": "torch.Size([8, 1, 28, 28]) / torch.Size([8])",
+      "actual": "torch.Size([8, 1, 28, 28]) / torch.Size([8])",
+      "status": "match"
+    },
+    {
+      "id": "q043",
+      "number": 43,
+      "kind": "계산",
+      "code": "loader = DataLoader(TensorDataset(torch.zeros(60000, 1)), batch_size=128); last = list(loader)[-1][0]; result = f'{len(loader)}개 / {len(last)}장'",
+      "expected": "469개 / 96장",
+      "actual": "469개 / 96장",
+      "status": "match"
+    },
+    {
+      "id": "q045",
+      "number": 45,
+      "kind": "출력 예측",
+      "code": "m = nn.Linear(20, 30); output = m(torch.randn(128, 20)); result = str(output.size())",
+      "expected": "torch.Size([128, 30])",
+      "actual": "torch.Size([128, 30])",
+      "status": "match"
+    },
+    {
+      "id": "q046",
+      "number": 46,
+      "kind": "계산",
+      "code": "result = f'{numel(nn.Linear(20, 30))}개'",
+      "expected": "630개",
+      "actual": "630개",
+      "status": "match"
+    },
+    {
+      "id": "q047",
+      "number": 47,
+      "kind": "계산",
+      "code": "c = nn.Conv2d(3, 20, 5); result = f'{size(c.weight)} / {numel(c)}개'",
+      "expected": "(20, 3, 5, 5) / 1,520개",
+      "actual": "(20, 3, 5, 5) / 1520개",
+      "status": "match"
+    },
+    {
+      "id": "q048",
+      "number": 48,
+      "kind": "출력 예측",
+      "code": "inputs = torch.randn(4, 3, 28, 28); layer = nn.Conv2d(3, 20, 5, 1); output = F.relu(layer(inputs)); result = str(output.shape)",
+      "expected": "torch.Size([4, 20, 24, 24])",
+      "actual": "torch.Size([4, 20, 24, 24])",
+      "status": "match"
+    },
+    {
+      "id": "q049",
+      "number": 49,
+      "kind": "출력 예측",
+      "code": "output = nn.Conv2d(1, 20, 5)(torch.randn(1, 1, 28, 28)); result = str(F.max_pool2d(output, 2, 2).shape)",
+      "expected": "torch.Size([1, 20, 12, 12])",
+      "actual": "torch.Size([1, 20, 12, 12])",
+      "status": "match"
+    },
+    {
+      "id": "q050",
+      "number": 50,
+      "kind": "선다형",
+      "code": "s = F.softmax(torch.randn(1, 10), dim=1).sum().item(); observed = f'sum={s:.6f}'; ok = abs(s - 1) < 1e-5",
+      "expectedOption": 2,
+      "observed": "sum=1.000000",
+      "status": "match"
+    },
+    {
+      "id": "q051",
+      "number": 51,
+      "kind": "선다형",
+      "code": "c = nn.Conv2d(1, 20, 5); e = raises(lambda: c.weight.numpy()); w = c.weight.detach().numpy(); observed = f'without detach: {e}; with detach: {w.shape}'; ok = bool(e) and w.shape == (20, 1, 5, 5)",
+      "expectedOption": 2,
+      "observed": "without detach: RuntimeError: Can't call numpy() on Tensor that requires grad. Use tensor.detach().numpy() instead.; with detach: (20, 1, 5, 5)",
+      "status": "match"
+    },
+    {
+      "id": "q053",
+      "number": 53,
+      "kind": "출력 예측",
+      "code": "class Model(nn.Module):\n    def __init__(self, inputs):\n        super(Model, self).__init__()\n        self.layer = nn.Linear(inputs, 1)\n        self.activation = nn.Sigmoid()\n    def forward(self, x):\n        x = self.layer(x)\n        x = self.activation(x)\n        return x\nmodel = Model(1)\nresult = f'{len(list(model.children()))} / {len(list(model.modules()))}'",
+      "expected": "2 / 3",
+      "actual": "2 / 3",
+      "status": "match"
+    },
+    {
+      "id": "q054",
+      "number": 54,
+      "kind": "계산",
+      "code": "m = nn.Sequential(nn.Linear(784, 128), nn.ReLU(), nn.Linear(128, 10)); result = f'{numel(m):,}개'",
+      "expected": "101,770개",
+      "actual": "101,770개",
+      "status": "match"
+    },
+    {
+      "id": "q055",
+      "number": 55,
+      "kind": "계산",
+      "code": "class Model(nn.Module):\n    def __init__(self):\n        super(Model, self).__init__()\n        self.layer1 = nn.Sequential(\n            nn.Conv2d(in_channels=3, out_channels=64, kernel_size=5),\n            nn.ReLU(inplace=True),\n            nn.MaxPool2d(2))\n        self.layer2 = nn.Sequential(\n            nn.Conv2d(in_channels=64, out_channels=30, kernel_size=5),\n            nn.ReLU(inplace=True),\n            nn.MaxPool2d(2))\n        self.layer3 = nn.Sequential(\n            nn.Linear(in_features=30*5*5, out_features=10, bias=True))\n    def forward(self, x):\n        x = self.layer1(x)\n        x = self.layer2(x)\n        x = x.view(x.shape[0], -1)\n        x = self.layer3(x)\n        return x\nmodel = Model()\nx = torch.randn(1, 3, 32, 32); a = model.layer1(x); b = model.layer2(a); result = f'{size(a)} / {size(b)}'",
+      "expected": "(1, 64, 14, 14) / (1, 30, 5, 5)",
+      "actual": "(1, 64, 14, 14) / (1, 30, 5, 5)",
+      "status": "match"
+    },
+    {
+      "id": "q056",
+      "number": 56,
+      "kind": "선다형",
+      "code": "class Model(nn.Module):\n    def __init__(self):\n        super(Model, self).__init__()\n        self.layer1 = nn.Sequential(\n            nn.Conv2d(in_channels=3, out_channels=64, kernel_size=5),\n            nn.ReLU(inplace=True),\n            nn.MaxPool2d(2))\n        self.layer2 = nn.Sequential(\n            nn.Conv2d(in_channels=64, out_channels=30, kernel_size=5),\n            nn.ReLU(inplace=True),\n            nn.MaxPool2d(2))\n        self.layer3 = nn.Sequential(\n            nn.Linear(in_features=30*5*5, out_features=10, bias=True))\n    def forward(self, x):\n        x = self.layer1(x)\n        x = self.layer2(x)\n        x = x.view(x.shape[0], -1)\n        x = self.layer3(x)\n        return x\nmodel = Model()\ne = raises(lambda: model(torch.randn(1, 3, 28, 28))); observed = str(e); ok = bool(e and 'mat1 and mat2' in e)",
+      "expectedOption": 2,
+      "observed": "RuntimeError: addmm: mat1 and mat2 shapes cannot be multiplied (1x480 and 750x10)",
+      "status": "match"
+    },
+    {
+      "id": "q057",
+      "number": 57,
+      "kind": "선다형",
+      "code": "class Broken(nn.Module):\n    def __init__(self):\n        self.layer = nn.Linear(1, 1)\ne = raises(Broken); observed = str(e); ok = bool(e) and 'before Module.__init__' in e",
+      "expectedOption": 1,
+      "observed": "AttributeError: cannot assign module before Module.__init__() call",
+      "status": "match"
+    },
+    {
+      "id": "q059",
+      "number": 59,
+      "kind": "계산",
+      "code": "result = str(nn.MSELoss()(torch.tensor([2., 4.]), torch.tensor([1., 1.])).item())",
+      "expected": "5",
+      "actual": "5.0",
+      "status": "match"
+    },
+    {
+      "id": "q061",
+      "number": 61,
+      "kind": "계산",
+      "code": "w = nn.Parameter(torch.tensor([2.0])); opt = optim.SGD([w], lr=0.1); w.grad = torch.tensor([0.5]); opt.step(); result = f'{w.item():.2f}'",
+      "expected": "1.95",
+      "actual": "1.95",
+      "status": "match"
+    },
+    {
+      "id": "q062",
+      "number": 62,
+      "kind": "계산",
+      "code": "w = nn.Parameter(torch.zeros(1)); opt = optim.SGD([w], lr=0.1); sch = optim.lr_scheduler.StepLR(opt, step_size=10, gamma=0.1)\nfor _ in range(25):\n    opt.step(); sch.step()\nresult = f\"{opt.param_groups[0]['lr']:.3g}\"",
+      "expected": "0.001",
+      "actual": "0.001",
+      "status": "match"
+    },
+    {
+      "id": "q063",
+      "number": 63,
+      "kind": "계산",
+      "code": "acc = (torch.tensor([1] * 7 + [0] * 3) == 1).float().mean().item(); result = f'{acc:.1f} ({acc * 100:.0f}%)'",
+      "expected": "0.7 (70%)",
+      "actual": "0.7 (70%)",
+      "status": "match"
+    },
+    {
+      "id": "q065",
+      "number": 65,
+      "kind": "선다형",
+      "code": "lin = nn.Linear(1, 1); before = lin.weight.detach().clone(); loss = lin(torch.ones(1, 1)).sum(); loss.backward(); observed = f'weight unchanged={torch.equal(before, lin.weight.detach())}, grad set={lin.weight.grad is not None}'; ok = torch.equal(before, lin.weight.detach()) and lin.weight.grad is not None",
+      "expectedOption": 2,
+      "observed": "weight unchanged=True, grad set=True",
+      "status": "match"
+    },
+    {
+      "id": "q066",
+      "number": 66,
+      "kind": "선다형",
+      "code": "lin = nn.Linear(1, 1)\nfor _ in range(2):\n    lin(torch.ones(1, 1)).sum().backward()\nobserved = f'weight.grad after 2 backward() = {lin.weight.grad.item()} (1 per step)'; ok = lin.weight.grad.item() == 2.0",
+      "expectedOption": 1,
+      "observed": "weight.grad after 2 backward() = 2.0 (1 per step)",
+      "status": "match"
+    },
+    {
+      "id": "q067",
+      "number": 67,
+      "kind": "계산",
+      "code": "X = torch.randn(100, 1) * 10\ny = X + 3 * torch.randn(100, 1)\nclass LinearRegressionModel(nn.Module):\n    def __init__(self):\n        super(LinearRegressionModel, self).__init__()\n        self.linear = nn.Linear(1, 1)\n    def forward(self, x):\n        return self.linear(x)\nmodel = LinearRegressionModel()\ncriterion = nn.MSELoss()\noptimizer = optim.SGD(model.parameters(), lr=0.001)\nresult = f'{size(model(X))} / {numel(model)}개'",
+      "expected": "(100, 1) / 2개",
+      "actual": "(100, 1) / 2개",
+      "status": "match"
+    },
+    {
+      "id": "q068",
+      "number": 68,
+      "kind": "출력 예측",
+      "code": "printed = []\nfor epoch in range(100):\n    if epoch % 10 == 0:\n        printed.append(epoch + 1)\nresult = ', '.join(map(str, printed))",
+      "expected": "1, 11, 21, 31, 41, 51, 61, 71, 81, 91",
+      "actual": "1, 11, 21, 31, 41, 51, 61, 71, 81, 91",
+      "status": "match"
+    },
+    {
+      "id": "q069",
+      "number": 69,
+      "kind": "계산",
+      "code": "class NeuralNet(nn.Module):\n    def __init__(self):\n        super(NeuralNet, self).__init__()\n        self.conv1 = nn.Conv2d(1, 6, 3)\n        self.conv2 = nn.Conv2d(6, 16, 3)\n        self.fc1 = nn.Linear(16 * 5 * 5, 120)\n        self.fc2 = nn.Linear(120, 84)\n        self.fc3 = nn.Linear(84, 10)\n    def forward(self, x):\n        x = F.max_pool2d(F.relu(self.conv1(x)), (2, 2))\n        x = F.max_pool2d(F.relu(self.conv2(x)), 2)\n        x = x.view(-1, self.num_flat_features(x))\n        x = F.relu(self.fc1(x))\n        x = F.relu(self.fc2(x))\n        x = self.fc3(x)\n        return x\n    def num_flat_features(self, x):\n        size = x.size()[1:]\n        num_features = 1\n        for s in size:\n            num_features *= s\n        return num_features\nnet = NeuralNet()\nx = torch.randn(1, 1, 28, 28); a = net.conv1(x); b = F.max_pool2d(F.relu(a), (2, 2)); c = net.conv2(b); d = F.max_pool2d(F.relu(c), 2); result = ' → '.join(size(t) for t in (a, b, c, d))",
+      "expected": "(1, 6, 26, 26) → (1, 6, 13, 13) → (1, 16, 11, 11) → (1, 16, 5, 5)",
+      "actual": "(1, 6, 26, 26) → (1, 6, 13, 13) → (1, 16, 11, 11) → (1, 16, 5, 5)",
+      "status": "match"
+    },
+    {
+      "id": "q070",
+      "number": 70,
+      "kind": "계산",
+      "code": "class NeuralNet(nn.Module):\n    def __init__(self):\n        super(NeuralNet, self).__init__()\n        self.conv1 = nn.Conv2d(1, 6, 3)\n        self.conv2 = nn.Conv2d(6, 16, 3)\n        self.fc1 = nn.Linear(16 * 5 * 5, 120)\n        self.fc2 = nn.Linear(120, 84)\n        self.fc3 = nn.Linear(84, 10)\n    def forward(self, x):\n        x = F.max_pool2d(F.relu(self.conv1(x)), (2, 2))\n        x = F.max_pool2d(F.relu(self.conv2(x)), 2)\n        x = x.view(-1, self.num_flat_features(x))\n        x = F.relu(self.fc1(x))\n        x = F.relu(self.fc2(x))\n        x = self.fc3(x)\n        return x\n    def num_flat_features(self, x):\n        size = x.size()[1:]\n        num_features = 1\n        for s in size:\n            num_features *= s\n        return num_features\nnet = NeuralNet()\nresult = f'{numel(net):,}개'",
+      "expected": "60,074개",
+      "actual": "60,074개",
+      "status": "match"
+    },
+    {
+      "id": "q071",
+      "number": 71,
+      "kind": "출력 예측",
+      "code": "class NeuralNet(nn.Module):\n    def __init__(self):\n        super(NeuralNet, self).__init__()\n        self.conv1 = nn.Conv2d(1, 6, 3)\n        self.conv2 = nn.Conv2d(6, 16, 3)\n        self.fc1 = nn.Linear(16 * 5 * 5, 120)\n        self.fc2 = nn.Linear(120, 84)\n        self.fc3 = nn.Linear(84, 10)\n    def forward(self, x):\n        x = F.max_pool2d(F.relu(self.conv1(x)), (2, 2))\n        x = F.max_pool2d(F.relu(self.conv2(x)), 2)\n        x = x.view(-1, self.num_flat_features(x))\n        x = F.relu(self.fc1(x))\n        x = F.relu(self.fc2(x))\n        x = self.fc3(x)\n        return x\n    def num_flat_features(self, x):\n        size = x.size()[1:]\n        num_features = 1\n        for s in size:\n            num_features *= s\n        return num_features\nnet = NeuralNet()\nparams = list(net.parameters()); result = f'{len(params)} / {params[0].size()}'",
+      "expected": "10 / torch.Size([6, 1, 3, 3])",
+      "actual": "10 / torch.Size([6, 1, 3, 3])",
+      "status": "match"
+    },
+    {
+      "id": "q072",
+      "number": 72,
+      "kind": "출력 예측",
+      "code": "class NeuralNet(nn.Module):\n    def __init__(self):\n        super(NeuralNet, self).__init__()\n        self.conv1 = nn.Conv2d(1, 6, 3)\n        self.conv2 = nn.Conv2d(6, 16, 3)\n        self.fc1 = nn.Linear(16 * 5 * 5, 120)\n        self.fc2 = nn.Linear(120, 84)\n        self.fc3 = nn.Linear(84, 10)\n    def forward(self, x):\n        x = F.max_pool2d(F.relu(self.conv1(x)), (2, 2))\n        x = F.max_pool2d(F.relu(self.conv2(x)), 2)\n        x = x.view(-1, self.num_flat_features(x))\n        x = F.relu(self.fc1(x))\n        x = F.relu(self.fc2(x))\n        x = self.fc3(x)\n        return x\n    def num_flat_features(self, x):\n        size = x.size()[1:]\n        num_features = 1\n        for s in size:\n            num_features *= s\n        return num_features\nnet = NeuralNet()\nresult = str(net(torch.randn(5, 1, 28, 28)).shape)",
+      "expected": "torch.Size([5, 10])",
+      "actual": "torch.Size([5, 10])",
+      "status": "match"
+    },
+    {
+      "id": "q073",
+      "number": 73,
+      "kind": "출력 예측",
+      "code": "printed = []\nfor i in range(469):\n    if i % 100 == 99:\n        printed.append(i + 1)\nresult = ', '.join(map(str, printed))",
+      "expected": "100, 200, 300, 400",
+      "actual": "100, 200, 300, 400",
+      "status": "match"
+    },
+    {
+      "id": "q074",
+      "number": 74,
+      "kind": "선다형",
+      "code": "class NeuralNet(nn.Module):\n    def __init__(self):\n        super(NeuralNet, self).__init__()\n        self.conv1 = nn.Conv2d(1, 6, 3)\n        self.conv2 = nn.Conv2d(6, 16, 3)\n        self.fc1 = nn.Linear(16 * 5 * 5, 120)\n        self.fc2 = nn.Linear(120, 84)\n        self.fc3 = nn.Linear(84, 10)\n    def forward(self, x):\n        x = F.max_pool2d(F.relu(self.conv1(x)), (2, 2))\n        x = F.max_pool2d(F.relu(self.conv2(x)), 2)\n        x = x.view(-1, self.num_flat_features(x))\n        x = F.relu(self.fc1(x))\n        x = F.relu(self.fc2(x))\n        x = self.fc3(x)\n        return x\n    def num_flat_features(self, x):\n        size = x.size()[1:]\n        num_features = 1\n        for s in size:\n            num_features *= s\n        return num_features\nnet = NeuralNet()\nbuf = io.BytesIO(); torch.save(net.state_dict(), buf); buf.seek(0); state = torch.load(buf, weights_only=True); net2 = NeuralNet(); r = net2.load_state_dict(state); observed = f'type(torch.load result)={type(state).__name__}, load_state_dict -> {r}'; ok = isinstance(state, dict) and not r.missing_keys",
+      "expectedOption": 2,
+      "observed": "type(torch.load result)=OrderedDict, load_state_dict -> <All keys matched successfully>",
+      "status": "match"
+    },
+    {
+      "id": "q075",
+      "number": 75,
+      "kind": "출력 예측",
+      "code": "class NeuralNet(nn.Module):\n    def __init__(self):\n        super(NeuralNet, self).__init__()\n        self.conv1 = nn.Conv2d(1, 6, 3)\n        self.conv2 = nn.Conv2d(6, 16, 3)\n        self.fc1 = nn.Linear(16 * 5 * 5, 120)\n        self.fc2 = nn.Linear(120, 84)\n        self.fc3 = nn.Linear(84, 10)\n    def forward(self, x):\n        x = F.max_pool2d(F.relu(self.conv1(x)), (2, 2))\n        x = F.max_pool2d(F.relu(self.conv2(x)), 2)\n        x = x.view(-1, self.num_flat_features(x))\n        x = F.relu(self.fc1(x))\n        x = F.relu(self.fc2(x))\n        x = self.fc3(x)\n        return x\n    def num_flat_features(self, x):\n        size = x.size()[1:]\n        num_features = 1\n        for s in size:\n            num_features *= s\n        return num_features\nnet = NeuralNet()\nnet.eval(); result = str(net.training)",
+      "expected": "False",
+      "actual": "False",
+      "status": "match"
+    },
+    {
+      "id": "q076",
+      "number": 76,
+      "kind": "선다형",
+      "code": "labels_map = {0: 'T-Shirt', 1: 'Trouser', 2: 'Pullover', 3: 'Dress', 4: 'Coat', 5: 'Sandal', 6: 'Shirt', 7: 'Sneaker', 8: 'Bag', 9: 'Ankle Boot'}; out = torch.tensor([[0.1, 2.3, -1.0, 5.2, 0.4, 0.0, 1.1, 3.3, -0.5, 0.9]]); k = torch.argmax(out, dim=1).item(); observed = f'argmax={k} -> {labels_map[k]}'; ok = labels_map[k] == 'Dress'",
+      "expectedOption": 2,
+      "observed": "argmax=3 -> Dress",
+      "status": "match"
+    },
+    {
+      "id": "q078",
+      "number": 78,
+      "kind": "계산",
+      "code": "result = f'{torch.zeros(1, 28, 28).numel()}개 / {torch.zeros(3, 32, 32).numel():,}개'",
+      "expected": "784개 / 3,072개",
+      "actual": "784개 / 3,072개",
+      "status": "match"
+    },
+    {
+      "id": "q080",
+      "number": 80,
+      "kind": "계산",
+      "code": "result = f'{numel(nn.Linear(3072, 512)):,}개 / {numel(nn.Conv2d(3, 32, 3))}개'",
+      "expected": "1,573,376개 / 896개",
+      "actual": "1,573,376개 / 896개",
+      "status": "match"
+    },
+    {
+      "id": "q081",
+      "number": 81,
+      "kind": "계산",
+      "code": "x = torch.tensor([[1., 2, 0], [0, 1, 3], [3, 1, 0]]).view(1, 1, 3, 3); w = torch.tensor([[1., 0, -1]] * 3).view(1, 1, 3, 3); result = f'{F.conv2d(x, w).item():g}'",
+      "expected": "1",
+      "actual": "1",
+      "status": "match"
+    },
+    {
+      "id": "q082",
+      "number": 82,
+      "kind": "계산",
+      "code": "x = torch.tensor([[1., 2, 3, 0], [0, 1, 2, 3], [3, 0, 1, 2], [2, 3, 0, 1]]).view(1, 1, 4, 4); w = torch.tensor([[1., 0], [0, 1]]).view(1, 1, 2, 2); result = str(F.conv2d(x, w, stride=1)[0, 0].int().tolist())",
+      "expected": "[[2, 4, 6], [0, 2, 4], [6, 0, 2]]",
+      "actual": "[[2, 4, 6], [0, 2, 4], [6, 0, 2]]",
+      "status": "match"
+    },
+    {
+      "id": "q083",
+      "number": 83,
+      "kind": "계산",
+      "code": "model = nn.Sequential(nn.Conv2d(in_channels=1, out_channels=3, kernel_size=5), nn.SiLU(), nn.Conv2d(in_channels=3, out_channels=6, kernel_size=5), nn.SiLU()); result = f'{numel(model)}개'",
+      "expected": "534개",
+      "actual": "534개",
+      "status": "match"
+    },
+    {
+      "id": "q084",
+      "number": 84,
+      "kind": "선다형",
+      "code": "c = nn.Conv2d(16, 33, 3); observed = f'weight {tuple(c.weight.shape)} = 33 filters of 16x3x3'; ok = tuple(c.weight.shape) == (33, 16, 3, 3)",
+      "expectedOption": 2,
+      "observed": "weight (33, 16, 3, 3) = 33 filters of 16x3x3",
+      "status": "match"
+    },
+    {
+      "id": "q085",
+      "number": 85,
+      "kind": "계산",
+      "code": "a = out_size(5, 3, 0); b = out_size(5, 3, 1); result = f'{a}×{a} / {b}×{b}'",
+      "expected": "3×3 / 5×5",
+      "actual": "3×3 / 5×5",
+      "status": "match"
+    },
+    {
+      "id": "q086",
+      "number": 86,
+      "kind": "계산",
+      "code": "pads = []\nfor k in (5, 7):\n    pads.append(next(p for p in range(5) if out_size(32, k, p) == 32))\nresult = ' / '.join(map(str, pads))",
+      "expected": "2 / 3",
+      "actual": "2 / 3",
+      "status": "match"
+    },
+    {
+      "id": "q088",
+      "number": 88,
+      "kind": "계산",
+      "code": "a = out_size(224, 3, 1, 2); b = out_size(224, 3, 1, 4); result = f'{a}×{a} / {b}×{b}'",
+      "expected": "112×112 / 56×56",
+      "actual": "112×112 / 56×56",
+      "status": "match"
+    },
+    {
+      "id": "q089",
+      "number": 89,
+      "kind": "계산",
+      "code": "a = out_size(7, 3, 0, 2); result = f'{a}×{a}'",
+      "expected": "3×3",
+      "actual": "3×3",
+      "status": "match"
+    },
+    {
+      "id": "q090",
+      "number": 90,
+      "kind": "계산",
+      "code": "k = [40 - out_size(40, k, d=d) + 1 for k, d in ((3, 2), (5, 2), (7, 3))]; result = f'(가) {k[0]} (나) {k[1]} (다) {k[2]}'",
+      "expected": "(가) 5 (나) 9 (다) 19",
+      "actual": "(가) 5 (나) 9 (다) 19",
+      "status": "match"
+    },
+    {
+      "id": "q091",
+      "number": 91,
+      "kind": "계산",
+      "code": "o = nn.Conv2d(1, 1, (3, 5), dilation=(2, 3))(torch.zeros(1, 1, 40, 40)).shape; result = f'{40 - o[-2] + 1} × {40 - o[-1] + 1}'",
+      "expected": "5 × 13",
+      "actual": "5 × 13",
+      "status": "match"
+    },
+    {
+      "id": "q092",
+      "number": 92,
+      "kind": "계산",
+      "code": "result = f'{numel(nn.Conv2d(1, 1, 3, dilation=2))}개'",
+      "expected": "10개",
+      "actual": "10개",
+      "status": "match"
+    },
+    {
+      "id": "q093",
+      "number": 93,
+      "kind": "계산",
+      "code": "x = torch.tensor([[2., 0, 1, 5], [3, 8, 4, 2], [1, 6, 7, 0], [9, 4, 3, 2]]).view(1, 1, 4, 4); result = str(nn.MaxPool2d(2)(x)[0, 0].int().tolist())",
+      "expected": "[[8, 5], [9, 7]]",
+      "actual": "[[8, 5], [9, 7]]",
+      "status": "match"
+    },
+    {
+      "id": "q094",
+      "number": 94,
+      "kind": "계산",
+      "code": "result = size(nn.MaxPool2d(2)(torch.zeros(8, 32, 15, 15)))",
+      "expected": "(8, 32, 7, 7)",
+      "actual": "(8, 32, 7, 7)",
+      "status": "match"
+    },
+    {
+      "id": "q095",
+      "number": 95,
+      "kind": "선다형",
+      "code": "p = nn.MaxPool2d(2); o = p(torch.zeros(1, 5, 8, 8)); observed = f'params={numel(p)}, out={tuple(o.shape)}'; ok = numel(p) == 0 and o.shape[1] == 5",
+      "expectedOption": 2,
+      "observed": "params=0, out=(1, 5, 4, 4)",
+      "status": "match"
+    },
+    {
+      "id": "q096",
+      "number": 96,
+      "kind": "계산",
+      "code": "result = f'(가) {out_size(32, 5, 0, 1)} (나) {out_size(28, 3, 1, 1)} (다) {out_size(28, 5, 2, 2)}'",
+      "expected": "(가) 28 (나) 28 (다) 14",
+      "actual": "(가) 28 (나) 28 (다) 14",
+      "status": "match"
+    },
+    {
+      "id": "q097",
+      "number": 97,
+      "kind": "계산",
+      "code": "result = f'(가) {out_size(64, 3, 1, 2)} (나) {out_size(13, 3, 0, 2)}'",
+      "expected": "(가) 32 (나) 6",
+      "actual": "(가) 32 (나) 6",
+      "status": "match"
+    },
+    {
+      "id": "q098",
+      "number": 98,
+      "kind": "계산",
+      "code": "result = f'(가) {out_size(32, 3, 2, 1, 2)} (나) {out_size(50, 3, 0, 1, 3)}'",
+      "expected": "(가) 32 (나) 44",
+      "actual": "(가) 32 (나) 44",
+      "status": "match"
+    },
+    {
+      "id": "q099",
+      "number": 99,
+      "kind": "계산",
+      "code": "result = size(nn.Conv2d(16, 33, 3, stride=2)(torch.zeros(20, 16, 50, 100)))",
+      "expected": "(20, 33, 24, 49)",
+      "actual": "(20, 33, 24, 49)",
+      "status": "match"
+    },
+    {
+      "id": "q100",
+      "number": 100,
+      "kind": "계산",
+      "code": "result = size(nn.Conv2d(1, 1, (5, 3), stride=(1, 2), padding=(2, 1))(torch.zeros(1, 1, 40, 60)))",
+      "expected": "(1, 1, 40, 30)",
+      "actual": "(1, 1, 40, 30)",
+      "status": "match"
+    },
+    {
+      "id": "q101",
+      "number": 101,
+      "kind": "계산",
+      "code": "m = nn.Sequential(nn.Conv2d(3, 6, 5), nn.MaxPool2d(2), nn.Conv2d(6, 16, 5), nn.MaxPool2d(2)); o = m(torch.zeros(1, 3, 32, 32)); result = f'{size(o)} / {o[0].numel()}'",
+      "expected": "(1, 16, 5, 5) / 400",
+      "actual": "(1, 16, 5, 5) / 400",
+      "status": "match"
+    },
+    {
+      "id": "q102",
+      "number": 102,
+      "kind": "계산",
+      "code": "result = str(next(s for s in range(1, 5) if out_size(28, 3, 1, s) == 14))",
+      "expected": "2",
+      "actual": "2",
+      "status": "match"
+    },
+    {
+      "id": "q103",
+      "number": 103,
+      "kind": "계산",
+      "code": "result = str(next(p for p in range(5) if out_size(32, 3, p, 1) == 32))",
+      "expected": "1",
+      "actual": "1",
+      "status": "match"
+    },
+    {
+      "id": "q104",
+      "number": 104,
+      "kind": "계산",
+      "code": "m = nn.Sequential(nn.Conv2d(1, 32, 3, padding=1), nn.Conv2d(32, 64, 3, padding=1), nn.MaxPool2d(2, 2), nn.Conv2d(64, 128, 3, padding=1), nn.MaxPool2d(2, 2)); o = m(torch.zeros(1, 1, 28, 28)); result = f'{size(o)} / {o[0].numel():,}'",
+      "expected": "(1, 128, 7, 7) / 6,272",
+      "actual": "(1, 128, 7, 7) / 6,272",
+      "status": "match"
+    },
+    {
+      "id": "q105",
+      "number": 105,
+      "kind": "선다형",
+      "code": "e = raises(lambda: nn.Conv2d(1, 1, 7)(torch.zeros(1, 1, 5, 5))); observed = str(e); ok = bool(e and e.startswith('RuntimeError'))",
+      "expectedOption": 3,
+      "observed": "RuntimeError: Calculated padded input size per channel: (5 x 5). Kernel size: (7 x 7). Kernel size can't be greater than actual input ",
+      "status": "match"
+    },
+    {
+      "id": "q106",
+      "number": 106,
+      "kind": "계산",
+      "code": "result = size(nn.Conv2d(3, 64, 7, stride=2, padding=3)(torch.zeros(1, 3, 224, 224)))",
+      "expected": "(1, 64, 112, 112)",
+      "actual": "(1, 64, 112, 112)",
+      "status": "match"
+    },
+    {
+      "id": "q107",
+      "number": 107,
+      "kind": "계산",
+      "code": "result = size(nn.MaxPool2d(kernel_size=3, stride=2, padding=1)(torch.zeros(1, 64, 112, 112)))",
+      "expected": "(1, 64, 56, 56)",
+      "actual": "(1, 64, 56, 56)",
+      "status": "match"
+    },
+    {
+      "id": "q108",
+      "number": 108,
+      "kind": "계산",
+      "code": "# LeNet-5 as in the summary table: C1 conv 5x5, S2 avg pool 2, C3 conv 5x5, S4 avg pool 2, C5 conv 5x5, 32x32 input\nx = torch.zeros(1, 1, 32, 32); sizes = []\nfor layer in (nn.Conv2d(1, 6, 5), nn.AvgPool2d(2, 2), nn.Conv2d(6, 16, 5), nn.AvgPool2d(2, 2), nn.Conv2d(16, 120, 5)):\n    x = layer(x); sizes.append(x.shape[-1])\nresult = ' → '.join(map(str, sizes))",
+      "expected": "28 → 14 → 10 → 5 → 1",
+      "actual": "28 → 14 → 10 → 5 → 1",
+      "status": "match"
+    }
+  ]
+}

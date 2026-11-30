@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.venv/
+tmp/
+*.tsbuildinfo
+next-env.d.ts
+__pycache__/
+# Course originals and their full text stay local (instructor's material)
+source-materials/pdf/
+source-materials/output-data/pages/

@@ -1,0 +1,29 @@
+{
+  "clusterId": "73fb1c49d7274431",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `0.001`입니다. `StepLR`은 10번 호출할 때마다 학습률에 `0.1`을 곱하므로 25번 뒤에는 두 번 줄어든 상태입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`StepLR(step_size=10, gamma=0.1)`은 `scheduler.step()`을 10번 부를 때마다 학습률에 `gamma`를 곱합니다.\n\n1. 10번째 호출: `0.1 × 0.1 = 0.01`\n2. 20번째 호출: `0.01 × 0.1 = 0.001`\n3. 30번째 호출은 아직 오지 않았으므로 25번째에도 `0.001`입니다.",
+      "식으로 쓰면 `초기 학습률 × gamma^(25 ÷ 10의 몫)`입니다. 몫이 `2`이므로 `0.1 × 0.1² = 0.001`입니다. 실제 출력은 부동소수점 오차 때문에 `0.0010000000000000002`처럼 보일 수 있지만 값은 `0.001`입니다."
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q62",
+      "PyTorch 실행 확인: answer-verification.json q062 (torch 2.15.0+cpu): `0.001`, 정답과 일치. 같은 환경에서 직접 재실행해 확인",
+      "PyTorch 문서 torch.optim.lr_scheduler.StepLR (https://docs.pytorch.org/docs/2.15/generated/torch.optim.lr_scheduler.StepLR.html): step_size 에폭마다 gamma를 곱함 확인"
+    ],
+    "checkedOccurrences": [
+      "q062"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

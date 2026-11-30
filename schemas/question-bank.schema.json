@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "question-bank-template/question-bank.schema.json",
+  "title": "문제은행 데이터 (public/data/question-bank.json)",
+  "description": "netstudy(네트워크관리사) 구조를 일반화한 것. 규칙은 docs/QUESTION_BANK_RULES.md를 따른다.",
+  "type": "object",
+  "required": ["meta", "subjects", "exams", "clusters", "questions"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["generatedAt", "questionCount", "uniqueQuestionCount", "examCount", "firstYear", "latestYear"],
+      "properties": {
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "examId": { "type": "string", "description": "새 프로젝트는 넣는다. exam.config.json의 examId. 예: linux-master-2" },
+        "examName": { "type": "string", "description": "새 프로젝트는 넣는다." },
+        "sourceFileCount": { "type": "integer", "description": "새 프로젝트는 넣는다. 원본 파일 수" },
+        "sourcePdfCount": { "type": "integer", "description": "netstudy의 옛 이름(sourceFileCount와 같은 뜻)" },
+        "questionCount": { "type": "integer" },
+        "uniqueQuestionCount": { "type": "integer" },
+        "examCount": { "type": "integer" },
+        "firstYear": { "type": "integer" },
+        "latestYear": { "type": "integer" },
+        "sourceAssetQuestionCount": { "type": "integer" },
+        "sourceAssetCount": { "type": "integer" }
+      }
+    },
+    "subjects": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "표시용 과목 이름. 예: \"1과목 리눅스 운영 및 관리\""
+    },
+    "exams": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["date", "year", "round", "questionIds"],
+        "properties": {
+          "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "year": { "type": "integer" },
+          "round": { "type": "integer" },
+          "questionIds": { "type": "array", "items": { "type": "string" } },
+          "restored": { "type": "boolean", "description": "선택: 공식 공개본이 아니라 응시자 복원본이면 true" }
+        }
+      }
+    },
+    "clusters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "subject", "representativeId", "occurrenceIds", "totalCount", "recentFiveCount", "firstSeen", "lastSeen", "grade", "frequencyScore"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+          "subject": { "type": "string" },
+          "representativeId": { "type": "string" },
+          "occurrenceIds": { "type": "array", "items": { "type": "string" } },
+          "totalCount": { "type": "integer" },
+          "recentFiveCount": { "type": "integer" },
+          "firstSeen": { "type": "string" },
+          "lastSeen": { "type": "string" },
+          "grade": { "enum": ["S", "A", "B", "C"] },
+          "frequencyScore": { "type": "integer" }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "clusterId", "examDate", "year", "round", "number", "subject", "stem", "options", "answer", "sourceFile", "sourceAssets"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^\\d{8}-q\\d{2,3}$" },
+          "clusterId": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+          "examDate": { "type": "string" },
+          "year": { "type": "integer" },
+          "round": { "type": "integer" },
+          "number": { "type": "integer" },
+          "subject": { "type": "string" },
+          "stem": { "type": "string" },
+          "options": { "type": "array", "minItems": 2, "maxItems": 5, "items": { "type": "string" } },
+          "answer": { "type": "integer", "minimum": 1, "description": "앱 채점 정답(1부터)" },
+          "sourceAnswer": { "type": "integer", "description": "선택: 교정 전 원본 정답" },
+          "acceptedAnswers": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "description": "선택: 출제 오류로 실제 시험에서 인정된 정답들(전항 정답이면 모든 번호). answer는 이 안에 들어 있어야 한다." },
+          "sourceTextCorrections": { "type": "array", "description": "선택: 확인된 원문 오타·표시 교정 내역. 원본에서 고친 글자와 칸을 남긴다(문항군 ID 계산 뒤 적용).", "items": { "type": "object", "required": ["field", "from", "to", "type"], "properties": { "field": { "type": "string" }, "from": { "type": "string" }, "to": { "type": "string" }, "type": { "enum": ["typo", "formatting"] } } } },
+          "sourceStemNote": { "type": "string", "description": "선택: 원본 질문 끝에서 떼어 낸 사이트 편집자 메모(기록용)" },
+          "answerCorrectionNote": { "type": "string" },
+          "sourceFile": { "type": "string" },
+          "sourceAssets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["src", "width", "height"],
+              "properties": {
+                "src": { "type": "string", "description": "./question-assets/<문항ID>-<n>.png" },
+                "width": { "type": "integer" },
+                "height": { "type": "integer" },
+                "sha256": { "type": "string" },
+                "sourceFile": { "type": "string" },
+                "page": { "type": "integer" },
+                "sourceObject": { "type": "string" }
+              }
+            }
+          },
+          "sourceAssetTexts": {
+            "type": "array",
+            "description": "선택: 지문 이미지의 글자를 옮긴 것. 이미지를 대체하지 않는다.",
+            "items": {
+              "type": "object",
+              "required": ["sha256", "text"],
+              "properties": { "sha256": { "type": "string" }, "text": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

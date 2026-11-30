@@ -1,0 +1,50 @@
+{
+  "clusterId": "7384feebfb384feb",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 ② 로짓 점수와 정답 클래스 번호입니다. `CrossEntropyLoss`가 내부에서 softmax를 계산하므로 softmax를 거치기 전의 점수를 넣습니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "**로짓**은 모델 마지막 층이 내는, 아직 확률로 바꾸지 않은 클래스별 점수입니다. `CrossEntropyLoss`는 이 점수에 softmax와 로그를 적용하고 정답 클래스의 값을 읽어 손실을 계산합니다.",
+      "```\nlogits = torch.tensor([[2.0, 1.0, 0.1]])\ntarget = torch.tensor([0])   # 정답 클래스 번호\nnn.CrossEntropyLoss()(logits, target)   # 0.4170\n```",
+      "그래서 모델 끝에 softmax를 따로 붙이지 않고 로짓을 그대로 넘깁니다.",
+      "참고: PyTorch 문서에 따르면 정답은 클래스 번호(정수형) 외에 클래스별 확률(실수형)로 줄 수도 있습니다. 이 문제는 교재대로 기본 사용법인 클래스 번호를 정답으로 봅니다."
+    ]
+  },
+  "options": [
+    {
+      "verdict": "X",
+      "text": "입력에 이미 softmax를 적용한 확률을 넣으면 손실 함수 안에서 softmax가 한 번 더 적용됩니다."
+    },
+    {
+      "verdict": "O",
+      "text": "로짓과 클래스 번호를 받는 것이 `CrossEntropyLoss`의 기본 사용법입니다."
+    },
+    {
+      "verdict": "X",
+      "text": "ReLU를 마지막에 붙이면 음수 점수가 모두 `0`이 되어 클래스를 구분할 정보가 사라집니다. 마지막 층의 출력을 그대로 넘겨야 합니다."
+    },
+    {
+      "verdict": "X",
+      "text": "확률의 로그를 입력으로 받는 것은 `NLLLoss`입니다. `CrossEntropyLoss`에는 로짓을 넣어야 하므로 이 조합은 맞지 않습니다."
+    }
+  ],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q60",
+      "PyTorch 문서 torch.nn.CrossEntropyLoss(직접 열람) (https://docs.pytorch.org/docs/2.15/generated/torch.nn.CrossEntropyLoss.html): 입력은 로짓, 타깃은 클래스 번호(long) 또는 확률, LogSoftmax+NLLLoss와 동등 확인",
+      "PyTorch 실행 확인: .venv에서 직접 실행 (torch 2.15.0+cpu): 위 예시 `0.4170`, `NLLLoss(log_softmax(로짓))`과 같은 값 확인. answer-verification.json은 q060을 실행 대상에서 제외(개념 문제)",
+      "PyTorch 실행 확인(추가): softmax를 먼저 적용한 확률을 넣으면 `0.8021`로 로짓일 때(`0.4170`)와 달라지고, 원-핫 실수 정답은 `0.4170`으로 같음(문서의 확률 타깃 형식)",
+      "정답 키 의심 없음"
+    ],
+    "checkedOccurrences": [
+      "q060"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

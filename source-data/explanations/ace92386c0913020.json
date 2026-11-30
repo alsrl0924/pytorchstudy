@@ -1,0 +1,48 @@
+{
+  "clusterId": "ace92386c0913020",
+  "format": 2,
+  "textFormat": "markdown",
+  "negativeQuestion": false,
+  "summary": [
+    "정답은 ② `torch.autograd`입니다. 이 모듈이 자동 미분, 즉 역전파로 기울기(gradient)를 자동으로 계산해 줍니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "**자동 미분**은 기울기(어떤 값을 조금 바꿀 때 손실이 얼마나 변하는지)를 사람이 식을 직접 쓰지 않고 계산해 주는 기능입니다. `torch.autograd`가 이 기능을 제공하며, 기울기를 구하려는 텐서에 `requires_grad=True`를 지정하고 `backward()`를 호출하면 역전파로 기울기가 계산됩니다."
+    ]
+  },
+  "options": [
+    {
+      "verdict": "X",
+      "text": "`torch.nn`은 신경망 레이어와 손실 함수 같은 구성 요소를 제공합니다. 기울기를 계산하는 모듈은 아닙니다."
+    },
+    {
+      "verdict": "O",
+      "text": "`torch.autograd`는 자동 미분을 제공하므로 문제의 '역전파 기울기 계산'에 해당합니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`torch.optim`은 이미 계산된 기울기를 사용해 파라미터를 갱신하는 최적화 알고리즘을 제공합니다. 기울기를 계산하는 쪽이 아니라 가져다 쓰는 쪽입니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`torch.onnx`는 모델을 ONNX 형식으로 변환해 다른 환경에서 쓸 수 있게 하는 모듈입니다."
+    }
+  ],
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q1",
+      "공식 문서 docs.pytorch.org/docs/2.15/autograd.html: torch.autograd가 임의의 스칼라 함수에 대한 자동 미분을 구현하는 클래스와 함수를 제공함을 확인",
+      "공식 문서 docs.pytorch.org/docs/2.15/nn.html: torch.nn이 컨테이너·레이어·손실 함수 등 신경망 구성 요소를 제공함을 확인",
+      "공식 문서 docs.pytorch.org/docs/2.15/optim.html: torch.optim이 최적화 알고리즘 패키지이며 계산된 기울기를 바탕으로 파라미터를 갱신함을 확인",
+      "공식 문서 docs.pytorch.org/docs/2.15/onnx.html: torch.onnx가 torch.nn.Module을 ONNX 그래프로 변환함을 확인",
+      "정답 키 의심 없음: 교재 부록 2 정답 ②와 공식 문서가 일치"
+    ],
+    "checkedOccurrences": [
+      "q001"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "clusterId": "228d93cbd07d4910",
+  "format": 2,
+  "textFormat": "markdown",
+  "negativeQuestion": false,
+  "summary": [
+    "정답은 `tensor([[-0.5000, 0.3000]])`입니다. `-0.8`은 하한 `-0.5`보다 작아 `-0.5`로 바뀌고 `0.3`은 범위 안이라 그대로입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`torch.clamp(a, -0.5, 0.5)`는 각 원소를 `-0.5` 이상 `0.5` 이하로 제한합니다. 하한보다 작으면 하한 값, 상한보다 크면 상한 값으로 바꿉니다.",
+      "1. `-0.8`은 `-0.5`보다 작으므로 `-0.5`가 됩니다.\n2. `0.3`은 `-0.5`와 `0.5` 사이이므로 그대로입니다.",
+      "```\ntensor([[-0.5000,  0.3000]])\n```",
+      "참고: 실제 PyTorch 2.15(CPU) 실행에서는 음수의 `-` 기호와 자리를 맞추려고 `0.3000` 앞에 공백이 하나 더 찍힙니다. 값은 같습니다."
+    ]
+  },
+  "options": [],
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q18",
+      "PyTorch 실행 확인: answer-verification.json q018 (torch 2.15.0+cpu)",
+      "PyTorch torch.clamp (https://docs.pytorch.org/docs/2.15/generated/torch.clamp.html): min(max(x, min), max) 공식, 하한보다 작으면 하한, 상한보다 크면 상한임을 확인",
+      "실행 확인(torch 2.15.0+cpu, 직접 재실행): tensor([[-0.5000,  0.3000]]) 출력(공백 두 칸)"
+    ],
+    "checkedOccurrences": [
+      "q018"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "clusterId": "461e6d1e189c8aeb",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `(20, 33, 24, 49)`입니다. 배치 20과 출력 채널 33은 그대로이고, 세로와 가로 크기만 스트라이드 2 때문에 줄어듭니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`Conv2d(16, 33, 3, stride=2)`에서 16은 입력 채널, 33은 출력 채널, 3은 커널 크기입니다. 입력은 (N, C, H, W) = (20, 16, 50, 100)이고, 패딩은 지정하지 않았으므로 0입니다.",
+      "1. 배치: 20 그대로\n2. 채널: 출력 채널 수인 33으로 바뀝니다.\n3. 세로: ⌊(50 − 3) ÷ 2⌋ + 1 = 23 + 1 = `24`\n4. 가로: ⌊(100 − 3) ÷ 2⌋ + 1 = 48 + 1 = `49`",
+      "나누어떨어지지 않으면 소수점을 버립니다. 세로 47 ÷ 2 = 23.5는 23이 되고, 가로 97 ÷ 2 = 48.5는 48이 됩니다."
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q99",
+      "PyTorch 실행 확인: answer-verification.json q099 (torch 2.15.0+cpu): 교재 답 (20, 33, 24, 49)와 일치",
+      "Conv2d 문서 (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html, 검토 단계에서 직접 열람): 출력 크기 = ⌊(입력 + 2×padding − dilation×(kernel − 1) − 1) ÷ stride + 1⌋, stride 1·padding 0·dilation 1이 기본값이고 kernel_size·stride·padding·dilation은 튜플(세로, 가로)로 줄 수 있음을 확인",
+      "정답 키 의심 없음: 교재 정답, 실행 결과, 문서 공식이 일치"
+    ],
+    "checkedOccurrences": [
+      "q099"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

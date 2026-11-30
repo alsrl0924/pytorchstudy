@@ -1,0 +1,31 @@
+{
+  "clusterId": "58072ef92c3025e8",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 chunk: 3개, 각 `(3, 2)` / split: 2개, 각 `(3, 3)`입니다. `chunk`의 3은 조각 개수이고 `split`의 3은 조각 하나의 크기입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "두 함수는 모두 텐서를 나누지만 두 번째 인자의 뜻이 다릅니다. `torch.chunk(tensor, 3, dim=1)`의 3은 **조각의 개수**, `torch.split(tensor, 3, dim=1)`의 3은 **조각 하나의 크기**입니다. 나누는 방향 `dim=1`의 길이는 6입니다.",
+      "1. `chunk`: 6을 3조각으로 나누면 조각마다 길이 2이므로 3개이고 각각 `(3, 2)`입니다.\n2. `split`: 길이 3씩 자르면 6 ÷ 3 = 2개이고 각각 `(3, 3)`입니다.",
+      "이 결과는 6이 나누어떨어지는 경우입니다. 나누어떨어지지 않으면 마지막 조각이 작아지고, `chunk`는 요청한 개수보다 적은 조각을 돌려줄 수도 있습니다."
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q30",
+      "PyTorch 실행 확인: answer-verification.json q030 (torch 2.15.0+cpu)",
+      "PyTorch 문서 torch.chunk (https://docs.pytorch.org/docs/2.15/generated/torch.chunk.html, 직접 열람): chunks는 요청한 조각 개수이고 나누어떨어지지 않으면 마지막 조각이 작거나 조각 수가 적을 수 있음을 확인",
+      "PyTorch 문서 torch.split (https://docs.pytorch.org/docs/2.15/generated/torch.split.html, 직접 열람): 정수 인자는 조각 하나의 크기이고 나누어떨어지지 않으면 마지막 조각이 작음을 확인"
+    ],
+    "checkedOccurrences": [
+      "q030"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

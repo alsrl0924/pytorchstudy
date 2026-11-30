@@ -1,0 +1,18 @@
+{
+  "examId": "pytorch-cnn",
+  "examName": "PyTorch와 CNN 확인 문제",
+  "profile": "docs/EXAM_PROFILE.md",
+  "questionBank": "public/data/question-bank.json",
+  "explanations": "public/data/explanations.json",
+  "structuredDir": "source-data/explanations",
+  "publicRoot": "public",
+  "figureDir": "public/explanation-figures",
+  "packetDir": "tmp/explanation-packets",
+  "referenceExample": "docs/examples/explanation-example.json",
+  "sourceLabel": "교재 PDF 원문",
+  "extraBannedPatterns": [],
+  "roundChecks": [
+    ["question bank build", "python scripts/build-question-bank.py"],
+    ["lint", "npm run lint"]
+  ]
+}

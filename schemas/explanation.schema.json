@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "question-bank-template/explanation.schema.json",
+  "title": "4영역 상세 해설 (format 2)",
+  "description": "source-data/explanations/<clusterId>.json 한 파일의 형식. 문장 규칙(문단 길이, 금지 표현, O/X 계산 등)은 scripts/lib/structured-explanation-checks.mjs가 추가로 검사한다.",
+  "type": "object",
+  "required": ["clusterId", "format", "negativeQuestion", "summary", "options", "core", "prerequisites", "review"],
+  "additionalProperties": false,
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "option": {
+      "type": "object",
+      "required": ["verdict", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "verdict": { "enum": ["O", "X"] },
+        "text": { "$ref": "#/$defs/text" }
+      }
+    },
+    "options": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "items": { "$ref": "#/$defs/option" }
+    }
+  },
+  "properties": {
+    "clusterId": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+    "format": { "const": 2 },
+    "textFormat": {
+      "description": "없으면 일반 글(**굵게**만 처리). \"markdown\"이면 화면이 마크다운(코드·목록·표·굵게)으로 표시한다. 제목·그림·HTML은 쓰지 않는다.",
+      "enum": ["markdown"]
+    },
+    "negativeQuestion": { "type": "boolean" },
+    "occurrenceNegativeQuestion": {
+      "type": "object",
+      "additionalProperties": { "type": "boolean" }
+    },
+    "summary": { "type": "array", "minItems": 1, "maxItems": 3, "items": { "$ref": "#/$defs/text" } },
+    "options": { "$ref": "#/$defs/options" },
+    "occurrenceOptions": {
+      "type": "object",
+      "propertyNames": { "pattern": "^\\d{8}-q\\d{2,3}$" },
+      "additionalProperties": { "$ref": "#/$defs/options" }
+    },
+    "core": {
+      "type": "object",
+      "required": ["paragraphs"],
+      "additionalProperties": false,
+      "properties": {
+        "paragraphs": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/text" } },
+        "figure": {
+          "type": "object",
+          "required": ["src", "width", "height", "alt"],
+          "additionalProperties": false,
+          "properties": {
+            "src": { "type": "string", "pattern": "^\\./explanation-figures/[a-z0-9-]+\\.svg(\\?v=[0-9a-f]+)?$" },
+            "width": { "type": "number", "exclusiveMinimum": 0 },
+            "height": { "type": "number", "exclusiveMinimum": 0 },
+            "alt": { "type": "string", "minLength": 20 },
+            "caption": { "type": "string" }
+          }
+        },
+        "table": {
+          "type": "object",
+          "required": ["caption", "columns", "rows"],
+          "additionalProperties": false,
+          "properties": {
+            "caption": { "$ref": "#/$defs/text" },
+            "columns": { "type": "array", "minItems": 2, "maxItems": 5, "items": { "type": "string" } },
+            "rows": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "pointsTitle": { "type": "string" },
+        "points": { "type": "array", "maxItems": 6, "items": { "$ref": "#/$defs/text" } }
+      }
+    },
+    "prerequisites": {
+      "type": "array",
+      "description": "용어 칸. 본문에서 풀지 못한 용어만 넣으며 비워도 된다. 마크다운 해설은 검사기가 3개까지 허용한다.",
+      "minItems": 0,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["term", "description", "relation"],
+        "additionalProperties": false,
+        "properties": {
+          "term": { "$ref": "#/$defs/text" },
+          "description": { "$ref": "#/$defs/text" },
+          "relation": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "required": ["status", "checkedOccurrences", "sources"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["draft", "reviewed", "pilot"] },
+        "checkedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "checkedOccurrences": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" } },
+        "note": { "type": "string", "description": "선택: 검수 메모(정답 이의, 남은 확인 사항 등). 화면에 보이지 않는다." }
+      }
+    }
+  }
+}

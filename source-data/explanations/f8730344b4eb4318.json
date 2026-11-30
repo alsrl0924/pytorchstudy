@@ -1,0 +1,46 @@
+{
+  "clusterId": "f8730344b4eb4318",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 ① “순서에 따른 편향을 줄이려고”입니다. `shuffle=True`는 에포크마다 데이터 순서를 새로 섞습니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`shuffle=True`이면 `DataLoader`가 에포크마다 데이터를 다시 섞어서 배치를 만듭니다. 데이터가 같은 순서(예: 레이블별로 정렬된 순서)로만 들어오면 모델이 그 순서에 치우쳐 학습할 수 있어서, 학습용에서는 섞습니다. 평가용은 순서가 결과에 영향을 주지 않으므로 보통 `False`로 둡니다."
+    ]
+  },
+  "options": [
+    {
+      "verdict": "O",
+      "text": "순서를 섞는 이유가 바로 학습 데이터의 순서에 따른 편향을 줄이는 것입니다. 따라서 정답입니다."
+    },
+    {
+      "verdict": "X",
+      "text": "배치 크기는 `batch_size`로 정합니다. `shuffle`은 크기를 바꾸지 않습니다."
+    },
+    {
+      "verdict": "X",
+      "text": "GPU로 옮기는 일은 `.to(device)`가 하며, `shuffle`과는 관계가 없습니다."
+    },
+    {
+      "verdict": "X",
+      "text": "테스트 정확도는 평가 코드에서 계산합니다. `shuffle`은 데이터를 꺼내는 순서만 정합니다."
+    }
+  ],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q44",
+      "PyTorch 문서 data.html (https://docs.pytorch.org/docs/2.15/data.html) (torch.utils.data): `shuffle=True`이면 데이터가 에포크마다 다시 섞이고 기본값은 `False`라는 설명 확인",
+      "PyTorch 실행 확인 없음: answer-verification.json notRun에 q044 포함(개념 문제)",
+      "정답 키 의심 없음: 교재 정답과 일치"
+    ],
+    "checkedOccurrences": [
+      "q044"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

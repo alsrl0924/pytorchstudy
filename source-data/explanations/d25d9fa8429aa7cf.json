@@ -1,0 +1,31 @@
+{
+  "clusterId": "d25d9fa8429aa7cf",
+  "format": 2,
+  "textFormat": "markdown",
+  "negativeQuestion": false,
+  "summary": [
+    "정답은 `[[0., 2.], [3., 0.]]`과 `[[2., 1.], [4., 3.]]`입니다. `x * y`는 같은 위치끼리 곱하고 `matmul`은 행렬 곱입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`x * y`는 원소별 곱이라 같은 위치의 두 값만 곱합니다. `torch.matmul(x, y)`는 행렬 곱이라 x의 행과 y의 열을 곱해 더합니다.",
+      "1. `x * y`: `[[1×0, 2×1], [3×1, 4×0]]` = `[[0, 2], [3, 0]]`\n2. `matmul` 첫 행: `[1×0+2×1, 1×1+2×0]` = `[2, 1]`\n3. `matmul` 둘째 행: `[3×0+4×1, 3×1+4×0]` = `[4, 3]`\n\n```\ntensor([[0., 2.],\n        [3., 0.]])\ntensor([[2., 1.],\n        [4., 3.]])\n```"
+    ]
+  },
+  "options": [],
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q22",
+      "PyTorch 실행 확인: answer-verification.json q022 (torch 2.15.0+cpu)",
+      "PyTorch torch.mul (https://docs.pytorch.org/docs/2.15/generated/torch.mul.html): 대응 원소끼리 곱함을 확인",
+      "PyTorch torch.matmul (https://docs.pytorch.org/docs/2.15/generated/torch.matmul.html): 두 인자가 2차원이면 행렬 곱임을 확인",
+      "실행 확인(torch 2.15.0+cpu, 직접 재실행): 두 출력이 tensor 형태 2줄 출력과 일치"
+    ],
+    "checkedOccurrences": [
+      "q022"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

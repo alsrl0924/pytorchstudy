@@ -1,0 +1,29 @@
+{
+  "clusterId": "ae1880056f770088",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `torch.Size([3, 2])`입니다. `torch.stack`은 같은 크기의 텐서 3개를 새 0번 차원으로 쌓습니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`torch.stack`은 shape가 같은 텐서들을 **새로운 차원**을 만들어 쌓습니다. `dim`을 쓰지 않으면 새 차원이 맨 앞(0번)에 생기며, 그 크기는 텐서의 개수입니다.",
+      "1. `torch.FloatTensor([1, 4])`처럼 리스트를 넣으면 그 값 `1, 4`를 담은 텐서가 됩니다. 그래서 `x`, `y`, `z`는 모두 원소 2개인 1차원 텐서이고 shape는 `(2,)`입니다.\n2. 텐서가 3개이므로 새 0번 차원의 크기는 3입니다.\n3. 결과는 `torch.Size([3, 2])`이고, 값은 `[[1, 4], [2, 5], [3, 6]]`입니다."
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q28",
+      "PyTorch 실행 확인: answer-verification.json q028 (torch 2.15.0+cpu)",
+      "PyTorch 문서 torch.stack (https://docs.pytorch.org/docs/2.15/generated/torch.stack.html, 직접 열람): 새 차원으로 이어 붙이며(cat은 기존 차원) 입력 크기가 모두 같아야 하고 dim 기본값은 0임을 확인"
+    ],
+    "checkedOccurrences": [
+      "q028"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

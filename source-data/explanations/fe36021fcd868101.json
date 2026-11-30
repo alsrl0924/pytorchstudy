@@ -1,0 +1,48 @@
+{
+  "clusterId": "fe36021fcd868101",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 ③ \"커널이 커서 오류가 난다\"입니다. 패딩이 없으면 5×5 입력에는 7×7 커널을 놓을 자리가 없어 `RuntimeError`가 납니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "합성곱 출력 한 변의 크기는 (입력 − 커널) ÷ 스트라이드 + 1입니다(패딩 없음, 기본 설정 기준). 여기서는 (5 − 7) ÷ 1 + 1 = **−1**입니다.",
+      "크기가 0 이하이면 커널을 한 번도 올려 놓을 수 없어 PyTorch는 음수 크기의 텐서를 만들지 않고 `RuntimeError`를 냅니다. 실제로 실행하면 다음과 같습니다.\n\n```\nnn.Conv2d(1, 1, 7)(torch.zeros(1, 1, 5, 5))\nRuntimeError: Calculated padded input size per channel: (5 x 5). Kernel size: (7 x 7). Kernel size can't be greater than actual input size\n```"
+    ]
+  },
+  "options": [
+    {
+      "verdict": "X",
+      "text": "출력 크기가 1이 되려면 입력이 커널과 같은 7이어야 합니다. 입력 5는 커널 7보다 작아서 해당하지 않습니다."
+    },
+    {
+      "verdict": "X",
+      "text": "식에 넣으면 −1이 나오지만 길이가 −1인 텐서는 없으므로 결과로 출력되지 않고 오류가 납니다."
+    },
+    {
+      "verdict": "O",
+      "text": "입력(5)이 커널(7)보다 작아 (5 − 7) ÷ 1 + 1 = −1이 되므로 `RuntimeError`가 납니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`padding` 기본값은 0이며 PyTorch가 커널에 맞춰 패딩을 자동으로 붙이지 않습니다. 패딩은 직접 지정해야 합니다."
+    }
+  ],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q105",
+      "PyTorch 실행 확인: answer-verification.json q105 (torch 2.15.0+cpu): 교재 답과 일치 (RuntimeError 확인)",
+      "Conv2d 문서 (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html, 이번 검토에서 직접 열람): 출력 크기 식 ⌊(H_in + 2·padding − dilation·(kernel_size − 1) − 1) ÷ stride + 1⌋ 확인",
+      "정답 키 의심 없음: 교재 정답·실행 결과 일치",
+      "검토 재실행 (.venv, torch 2.15.0+cpu, Windows): 위 코드가 RuntimeError와 위 메시지를 그대로 출력함"
+    ],
+    "checkedOccurrences": [
+      "q105"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

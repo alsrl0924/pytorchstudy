@@ -1,0 +1,12 @@
+{
+  "_note": "Source-text blocks that questions refer to as 본문 (the summary section). The build cuts the lines verbatim from the layout text of the given page, from the first line containing `start` (the `occurrence`-th one) through the first later line containing `end`. Shown in the app behind a toggle; the blocks may contain hints.",
+  "contexts": {
+    "model-sigmoid": { "label": "본문 코드: Model(1)", "page": 21, "start": "class Model(nn.Module):", "occurrence": 1, "end": "print(list(model.modules()))" },
+    "model-sequential": { "label": "본문 코드: nn.Sequential 모델", "page": 21, "start": "class Model(nn.Module):", "occurrence": 2, "end": "return x" },
+    "linear-regression": { "label": "본문 코드: 선형회귀 학습", "page": 25, "start": "X = torch.randn(100, 1)", "occurrence": 1, "end": "print(f'Epoch" },
+    "fashion-labels": { "label": "본문 표: FashionMNIST 레이블 번호", "page": 26, "start": "이름", "occurrence": 1, "end": "Ankle Boot", "table": true },
+    "neuralnet": { "label": "본문 코드: NeuralNet", "page": 27, "start": "class NeuralNet(nn.Module):", "occurrence": 1, "end": "return num_features" },
+    "fashion-train-loop": { "label": "본문 코드: FashionMNIST 학습 루프", "page": 28, "start": "for epoch in range(10):", "occurrence": 1, "end": "running_loss = 0.0         #" },
+    "sequential-silu": { "label": "본문 코드: nn.Sequential 모델", "page": 32, "start": "model = nn.Sequential(", "occurrence": 1, "end": "# 둘째 층" }
+  }
+}

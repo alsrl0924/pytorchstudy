@@ -1,0 +1,46 @@
+{
+  "clusterId": "b6fb1baeabae9fe3",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 ④ `RuntimeError가 난다`입니다. 원소 20개는 3으로 나누어떨어지지 않아 `(3, -1)`로 만들 수 없습니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`view(3, -1)`에서 `-1`은 \"전체 원소 수 ÷ 3\"으로 계산됩니다. `(4, 5)` 텐서는 원소가 20개이고 20 ÷ 3은 정수가 아니므로 shape를 만들 수 없습니다. `view`는 원소를 버리거나 채우지 않고 오류를 냅니다.",
+      "```\nx = torch.randn(4, 5)\nx.view(3, -1)\nRuntimeError: shape '[3, -1]' is invalid for input of size 20\n```"
+    ]
+  },
+  "options": [
+    {
+      "verdict": "X",
+      "text": "`(3, 6)`은 원소가 3×6=18개인 shape입니다. 입력은 20개라 원소 2개가 남으므로 `-1`이 6으로 계산될 수 없습니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`(3, 7)`은 원소가 3×7=21개인 shape입니다. 입력은 20개라 1개가 모자라므로 만들 수 없습니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`view`는 원소를 자동으로 버리지 않습니다. 원소 수가 맞지 않으면 오류가 납니다."
+    },
+    {
+      "verdict": "O",
+      "text": "20은 3으로 나누어떨어지지 않아 `RuntimeError`가 납니다."
+    }
+  ],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q26",
+      "PyTorch 실행 확인: answer-verification.json q026 (torch 2.15.0+cpu)",
+      "PyTorch 문서 torch.Tensor.view (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.view.html, 직접 열람): 새 shape는 같은 수의 원소를 가져야 함, `-1`은 추정됨을 확인(오류 메시지 자체는 문서에 없고 answer-verification.json의 실행 결과로 확인)"
+    ],
+    "checkedOccurrences": [
+      "q026"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

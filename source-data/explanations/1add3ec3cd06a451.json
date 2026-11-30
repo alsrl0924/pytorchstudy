@@ -1,0 +1,30 @@
+{
+  "clusterId": "1add3ec3cd06a451",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `a.grad`의 모든 원소가 `1.5`입니다. `out`은 `(a+2)²` 네 개의 평균이라서 원소 하나로 미분하면 `2(a+2) ÷ 4`이고, `a = 1`을 넣으면 `1.5`입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`b = a + 2`, `c = b ** 2`, `out = c.mean()`으로 이어진 계산을 `out.backward()`가 거꾸로 따라가며 `a`까지 기울기를 전달합니다. `a`는 `2×2`라서 원소가 4개입니다.",
+      "1. `out = ((a₁+2)² + (a₂+2)² + (a₃+2)² + (a₄+2)²) ÷ 4`\n2. 원소 하나로 미분: `2(a+2) ÷ 4`\n3. `a = 1`이므로 `2 × 3 ÷ 4 = 1.5`",
+      "모든 원소가 같은 값 `1`이라서 `a.grad`도 `2×2` 전체가 `1.5`입니다."
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q35",
+      "PyTorch 실행 확인: answer-verification.json q035 (torch 2.15.0+cpu)",
+      "PyTorch 공식 문서 Autograd mechanics (https://docs.pytorch.org/docs/2.15/notes/autograd.html): backward() 때 requires_grad=True인 리프 텐서(여기서는 a)의 .grad에 기울기가 쌓인다는 점 확인"
+    ],
+    "checkedOccurrences": [
+      "q035"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

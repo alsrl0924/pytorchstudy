@@ -1,0 +1,50 @@
+{
+  "clusterId": "df34d308cfe6d769",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 ② 같은 구조의 모델을 먼저 만든 뒤 `load_state_dict`로 불러오는 것입니다. 저장된 것은 모델이 아니라 가중치 사전(`state_dict`)이기 때문입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`torch.save(net.state_dict(), 경로)`로 저장하면 층 이름과 가중치 텐서를 담은 **사전**(`state_dict`)만 저장됩니다. 모델의 구조(클래스 코드)는 들어 있지 않으므로 불러올 때는 같은 클래스로 모델을 새로 만들고, 그 안에 가중치를 채워 넣어야 합니다.",
+      "```\ntorch.save(net.state_dict(), \"weights.pth\")\nnet2 = NeuralNet()\nprint(net2.load_state_dict(torch.load(\"weights.pth\")))\n<All keys matched successfully>\n```",
+      "`torch.load(\"weights.pth\")` 자체의 결과는 모델이 아니라 `OrderedDict`(층 이름과 텐서를 담은 순서 있는 사전)입니다. `load_state_dict`는 이 사전의 층 이름이 모델의 `state_dict()` 이름과 같기를 요구합니다. 기본값(`strict=True`)에서는 이름이 맞지 않으면 오류가 나므로 같은 구조의 모델이 필요합니다."
+    ]
+  },
+  "options": [
+    {
+      "verdict": "X",
+      "text": "`state_dict`로 저장한 가중치를 `torch.load`하면 모델이 아니라 가중치 사전(`OrderedDict`)이 나옵니다. 사전은 `net(x)`처럼 호출할 수 없으므로 모델에 `load_state_dict`로 넣어야 합니다."
+    },
+    {
+      "verdict": "O",
+      "text": "같은 구조의 모델을 만든 뒤 `load_state_dict`로 가중치를 채우는 방법입니다. 위 설명의 절차와 같습니다."
+    },
+    {
+      "verdict": "X",
+      "text": "옵티마이저는 자기만의 `state_dict`(학습 상태)를 따로 가지며, 모델 가중치를 넣는 대상이 아닙니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`net.eval()`은 평가 모드로 바꿀 뿐 가중치를 불러오지 않습니다. 가중치를 채운 뒤 추론 전에 호출하는 것입니다."
+    }
+  ],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q74",
+      "PyTorch 실행 확인: answer-verification.json q074 (torch 2.15.0+cpu)",
+      "교재 PDF 본문 코드 NeuralNet(question-bank.json contexts NeuralNet 구조, 교재 27쪽) 확인",
+      "PyTorch 튜토리얼 Saving and Loading Models (https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html): torch.load는 state_dict(사전)를 돌려주고, 모델 인스턴스를 먼저 만든 뒤 load_state_dict, 이후 eval() 호출, 옵티마이저는 별도 state_dict를 가진다고 확인",
+      "PyTorch 문서 torch.nn.Module (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html): load_state_dict는 state_dict의 파라미터와 버퍼를 모듈로 복사하며 strict=True이면 키가 정확히 일치해야 한다고 확인",
+      "독립 재실행(.venv, torch 2.15.0+cpu): 파일로 저장 후 torch.load 결과 OrderedDict, 새 NeuralNet에 load_state_dict -> <All keys matched successfully>"
+    ],
+    "checkedOccurrences": [
+      "q074"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

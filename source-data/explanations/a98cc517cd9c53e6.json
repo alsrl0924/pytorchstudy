@@ -1,0 +1,30 @@
+{
+  "clusterId": "a98cc517cd9c53e6",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 가중치 shape `(20, 3, 5, 5)`, 전체 파라미터 1,520개입니다. 필터 20개가 각각 3×5×5 크기이고, 필터마다 편향이 하나씩 있습니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`nn.Conv2d(in_channels, out_channels, kernel_size)`의 가중치 shape는 (출력 채널, 입력 채널, 커널 높이, 커널 너비)입니다. 여기서는 입력 채널 3, 출력 채널 20, 커널 5×5이므로 `(20, 3, 5, 5)`입니다. 편향은 출력 채널마다 하나이고 기본값(`bias=True`)에서 생깁니다.",
+      "1. 가중치 shape: `(20, 3, 5, 5)`\n2. 가중치 개수: `20 × 3 × 5 × 5 = 1,500`개\n3. 편향: 출력 채널 수와 같은 `20`개\n4. 합계: `1,500 + 20 = 1,520`개"
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q47",
+      "PyTorch 실행 확인: answer-verification.json q047 (torch 2.15.0+cpu): 출력 일치 (실행 결과 `1520개`, 교재 표기 `1,520개`는 천 단위 쉼표만 다름)",
+      "PyTorch 문서 torch.nn.Conv2d (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html) (torch.nn): 가중치 `(out_channels, in_channels/groups, kernel_size[0], kernel_size[1])`, 편향 `(out_channels)`, `bias=True`가 기본값이라는 설명 확인",
+      "정답 키 의심 없음: 교재 정답과 일치"
+    ],
+    "checkedOccurrences": [
+      "q047"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

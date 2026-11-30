@@ -1,0 +1,31 @@
+{
+  "clusterId": "e92c7ce9654c00eb",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `None`입니다. `b`는 `a + 2`의 결과인 중간 텐서라서, `backward()`를 해도 기울기가 `b.grad`에 저장되지 않습니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "기울기는 직접 만든 텐서(리프 텐서, 여기서는 `a`)의 `.grad`에만 저장됩니다. `b`처럼 연산으로 만들어진 중간 텐서는 기울기를 계산하더라도 기본적으로 저장하지 않으므로 `.grad`는 `None`으로 남습니다.",
+      "```\nout.backward()\nprint(b.grad)\nNone\n```",
+      "참고: PyTorch 2.15(CPU) 실행에서는 `b.grad`를 읽을 때 중간 텐서의 `.grad`는 채워지지 않는다는 `UserWarning`이 함께 출력되며 결과는 교재 답과 같은 `None`이고, 값을 저장하려면 `backward()` 전에 `b.retain_grad()`를 호출합니다."
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q36",
+      "PyTorch 실행 확인: answer-verification.json q036 (torch 2.15.0+cpu): 결과 None 일치, .grad 접근 UserWarning 출력 확인",
+      "PyTorch 공식 문서 Autograd mechanics (https://docs.pytorch.org/docs/2.15/notes/autograd.html): backward() 때 requires_grad=True인 리프 텐서만 .grad에 기울기가 쌓인다는 점 확인",
+      "PyTorch 공식 문서 torch.Tensor.retain_grad (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.retain_grad.html): 비리프 텐서가 backward() 중에 grad를 채우도록 하는 메서드임을 확인"
+    ],
+    "checkedOccurrences": [
+      "q036"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

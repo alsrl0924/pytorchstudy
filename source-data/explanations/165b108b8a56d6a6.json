@@ -1,0 +1,30 @@
+{
+  "clusterId": "165b108b8a56d6a6",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `None`입니다. `x`는 직접 만든 텐서라서 연산 결과로 생긴 것이 아니므로 `grad_fn`이 없습니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`grad_fn`은 그 텐서가 어떤 연산으로 만들어졌는지 기록해 두는 속성입니다. 역전파 때 이 기록을 따라 거슬러 올라갑니다.",
+      "`torch.ones(...)`처럼 직접 만든 텐서(리프 텐서)는 거슬러 올라갈 기록이 없어 `requires_grad=True`여도 `grad_fn`은 `None`입니다. `x * 2`처럼 연산한 결과 텐서에는 `grad_fn`이 생깁니다.",
+      "```\nx = torch.ones(3, 3, requires_grad=True)\nprint(x.grad_fn)\nNone\n```"
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q33",
+      "PyTorch 실행 확인: answer-verification.json q033 (torch 2.15.0+cpu)",
+      "PyTorch 공식 문서 Autograd mechanics (https://docs.pytorch.org/docs/2.15/notes/autograd.html): 리프 텐서는 grad_fn이 없는 텐서라는 정의를 확인"
+    ],
+    "checkedOccurrences": [
+      "q033"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

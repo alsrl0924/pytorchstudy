@@ -1,0 +1,32 @@
+{
+  "clusterId": "cff31eef7edbb53b",
+  "format": 2,
+  "textFormat": "markdown",
+  "negativeQuestion": false,
+  "summary": [
+    "정답은 `values = [7., 9.]`, `indices = [1, 2]`입니다. `dim=1`은 행마다 좌우 값을 비교합니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "앞 문제의 `x`는 `[[1., 7., 3.], [4., 2., 9.]]`입니다. `x.max(dim=1)`은 열 번호가 바뀌는 방향(좌우)으로 값을 비교하므로 열이 하나로 줄고, 행마다 하나씩 길이 2의 결과가 나옵니다.",
+      "1. 0행 `[1, 7, 3]`의 최댓값은 `7`이고 위치는 1열이라 인덱스 `1`입니다.\n2. 1행 `[4, 2, 9]`의 최댓값은 `9`이고 위치는 2열이라 인덱스 `2`입니다.",
+      "`print(x.max(dim=1))`의 실제 출력도 다음과 같습니다. 답으로는 `values`와 `indices`를 각각 쓰면 됩니다.\n\n```\ntorch.return_types.max(\nvalues=tensor([7., 9.]),\nindices=tensor([1, 2]))\n```"
+    ]
+  },
+  "options": [],
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q21",
+      "PyTorch 실행 확인: answer-verification.json q021 (torch 2.15.0+cpu)",
+      "PyTorch torch.max (https://docs.pytorch.org/docs/2.15/generated/torch.max.html): dim 지정 시 (values, indices) namedtuple을 돌려주고 dim 축이 줄어듦을 확인",
+      "실행 확인(torch 2.15.0+cpu, 직접 재실행): print(x.max(dim=1)) 출력이 3줄 형태임을 확인",
+      "q021의 x는 q020 코드(ref)를 따름"
+    ],
+    "checkedOccurrences": [
+      "q021"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

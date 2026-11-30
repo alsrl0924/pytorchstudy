@@ -1,0 +1,30 @@
+{
+  "clusterId": "743dbe441b227ce9",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `False`입니다. 새로 만든 텐서의 `requires_grad`는 기본 `False`이고, 연산 결과는 입력 중 하나라도 추적할 때만 `True`가 됩니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`requires_grad`는 이 텐서에 대한 기울기(gradient)를 계산할지 나타내는 표시입니다. `torch.randn`으로 만든 텐서는 `False`가 기본값입니다. 연산 결과는 입력 텐서 중 하나라도 `True`일 때만 기울기 추적 대상이 됩니다.",
+      "1. `a = torch.randn(3, 3)`은 `requires_grad=False`입니다.\n2. `a * 3`의 입력은 `a`와 숫자 3이고 둘 다 추적하지 않습니다.\n3. 그래서 결과를 다시 `a`에 넣어도 `False`입니다.",
+      "출력은 다음과 같습니다.\n\n```\nFalse\n```"
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q32",
+      "PyTorch 실행 확인: answer-verification.json q032 (torch 2.15.0+cpu)",
+      "PyTorch 문서 autograd notes (https://docs.pytorch.org/docs/2.15/notes/autograd.html, 직접 열람, 앞 100000자): requires_grad 기본값은 `nn.Parameter`가 아니면 False이고, 입력 중 하나라도 requires grad일 때만 연산이 역전파 그래프에 기록됨을 확인"
+    ],
+    "checkedOccurrences": [
+      "q032"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "summary": [
+    "정답은 ② 28×28 흑백 이미지 70,000장입니다. MNIST는 학습용 60,000장과 테스트용 10,000장을 합친 28×28 흑백 숫자 이미지입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "**MNIST**는 손으로 쓴 숫자 0~9를 담은 대표적인 이미지 데이터셋입니다. 이미지 한 장은 28×28 픽셀의 흑백이라서 색 정보 층(채널)이 1개입니다. 컬러 이미지는 R, G, B 3개의 채널을 가집니다.",
+      "학습용 60,000장과 테스트용 10,000장을 더하면 모두 70,000장입니다."
+    ]
+  },
+  "options": [
+    {
+      "verdict": "X",
+      "text": "32×32 컬러 이미지는 MNIST가 아니라 CIFAR-10의 특징입니다(전체 60,000장). MNIST 이미지는 28×28 흑백입니다."
+    },
+    {
+      "verdict": "O",
+      "text": "28×28 흑백 이미지이고, 학습 60,000장과 테스트 10,000장을 합친 70,000장이 맞습니다."
+    },
+    {
+      "verdict": "X",
+      "text": "MNIST 이미지는 컬러가 아니라 흑백입니다. 전체 장수도 50,000장이 아니라 70,000장입니다."
+    },
+    {
+      "verdict": "X",
+      "text": "MNIST 이미지는 32×32가 아니라 28×28입니다. 10,000장은 전체가 아니라 테스트용 장수일 뿐입니다."
+    }
+  ],
+  "clusterId": "3f0e8786ca8d8d08",
+  "format": 2,
+  "textFormat": "markdown",
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q77",
+      "교재 PDF p.30 핵심 정리 표(직접 열람): MNIST 70,000장(학습 60,000 + 테스트 10,000), 28×28 흑백 1채널 / CIFAR-10 60,000장(학습 50,000 + 테스트 10,000), 32×32 컬러 3채널 확인",
+      "PyTorch 문서 torchvision.datasets.MNIST, CIFAR10 (https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.MNIST.html 등, 직접 열람): 이미지 크기·장수·색 정보는 문서에 없고 train 인자로 학습/테스트 분할을 고른다는 점만 확인. 수치는 교재 기준",
+      "정답 키 의심 없음(교재 표와 일치, 공식 문서로는 수치를 확인하지 못했을 뿐)"
+    ],
+    "checkedOccurrences": [
+      "q077"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

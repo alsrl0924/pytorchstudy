@@ -1,0 +1,30 @@
+{
+  "clusterId": "e62b6f81b028df7c",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `[2. 2. 2.]`입니다. CPU 텐서의 `numpy()` 결과는 텐서와 메모리를 공유하므로 `a`를 바꾸면 `b`도 바뀝니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`a.numpy()`는 데이터를 복사하지 않고 같은 메모리를 가리키는 NumPy 배열을 돌려줍니다. 그래서 `a`와 `b`는 이름만 다른 같은 데이터입니다. `add_(1)`처럼 이름 끝에 `_`가 붙은 메서드는 새 텐서를 만들지 않고 `a` 자신의 값을 바꿉니다.",
+      "1. `a = torch.ones(3)`은 `[1., 1., 1.]`입니다.\n2. `b = a.numpy()`는 같은 메모리를 공유합니다.\n3. `a.add_(1)`로 `a`가 `[2., 2., 2.]`가 되면 `b`도 같은 값이 됩니다.",
+      "`b`는 NumPy 배열이라 `tensor(...)` 없이 다음처럼 출력됩니다.\n\n```\n[2. 2. 2.]\n```\n\n공유는 CPU 텐서에서 일어나는 동작이며, `requires_grad`가 켜진 텐서는 `numpy()`를 바로 쓸 수 없습니다."
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q31",
+      "PyTorch 실행 확인: answer-verification.json q031 (torch 2.15.0+cpu)",
+      "PyTorch 문서 torch.Tensor.numpy (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.numpy.html, 직접 열람): 기본값(force=False)에서는 CPU 텐서이고 requires_grad가 없어야 하며 ndarray와 텐서가 저장소를 공유해 한쪽의 제자리 변경이 다른 쪽에 보임을 확인"
+    ],
+    "checkedOccurrences": [
+      "q031"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

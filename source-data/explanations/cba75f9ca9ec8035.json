@@ -1,0 +1,49 @@
+{
+  "clusterId": "cba75f9ca9ec8035",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 ② `Dress`입니다. 출력에서 가장 큰 값 `5.2`의 위치(인덱스)가 3이고, 라벨 3번이 `Dress`입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`torch.argmax(out, dim=1)`은 각 행에서 **가장 큰 값이 있는 위치**를 돌려주고, `.item()`은 그 값을 파이썬 숫자로 꺼냅니다. 위치는 0부터 셉니다.",
+      "1. `out`의 값은 `0.1, 2.3, -1.0, 5.2, ...`이고 가장 큰 값은 `5.2`입니다.\n2. `5.2`는 앞에서 네 번째 값이므로 0부터 세는 위치로는 3번입니다. 그래서 `argmax`는 `3`입니다.\n3. `labels_map[3]`은 교재의 라벨 표에서 `Dress`입니다.",
+      "```\nprint(torch.argmax(out, dim=1))\ntensor([3])\nprint(torch.argmax(out, dim=1).item())\n3\n```"
+    ]
+  },
+  "options": [
+    {
+      "verdict": "X",
+      "text": "`Trouser`는 라벨 1번입니다. 1번 자리의 값은 `2.3`으로 최댓값이 아닙니다."
+    },
+    {
+      "verdict": "O",
+      "text": "최댓값 `5.2`가 3번 자리에 있고, 라벨 표에서 3번이 `Dress`이므로 맞습니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`Sneaker`는 라벨 7번입니다. 7번 자리의 값은 `3.3`으로 `5.2`보다 작습니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`Ankle Boot`는 라벨 9번입니다. 9번 자리의 값은 `0.9`로 작습니다."
+    }
+  ],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q76",
+      "PyTorch 실행 확인: answer-verification.json q076 (torch 2.15.0+cpu)",
+      "교재 PDF 본문 코드 FashionMNIST 라벨 표(question-bank.json contexts `fashion-labels`, 교재 26쪽) 확인",
+      "PyTorch 문서 torch.argmax (https://docs.pytorch.org/docs/2.15/generated/torch.argmax.html): dim을 주면 그 차원에서 최댓값의 인덱스를 돌려준다고 확인",
+      "독립 재실행(.venv, torch 2.15.0+cpu): argmax -> tensor([3]), item() -> 3"
+    ],
+    "checkedOccurrences": [
+      "q076"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

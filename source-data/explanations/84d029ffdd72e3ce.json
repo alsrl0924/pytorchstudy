@@ -1,0 +1,31 @@
+{
+  "clusterId": "84d029ffdd72e3ce",
+  "format": 2,
+  "textFormat": "markdown",
+  "negativeQuestion": false,
+  "summary": [
+    "정답은 `tensor([2., 4.])`와 `tensor([3., 4.])`입니다. `x[:, 1]`은 모든 행의 1열, `x[1, :]`은 1행의 모든 열입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "인덱스는 `x[행, 열]` 순서이고 `:`는 그 차원 전체를 뜻합니다. 번호는 0부터 세며, `torch.Tensor([[1, 2], [3, 4]])`는 정수를 써도 실수 텐서(`torch.float32`)라서 결과에 `.`이 붙습니다.",
+      "한 차원을 번호로 고정하면 그 차원이 사라져 결과는 1차원 텐서(`torch.Size([2])`)입니다. 그래서 열을 꺼내도 세로가 아니라 가로 한 줄로 출력됩니다.",
+      "1. `x[:, 1]`: 모든 행에서 1열 값을 꺼내 `[2, 4]`\n2. `x[1, :]`: 1행의 모든 열 값을 꺼내 `[3, 4]`\n\n```\ntensor([2., 4.])\ntensor([3., 4.])\n```"
+    ]
+  },
+  "options": [],
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q24",
+      "PyTorch 실행 확인: answer-verification.json q024 (torch 2.15.0+cpu)",
+      "PyTorch torch.Tensor (https://docs.pytorch.org/docs/2.15/tensors.html): 정수만 넣어도 torch.Tensor(data)는 기본 dtype(보통 torch.float32)의 실수 텐서를 만듦을 확인",
+      "실행 확인(torch 2.15.0+cpu, 직접 재실행): x.dtype=torch.float32, x[:, 1].shape=torch.Size([2]) 확인. 인덱싱·슬라이싱 문서는 따로 열지 않고 실행 결과로 확인"
+    ],
+    "checkedOccurrences": [
+      "q024"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

@@ -1,0 +1,3690 @@
+{
+  "meta": {
+    "examId": "pytorch-cnn",
+    "examName": "PyTorch와 CNN 확인 문제",
+    "generatedAt": "2026-11-30T22:48:44+00:00",
+    "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+    "sourceLabel": "교재 PDF 원문",
+    "questions": 110,
+    "choice": 34,
+    "short": 76,
+    "outputPrediction": 34,
+    "calculation": 42
+  },
+  "parts": [
+    {
+      "id": 1,
+      "title": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": 2,
+      "title": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": 3,
+      "title": "Ⅲ. CNN(합성곱 신경망)"
+    }
+  ],
+  "sections": [
+    {
+      "id": "1-1",
+      "part": 1,
+      "title": "1. PyTorch의 구성"
+    },
+    {
+      "id": "1-2",
+      "part": 1,
+      "title": "2. 텐서 만들기"
+    },
+    {
+      "id": "1-3",
+      "part": 1,
+      "title": "3. 데이터 타입과 장치"
+    },
+    {
+      "id": "1-4",
+      "part": 1,
+      "title": "4. 텐서의 차원"
+    },
+    {
+      "id": "1-5",
+      "part": 1,
+      "title": "5. 텐서 연산"
+    },
+    {
+      "id": "1-6",
+      "part": 1,
+      "title": "6. 텐서 조작"
+    },
+    {
+      "id": "1-7",
+      "part": 1,
+      "title": "7. 자동 미분(Autograd)"
+    },
+    {
+      "id": "2-1",
+      "part": 2,
+      "title": "1. 데이터 준비"
+    },
+    {
+      "id": "2-2",
+      "part": 2,
+      "title": "2. 신경망 레이어"
+    },
+    {
+      "id": "2-3",
+      "part": 2,
+      "title": "3. 모델 정의"
+    },
+    {
+      "id": "2-4",
+      "part": 2,
+      "title": "4. 손실 함수, 옵티마이저, 스케줄러, 지표"
+    },
+    {
+      "id": "2-5",
+      "part": 2,
+      "title": "5. 학습 루프와 선형회귀"
+    },
+    {
+      "id": "2-6",
+      "part": 2,
+      "title": "6. FashionMNIST 분류 모델"
+    },
+    {
+      "id": "3-1",
+      "part": 3,
+      "title": "1. 이미지 데이터와 차원"
+    },
+    {
+      "id": "3-2",
+      "part": 3,
+      "title": "2. Flatten 방식의 한계와 합성곱"
+    },
+    {
+      "id": "3-3",
+      "part": 3,
+      "title": "3. 필터와 합성곱 연산"
+    },
+    {
+      "id": "3-4",
+      "part": 3,
+      "title": "4. 패딩(padding)"
+    },
+    {
+      "id": "3-5",
+      "part": 3,
+      "title": "5. 스트라이드(stride)"
+    },
+    {
+      "id": "3-6",
+      "part": 3,
+      "title": "6. 확장(dilation)"
+    },
+    {
+      "id": "3-7",
+      "part": 3,
+      "title": "7. 최대 풀링(MaxPool2d)"
+    },
+    {
+      "id": "3-8",
+      "part": 3,
+      "title": "8. 출력 크기 계산"
+    },
+    {
+      "id": "3-9",
+      "part": 3,
+      "title": "9. 실전 CNN 구조"
+    }
+  ],
+  "contexts": [
+    {
+      "id": "model-sigmoid",
+      "label": "본문 코드: Model(1)",
+      "page": 21,
+      "kind": "code",
+      "text": "class Model(nn.Module):\n    def __init__(self, inputs):\n        super(Model, self).__init__()       # 부모 클래스 초기화\n        self.layer = nn.Linear(inputs, 1)   # 사용할 레이어\n        self.activation = nn.Sigmoid()\n    def forward(self, x):                   # 순전파 계산 순서\n        x = self.layer(x)\n        x = self.activation(x)\n        return x\nmodel = Model(1)\nprint(list(model.children()))  # [Linear, Sigmoid] 바로 아래 모듈 2개\nprint(list(model.modules()))   # [Model, Linear, Sigmoid] 자기 자신 포함 3개"
+    },
+    {
+      "id": "model-sequential",
+      "label": "본문 코드: nn.Sequential 모델",
+      "page": 21,
+      "kind": "code",
+      "text": "class Model(nn.Module):\n    def __init__(self):\n        super(Model, self).__init__()\n        self.layer1 = nn.Sequential(\n            nn.Conv2d(in_channels=3, out_channels=64, kernel_size=5),\n            nn.ReLU(inplace=True),\n            nn.MaxPool2d(2))\n        self.layer2 = nn.Sequential(\n            nn.Conv2d(in_channels=64, out_channels=30, kernel_size=5),\n            nn.ReLU(inplace=True),\n            nn.MaxPool2d(2))\n        self.layer3 = nn.Sequential(\n            nn.Linear(in_features=30*5*5, out_features=10, bias=True))\n    def forward(self, x):\n        x = self.layer1(x)\n        x = self.layer2(x)\n        x = x.view(x.shape[0], -1)   # (N, 30, 5, 5) → (N, 750)\n        x = self.layer3(x)\n        return x"
+    },
+    {
+      "id": "linear-regression",
+      "label": "본문 코드: 선형회귀 학습",
+      "page": 25,
+      "kind": "code",
+      "text": "X = torch.randn(100, 1) * 10          # 입력 100개\ny = X + 3 * torch.randn(100, 1)       # y = x + 잡음\nclass LinearRegressionModel(nn.Module):\n    def __init__(self):\n        super(LinearRegressionModel, self).__init__()\n        self.linear = nn.Linear(1, 1)  # y = wx + b, 파라미터 2개\n    def forward(self, x):\n        return self.linear(x)\nmodel = LinearRegressionModel()\ncriterion = nn.MSELoss()\noptimizer = optim.SGD(model.parameters(), lr=0.001)\nepochs = 100\nlosses = []\nfor epoch in range(epochs):\n    optimizer.zero_grad()\n    y_pred = model(X)                 # (100, 1)\n    loss = criterion(y_pred, y)\n    losses.append(loss.item())        # 그래프용 손실 기록\n    loss.backward()\n    optimizer.step()\n    if epoch % 10 == 0:               # epoch = 0, 10, ..., 90\n        print(f'Epoch: {epoch+1:3d}\\tLoss: {loss:.4f}')"
+    },
+    {
+      "id": "fashion-labels",
+      "label": "본문 표: FashionMNIST 레이블 번호",
+      "page": 26,
+      "kind": "table",
+      "text": "번호 이름 번호 이름\n0 T-Shirt(티셔츠) 5 Sandal(샌들)\n1 Trouser(바지) 6 Shirt(셔츠)\n2 Pullover(스웨터) 7 Sneaker(운동화)\n3 Dress(드레스) 8 Bag(가방)\n4 Coat(코트) 9 Ankle Boot(앵클부츠)"
+    },
+    {
+      "id": "neuralnet",
+      "label": "본문 코드: NeuralNet",
+      "page": 27,
+      "kind": "code",
+      "text": "class NeuralNet(nn.Module):\n    def __init__(self):\n        super(NeuralNet, self).__init__()\n        self.conv1 = nn.Conv2d(1, 6, 3)\n        self.conv2 = nn.Conv2d(6, 16, 3)\n        self.fc1 = nn.Linear(16 * 5 * 5, 120)\n        self.fc2 = nn.Linear(120, 84)\n        self.fc3 = nn.Linear(84, 10)\n    def forward(self, x):\n        x = F.max_pool2d(F.relu(self.conv1(x)), (2, 2))\n        x = F.max_pool2d(F.relu(self.conv2(x)), 2)\n        x = x.view(-1, self.num_flat_features(x))\n        x = F.relu(self.fc1(x))\n        x = F.relu(self.fc2(x))\n        x = self.fc3(x)\n        return x\n    def num_flat_features(self, x):\n        size = x.size()[1:]          # 배치 축을 뺀 (C, H, W)\n        num_features = 1\n        for s in size:\n            num_features *= s\n        return num_features          # 16 x 5 x 5 = 400"
+    },
+    {
+      "id": "fashion-train-loop",
+      "label": "본문 코드: FashionMNIST 학습 루프",
+      "page": 28,
+      "kind": "code",
+      "text": "for epoch in range(10):                  # 전체 데이터 10회 반복\n    running_loss = 0.0\n    for i, data in enumerate(train_loader, 0):\n        inputs, labels = data\n        optimizer.zero_grad()\n        outputs = net(inputs)\n        loss = criterion(outputs, labels)\n        loss.backward()\n        optimizer.step()\n        running_loss += loss.item()\n        if i % 100 == 99:              # i = 99, 199, 299, ... (100배치마다)\n            print(f'Epoch: {epoch + 1}, Batch: {i + 1:5d}, '\n                  f'Loss: {running_loss / 100:.4f}')\n            running_loss = 0.0         # 다음 100배치를 위해 초기화"
+    },
+    {
+      "id": "sequential-silu",
+      "label": "본문 코드: nn.Sequential 모델",
+      "page": 32,
+      "kind": "code",
+      "text": "model = nn.Sequential(\n    nn.Conv2d(in_channels=1, out_channels=3, kernel_size=5),\n    nn.SiLU(),\n    nn.Conv2d(in_channels=3, out_channels=6, kernel_size=5),\n    nn.SiLU())\n# (1, 1, 28, 28) → (1, 3, 24, 24) → (1, 6, 20, 20)\n# 둘째 층 필터 6개는 각각 3 x 5 x 5 크기"
+    }
+  ],
+  "exams": [],
+  "clusters": [
+    {
+      "id": "ace92386c0913020",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q001",
+      "occurrenceIds": [
+        "q001"
+      ]
+    },
+    {
+      "id": "0e1df32c7909db5d",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q002",
+      "occurrenceIds": [
+        "q002"
+      ]
+    },
+    {
+      "id": "c21d205072a44043",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q003",
+      "occurrenceIds": [
+        "q003"
+      ]
+    },
+    {
+      "id": "a7e62c63d9ed184a",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q004",
+      "occurrenceIds": [
+        "q004"
+      ]
+    },
+    {
+      "id": "38b413b5554b686b",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q005",
+      "occurrenceIds": [
+        "q005"
+      ]
+    },
+    {
+      "id": "bfaa5a4133eebef8",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q006",
+      "occurrenceIds": [
+        "q006"
+      ]
+    },
+    {
+      "id": "2b5ea03c8bdb6f80",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q007",
+      "occurrenceIds": [
+        "q007"
+      ]
+    },
+    {
+      "id": "8f45158d29092101",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q008",
+      "occurrenceIds": [
+        "q008"
+      ]
+    },
+    {
+      "id": "a61cad90a449700b",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q009",
+      "occurrenceIds": [
+        "q009"
+      ]
+    },
+    {
+      "id": "067a06db39cfeeec",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q010",
+      "occurrenceIds": [
+        "q010"
+      ]
+    },
+    {
+      "id": "74db4529aeea8a8d",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q011",
+      "occurrenceIds": [
+        "q011"
+      ]
+    },
+    {
+      "id": "28fc8d1b7dda13f4",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q012",
+      "occurrenceIds": [
+        "q012"
+      ]
+    },
+    {
+      "id": "ba5d23981366a43f",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q013",
+      "occurrenceIds": [
+        "q013"
+      ]
+    },
+    {
+      "id": "4578498a54787bc5",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q014",
+      "occurrenceIds": [
+        "q014"
+      ]
+    },
+    {
+      "id": "9651910949bfb015",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q015",
+      "occurrenceIds": [
+        "q015"
+      ]
+    },
+    {
+      "id": "8e6a03558c00c33a",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q016",
+      "occurrenceIds": [
+        "q016"
+      ]
+    },
+    {
+      "id": "9710b934fbe6e0bc",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q017",
+      "occurrenceIds": [
+        "q017"
+      ]
+    },
+    {
+      "id": "228d93cbd07d4910",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q018",
+      "occurrenceIds": [
+        "q018"
+      ]
+    },
+    {
+      "id": "5698cf41aaa64444",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q019",
+      "occurrenceIds": [
+        "q019"
+      ]
+    },
+    {
+      "id": "a01b08d5012dd34b",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q020",
+      "occurrenceIds": [
+        "q020"
+      ]
+    },
+    {
+      "id": "cff31eef7edbb53b",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q021",
+      "occurrenceIds": [
+        "q021"
+      ]
+    },
+    {
+      "id": "d25d9fa8429aa7cf",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q022",
+      "occurrenceIds": [
+        "q022"
+      ]
+    },
+    {
+      "id": "bfb9cc5b84a5b75b",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q023",
+      "occurrenceIds": [
+        "q023"
+      ]
+    },
+    {
+      "id": "84d029ffdd72e3ce",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q024",
+      "occurrenceIds": [
+        "q024"
+      ]
+    },
+    {
+      "id": "39517303a3795b4d",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q025",
+      "occurrenceIds": [
+        "q025"
+      ]
+    },
+    {
+      "id": "b6fb1baeabae9fe3",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q026",
+      "occurrenceIds": [
+        "q026"
+      ]
+    },
+    {
+      "id": "3b1041f01153b61a",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q027",
+      "occurrenceIds": [
+        "q027"
+      ]
+    },
+    {
+      "id": "ae1880056f770088",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q028",
+      "occurrenceIds": [
+        "q028"
+      ]
+    },
+    {
+      "id": "604998b29979b27e",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q029",
+      "occurrenceIds": [
+        "q029"
+      ]
+    },
+    {
+      "id": "58072ef92c3025e8",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q030",
+      "occurrenceIds": [
+        "q030"
+      ]
+    },
+    {
+      "id": "e62b6f81b028df7c",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q031",
+      "occurrenceIds": [
+        "q031"
+      ]
+    },
+    {
+      "id": "743dbe441b227ce9",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q032",
+      "occurrenceIds": [
+        "q032"
+      ]
+    },
+    {
+      "id": "165b108b8a56d6a6",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q033",
+      "occurrenceIds": [
+        "q033"
+      ]
+    },
+    {
+      "id": "79eccd1916855085",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q034",
+      "occurrenceIds": [
+        "q034"
+      ]
+    },
+    {
+      "id": "1add3ec3cd06a451",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q035",
+      "occurrenceIds": [
+        "q035"
+      ]
+    },
+    {
+      "id": "e92c7ce9654c00eb",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q036",
+      "occurrenceIds": [
+        "q036"
+      ]
+    },
+    {
+      "id": "c91915732003935b",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q037",
+      "occurrenceIds": [
+        "q037"
+      ]
+    },
+    {
+      "id": "3d156b82a92976f0",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q038",
+      "occurrenceIds": [
+        "q038"
+      ]
+    },
+    {
+      "id": "48af2effb9b09b14",
+      "subject": "Ⅰ. PyTorch 기초와 텐서",
+      "representativeId": "q039",
+      "occurrenceIds": [
+        "q039"
+      ]
+    },
+    {
+      "id": "682afa214d23cb76",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q040",
+      "occurrenceIds": [
+        "q040"
+      ]
+    },
+    {
+      "id": "91fe90b22e28620e",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q041",
+      "occurrenceIds": [
+        "q041"
+      ]
+    },
+    {
+      "id": "c40879a979b8534f",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q042",
+      "occurrenceIds": [
+        "q042"
+      ]
+    },
+    {
+      "id": "f9c327db49840ecf",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q043",
+      "occurrenceIds": [
+        "q043"
+      ]
+    },
+    {
+      "id": "f8730344b4eb4318",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q044",
+      "occurrenceIds": [
+        "q044"
+      ]
+    },
+    {
+      "id": "e597792c9cc85638",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q045",
+      "occurrenceIds": [
+        "q045"
+      ]
+    },
+    {
+      "id": "9986cf1abec8d06e",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q046",
+      "occurrenceIds": [
+        "q046"
+      ]
+    },
+    {
+      "id": "a98cc517cd9c53e6",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q047",
+      "occurrenceIds": [
+        "q047"
+      ]
+    },
+    {
+      "id": "2a01fab33a422fe5",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q048",
+      "occurrenceIds": [
+        "q048"
+      ]
+    },
+    {
+      "id": "6306757205c78cd5",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q049",
+      "occurrenceIds": [
+        "q049"
+      ]
+    },
+    {
+      "id": "11271b1b3269722a",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q050",
+      "occurrenceIds": [
+        "q050"
+      ]
+    },
+    {
+      "id": "7a013f9729e1dade",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q051",
+      "occurrenceIds": [
+        "q051"
+      ]
+    },
+    {
+      "id": "0a3154cde5665942",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q052",
+      "occurrenceIds": [
+        "q052"
+      ]
+    },
+    {
+      "id": "aca5a8f93cf69c6c",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q053",
+      "occurrenceIds": [
+        "q053"
+      ]
+    },
+    {
+      "id": "489437e3c292c082",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q054",
+      "occurrenceIds": [
+        "q054"
+      ]
+    },
+    {
+      "id": "2217ce5b9daad641",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q055",
+      "occurrenceIds": [
+        "q055"
+      ]
+    },
+    {
+      "id": "aeb3f57c27a79af6",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q056",
+      "occurrenceIds": [
+        "q056"
+      ]
+    },
+    {
+      "id": "295ab844c0afdce9",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q057",
+      "occurrenceIds": [
+        "q057"
+      ]
+    },
+    {
+      "id": "ef6d79d2b79fbb2c",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q058",
+      "occurrenceIds": [
+        "q058"
+      ]
+    },
+    {
+      "id": "6ac57aad592de60b",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q059",
+      "occurrenceIds": [
+        "q059"
+      ]
+    },
+    {
+      "id": "7384feebfb384feb",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q060",
+      "occurrenceIds": [
+        "q060"
+      ]
+    },
+    {
+      "id": "6e6e84d2483cf2d7",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q061",
+      "occurrenceIds": [
+        "q061"
+      ]
+    },
+    {
+      "id": "73fb1c49d7274431",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q062",
+      "occurrenceIds": [
+        "q062"
+      ]
+    },
+    {
+      "id": "997d1650b3b69929",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q063",
+      "occurrenceIds": [
+        "q063"
+      ]
+    },
+    {
+      "id": "4b3e2b387a705a75",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q064",
+      "occurrenceIds": [
+        "q064"
+      ]
+    },
+    {
+      "id": "0bcb84d44efe8a2c",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q065",
+      "occurrenceIds": [
+        "q065"
+      ]
+    },
+    {
+      "id": "dd64deb375d9b479",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q066",
+      "occurrenceIds": [
+        "q066"
+      ]
+    },
+    {
+      "id": "bcdfbc967966259a",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q067",
+      "occurrenceIds": [
+        "q067"
+      ]
+    },
+    {
+      "id": "4884a6f01277b8b5",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q068",
+      "occurrenceIds": [
+        "q068"
+      ]
+    },
+    {
+      "id": "dbdb9e2bc90d656f",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q069",
+      "occurrenceIds": [
+        "q069"
+      ]
+    },
+    {
+      "id": "47fdd7e8a41812cc",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q070",
+      "occurrenceIds": [
+        "q070"
+      ]
+    },
+    {
+      "id": "7d3b367f4bfd6bde",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q071",
+      "occurrenceIds": [
+        "q071"
+      ]
+    },
+    {
+      "id": "c6127bbf08b49772",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q072",
+      "occurrenceIds": [
+        "q072"
+      ]
+    },
+    {
+      "id": "50271708b2679d1a",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q073",
+      "occurrenceIds": [
+        "q073"
+      ]
+    },
+    {
+      "id": "df34d308cfe6d769",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q074",
+      "occurrenceIds": [
+        "q074"
+      ]
+    },
+    {
+      "id": "696633e37bf1d87f",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q075",
+      "occurrenceIds": [
+        "q075"
+      ]
+    },
+    {
+      "id": "cba75f9ca9ec8035",
+      "subject": "Ⅱ. 데이터 준비와 모델 학습",
+      "representativeId": "q076",
+      "occurrenceIds": [
+        "q076"
+      ]
+    },
+    {
+      "id": "3f0e8786ca8d8d08",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q077",
+      "occurrenceIds": [
+        "q077"
+      ]
+    },
+    {
+      "id": "e195b38aa4b54762",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q078",
+      "occurrenceIds": [
+        "q078"
+      ]
+    },
+    {
+      "id": "a40850522ec8185e",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q079",
+      "occurrenceIds": [
+        "q079"
+      ]
+    },
+    {
+      "id": "c12596c0930b18da",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q080",
+      "occurrenceIds": [
+        "q080"
+      ]
+    },
+    {
+      "id": "ed857d95b6220b44",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q081",
+      "occurrenceIds": [
+        "q081"
+      ]
+    },
+    {
+      "id": "d20aa1e03a69bc00",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q082",
+      "occurrenceIds": [
+        "q082"
+      ]
+    },
+    {
+      "id": "0441a8e1957904eb",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q083",
+      "occurrenceIds": [
+        "q083"
+      ]
+    },
+    {
+      "id": "8fb72834a5040bda",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q084",
+      "occurrenceIds": [
+        "q084"
+      ]
+    },
+    {
+      "id": "f325dcc2024d8a81",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q085",
+      "occurrenceIds": [
+        "q085"
+      ]
+    },
+    {
+      "id": "ca62ea74c4c458bc",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q086",
+      "occurrenceIds": [
+        "q086"
+      ]
+    },
+    {
+      "id": "c1624abd0cea5e54",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q087",
+      "occurrenceIds": [
+        "q087"
+      ]
+    },
+    {
+      "id": "b9a9c3bba5ad25db",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q088",
+      "occurrenceIds": [
+        "q088"
+      ]
+    },
+    {
+      "id": "61cbc60d5b6c3914",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q089",
+      "occurrenceIds": [
+        "q089"
+      ]
+    },
+    {
+      "id": "00db67046c4a3d39",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q090",
+      "occurrenceIds": [
+        "q090"
+      ]
+    },
+    {
+      "id": "a165268dce5b525d",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q091",
+      "occurrenceIds": [
+        "q091"
+      ]
+    },
+    {
+      "id": "70783e2899d48621",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q092",
+      "occurrenceIds": [
+        "q092"
+      ]
+    },
+    {
+      "id": "51709e6fda9d5483",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q093",
+      "occurrenceIds": [
+        "q093"
+      ]
+    },
+    {
+      "id": "98a5f3b105c3f19b",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q094",
+      "occurrenceIds": [
+        "q094"
+      ]
+    },
+    {
+      "id": "d5d467e2c8cb45c8",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q095",
+      "occurrenceIds": [
+        "q095"
+      ]
+    },
+    {
+      "id": "296d60274d4feb3f",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q096",
+      "occurrenceIds": [
+        "q096"
+      ]
+    },
+    {
+      "id": "0b66cd1a0f7bcf1b",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q097",
+      "occurrenceIds": [
+        "q097"
+      ]
+    },
+    {
+      "id": "4bc69bc559b97a9c",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q098",
+      "occurrenceIds": [
+        "q098"
+      ]
+    },
+    {
+      "id": "461e6d1e189c8aeb",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q099",
+      "occurrenceIds": [
+        "q099"
+      ]
+    },
+    {
+      "id": "29cf1794240d0ffe",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q100",
+      "occurrenceIds": [
+        "q100"
+      ]
+    },
+    {
+      "id": "7947250f43676a76",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q101",
+      "occurrenceIds": [
+        "q101"
+      ]
+    },
+    {
+      "id": "770688b983de74c6",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q102",
+      "occurrenceIds": [
+        "q102"
+      ]
+    },
+    {
+      "id": "6bc60ebbda1b8dbd",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q103",
+      "occurrenceIds": [
+        "q103"
+      ]
+    },
+    {
+      "id": "cf06ed5cd7c37ccd",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q104",
+      "occurrenceIds": [
+        "q104"
+      ]
+    },
+    {
+      "id": "fe36021fcd868101",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q105",
+      "occurrenceIds": [
+        "q105"
+      ]
+    },
+    {
+      "id": "a729dd74e7f64c8e",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q106",
+      "occurrenceIds": [
+        "q106"
+      ]
+    },
+    {
+      "id": "32c2b5a1b77c66a2",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q107",
+      "occurrenceIds": [
+        "q107"
+      ]
+    },
+    {
+      "id": "3f54ee0874409ddc",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q108",
+      "occurrenceIds": [
+        "q108"
+      ]
+    },
+    {
+      "id": "a992151a976c8d8b",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q109",
+      "occurrenceIds": [
+        "q109"
+      ]
+    },
+    {
+      "id": "346b15c6b90f407f",
+      "subject": "Ⅲ. CNN(합성곱 신경망)",
+      "representativeId": "q110",
+      "occurrenceIds": [
+        "q110"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q001",
+      "clusterId": "ace92386c0913020",
+      "number": 1,
+      "part": 1,
+      "section": "1-1",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "자동 미분 기능을 제공해 역전파 기울기를 계산하는 모듈은?",
+      "sourceExplanation": "torch.autograd가 자동 미분을 담당합니다. torch.nn은 레이어, torch.optim은 파라미터 갱신, torch.onnx는 모델 교환을 맡습니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 4,
+      "options": [
+        "torch.nn",
+        "torch.autograd",
+        "torch.optim",
+        "torch.onnx"
+      ],
+      "answer": 2,
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q002",
+      "clusterId": "0e1df32c7909db5d",
+      "number": 2,
+      "part": 1,
+      "section": "1-1",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "PyTorch 모델을 다른 딥러닝 프레임워크에서 쓸 수 있도록 공통 형식으로 내보낼 때 쓰는 모듈은?",
+      "sourceExplanation": "ONNX(Open Neural Network Exchange)는 프레임워크 사이에서 모델을 공유하기 위한 형식이며 torch.onnx가 이를 지원합니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 4,
+      "options": [
+        "torch.utils",
+        "torch.optim",
+        "torch.autograd",
+        "torch.onnx"
+      ],
+      "answer": 4,
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q003",
+      "clusterId": "c21d205072a44043",
+      "number": 3,
+      "part": 1,
+      "section": "1-1",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "PyTorch 내부 엔진 가운데 모든 텐서 연산의 실제 구현을 담당하는 C++ 라이브러리는?",
+      "sourceExplanation": "ATen(A Tensor Library)이 텐서 연산을 구현합니다. JIT는 최적화 컴파일러, THNN은 초기 버전의 CPU 신경망 라이브러리입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 4,
+      "options": [
+        "ATen",
+        "JIT",
+        "THNN",
+        "ONNX"
+      ],
+      "answer": 1,
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q004",
+      "clusterId": "a7e62c63d9ed184a",
+      "number": 4,
+      "part": 1,
+      "section": "1-1",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "다음 중 모듈과 역할의 연결이 옳지 않은 것은?",
+      "sourceExplanation": "자동 미분은 torch.autograd가 담당합니다. torch.onnx는 다른 프레임워크와 모델을 주고받는 형식을 지원합니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 4,
+      "options": [
+        "torch.nn : 신경망 레이어 제공",
+        "torch.optim : 파라미터 최적화",
+        "torch.onnx : 자동 미분 계산",
+        "torch : 텐서와 수학 함수 제공"
+      ],
+      "answer": 3,
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q005",
+      "clusterId": "38b413b5554b686b",
+      "number": 5,
+      "part": 1,
+      "section": "1-2",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "torch.empty(4, 2)에 대한 설명으로 옳은 것은?",
+      "sourceExplanation": "empty()는 메모리 공간만 할당하고 초기화하지 않으므로 메모리에 남아 있던 임의의 값이 보입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 5,
+      "options": [
+        "모든 원소가 0으로 채워진다",
+        "모든 원소가 1로 채워진다",
+        "초기화되지 않은 값이 들어 있다",
+        "0과 1 사이 난수로 채워진다"
+      ],
+      "answer": 3,
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q006",
+      "clusterId": "bfaa5a4133eebef8",
+      "number": 6,
+      "part": 1,
+      "section": "1-2",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 출력은?",
+      "code": "x = torch.tensor([3, 2.3])\nprint(x.dtype)",
+      "sourceExplanation": "정수와 실수가 섞인 리스트는 실수형 텐서가 되고 기본 실수형은 float32입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 5,
+      "options": [],
+      "answerText": "torch.float32",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "torch.float32"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q007",
+      "clusterId": "2b5ea03c8bdb6f80",
+      "number": 7,
+      "part": 1,
+      "section": "1-2",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 출력은?",
+      "code": "x = torch.zeros(4, 2, dtype=torch.long)\nprint(x.dtype)",
+      "sourceExplanation": "torch.long은 64비트 정수 torch.int64와 같은 자료형입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 6,
+      "options": [],
+      "answerText": "torch.int64",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "torch.int64"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q008",
+      "clusterId": "8f45158d29092101",
+      "number": 8,
+      "part": 1,
+      "section": "1-2",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 두 출력은?",
+      "code": "x = torch.tensor([3, 2.3])\nx = x.new_ones(2, 4, dtype=torch.double)\nprint(x.shape)\nprint(x.dtype)",
+      "sourceExplanation": "new_ones(2, 4)는 2행 4열을 1로 채운 새 텐서를 만들고 dtype=torch.double은 float64입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 6,
+      "options": [],
+      "answerText": "torch.Size([2, 4]) / torch.float64",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "torch.Size([2, 4])"
+        },
+        {
+          "label": "2",
+          "text": "torch.float64"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q009",
+      "clusterId": "a61cad90a449700b",
+      "number": 9,
+      "part": 1,
+      "section": "1-2",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "torch.rand(3)이 만들 수 없는 값은?",
+      "sourceExplanation": "rand()는 [0, 1) 범위 균등분포에서 값을 뽑습니다. 0은 포함하고 1은 포함하지 않습니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 6,
+      "options": [
+        "0.0000",
+        "0.5000",
+        "0.9999",
+        "1.0000"
+      ],
+      "answer": 4,
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q010",
+      "clusterId": "067a06db39cfeeec",
+      "number": 10,
+      "part": 1,
+      "section": "1-3",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 출력은?",
+      "code": "print(torch.FloatTensor([1.7, -1.7]).int())",
+      "sourceExplanation": "실수를 정수로 바꾸면 소수점 아래를 버립니다. 반올림하지 않으므로 1.7은 1, -1.7은 -1입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 7,
+      "options": [],
+      "answerText": "tensor([ 1, -1], dtype=torch.int32)",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "tensor([ 1, -1], dtype=torch.int32)"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q011",
+      "clusterId": "74db4529aeea8a8d",
+      "number": 11,
+      "part": 1,
+      "section": "1-3",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 세 출력을 차례대로 쓰시오.",
+      "code": "ft = torch.FloatTensor([1, 2, 3])\nprint(ft.half().dtype)\nprint(ft.short().dtype)\nprint(ft.long().dtype)",
+      "sourceExplanation": "half는 16비트 실수, short는 16비트 정수, long은 64비트 정수입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 7,
+      "options": [],
+      "answerText": "torch.float16 / torch.int16 / torch.int64",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "torch.float16"
+        },
+        {
+          "label": "2",
+          "text": "torch.int16"
+        },
+        {
+          "label": "3",
+          "text": "torch.int64"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q012",
+      "clusterId": "28fc8d1b7dda13f4",
+      "number": 12,
+      "part": 1,
+      "section": "1-3",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "x = torch.randn(2)일 때 x.item()을 실행한 결과로 옳은 것은?",
+      "sourceExplanation": "item()은 원소가 1개인 텐서에만 쓸 수 있습니다. 원소가 2개이면 'a Tensor with 2 elements cannot be converted to Scalar' 오류가 납니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 7,
+      "options": [
+        "첫 번째 원소를 돌려준다",
+        "두 원소의 합을 돌려준다",
+        "파이썬 리스트를 돌려준다",
+        "RuntimeError가 발생한다"
+      ],
+      "answer": 4,
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q013",
+      "clusterId": "ba5d23981366a43f",
+      "number": 13,
+      "part": 1,
+      "section": "1-3",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "x는 GPU(cuda)에, y는 CPU에 있을 때 x + y를 실행하면?",
+      "sourceExplanation": "연산은 같은 장치의 텐서끼리만 가능합니다. 먼저 .to(device)로 같은 장치에 옮겨야 합니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 8,
+      "options": [
+        "자동으로 GPU에서 계산된다",
+        "자동으로 CPU에서 계산된다",
+        "장치가 달라 오류가 발생한다",
+        "결과가 0인 텐서가 나온다"
+      ],
+      "answer": 3,
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q014",
+      "clusterId": "4578498a54787bc5",
+      "number": 14,
+      "part": 1,
+      "section": "1-4",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 두 출력은?",
+      "code": "t0 = torch.tensor(0)\nprint(t0.ndim)\nprint(t0.shape)",
+      "sourceExplanation": "스칼라 텐서는 축이 없으므로 ndim은 0이고 shape는 빈 크기입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 8,
+      "options": [],
+      "answerText": "0 / torch.Size([])",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "0"
+        },
+        {
+          "label": "2",
+          "text": "torch.Size([])"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q015",
+      "clusterId": "9651910949bfb015",
+      "number": 15,
+      "part": 1,
+      "section": "1-4",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 두 출력은?",
+      "code": "t = torch.tensor([[1, 2, 3], [4, 5, 6]])\nprint(t.ndim)\nprint(t.shape)",
+      "sourceExplanation": "2행 3열 행렬이므로 축은 2개이고 크기는 (2, 3)입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 9,
+      "options": [],
+      "answerText": "2 / torch.Size([2, 3])",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "2"
+        },
+        {
+          "label": "2",
+          "text": "torch.Size([2, 3])"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q016",
+      "clusterId": "8e6a03558c00c33a",
+      "number": 16,
+      "part": 1,
+      "section": "1-4",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "높이 64, 너비 64인 컬러(RGB) 이미지 16장을 PyTorch CNN에 넣을 때 텐서의 shape는?",
+      "sourceExplanation": "PyTorch는 (N, C, H, W) 순서를 씁니다. 배치 16, 채널 3, 높이 64, 너비 64입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 9,
+      "options": [
+        "(16, 64, 64, 3)",
+        "(16, 3, 64, 64)",
+        "(3, 16, 64, 64)",
+        "(64, 64, 3, 16)"
+      ],
+      "answer": 2,
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q017",
+      "clusterId": "9710b934fbe6e0bc",
+      "number": 17,
+      "part": 1,
+      "section": "1-4",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "x = torch.randn(2, 4)일 때 x.size()와 x.shape에 대한 설명으로 옳은 것은?",
+      "sourceExplanation": "size()는 메서드, shape는 속성일 뿐 둘 다 torch.Size([2, 4])를 돌려줍니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 9,
+      "options": [
+        "둘 다 torch.Size를 준다",
+        "size()만 원소 수를 준다",
+        "shape만 차원 수를 준다",
+        "size()만 넘파이 배열을 준다"
+      ],
+      "answer": 1,
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q018",
+      "clusterId": "228d93cbd07d4910",
+      "number": 18,
+      "part": 1,
+      "section": "1-5",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 출력은?",
+      "code": "a = torch.tensor([[-0.8, 0.3]])\nprint(torch.clamp(a, -0.5, 0.5))",
+      "sourceExplanation": "-0.8은 하한 -0.5보다 작아 -0.5가 되고 0.3은 범위 안이라 그대로입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 10,
+      "options": [],
+      "answerText": "tensor([[-0.5000, 0.3000]])",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "tensor([[-0.5000, 0.3000]])"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q019",
+      "clusterId": "5698cf41aaa64444",
+      "number": 19,
+      "part": 1,
+      "section": "1-5",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 출력은?",
+      "code": "print(torch.floor(torch.tensor([-0.8, 0.3])))",
+      "sourceExplanation": "floor는 내림이므로 -0.8은 -1, 0.3은 0이 됩니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 10,
+      "options": [],
+      "answerText": "tensor([-1., 0.])",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "tensor([-1., 0.])"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q020",
+      "clusterId": "a01b08d5012dd34b",
+      "number": 20,
+      "part": 1,
+      "section": "1-5",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드에서 values와 indices를 각각 쓰시오.",
+      "code": "x = torch.tensor([[1., 7., 3.],\n                  [4., 2., 9.]])\nprint(x.max(dim=0))",
+      "sourceExplanation": "dim=0은 열마다 위아래 두 값을 비교합니다. 1열은 4(1행), 2열은 7(0행), 3열은 9(1행)입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 10,
+      "options": [],
+      "answerText": "values = [4., 7., 9.] / indices = [1, 0, 1]",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "values = [4., 7., 9.]"
+        },
+        {
+          "label": "2",
+          "text": "indices = [1, 0, 1]"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q021",
+      "clusterId": "cff31eef7edbb53b",
+      "number": 21,
+      "part": 1,
+      "section": "1-5",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "앞 문제의 x에서 print(x.max(dim=1))의 values와 indices는?",
+      "ref": {
+        "question": "q020"
+      },
+      "sourceExplanation": "dim=1은 행마다 좌우 값을 비교합니다. 0행의 최댓값은 7(1열), 1행의 최댓값은 9(2열)입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 10,
+      "options": [],
+      "answerText": "values = [7., 9.] / indices = [1, 2]",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "values = [7., 9.]"
+        },
+        {
+          "label": "2",
+          "text": "indices = [1, 2]"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q022",
+      "clusterId": "d25d9fa8429aa7cf",
+      "number": 22,
+      "part": 1,
+      "section": "1-5",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 두 출력을 쓰시오.",
+      "code": "x = torch.tensor([[1., 2.], [3., 4.]])\ny = torch.tensor([[0., 1.], [1., 0.]])\nprint(x * y)\nprint(torch.matmul(x, y))",
+      "sourceExplanation": "x * y는 같은 위치끼리 곱합니다. matmul은 행렬 곱이라 첫 행은 [1×0+2×1, 1×1+2×0] = [2, 1]입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 10,
+      "options": [],
+      "answerText": "[[0., 2.], [3., 0.]] / [[2., 1.], [4., 3.]]",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "[[0., 2.], [3., 0.]]"
+        },
+        {
+          "label": "2",
+          "text": "[[2., 1.], [4., 3.]]"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q023",
+      "clusterId": "bfb9cc5b84a5b75b",
+      "number": 23,
+      "part": 1,
+      "section": "1-5",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 두 출력은?",
+      "code": "x = torch.tensor([1., 2.])\ny = torch.tensor([10., 20.])\ny.add_(x)\nprint(x)\nprint(y)",
+      "sourceExplanation": "add_는 인플레이스 연산이라 y만 바뀌고 x는 그대로입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 11,
+      "options": [],
+      "answerText": "tensor([1., 2.]) / tensor([11., 22.])",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "tensor([1., 2.])"
+        },
+        {
+          "label": "2",
+          "text": "tensor([11., 22.])"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q024",
+      "clusterId": "84d029ffdd72e3ce",
+      "number": 24,
+      "part": 1,
+      "section": "1-6",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 두 출력은?",
+      "code": "x = torch.Tensor([[1, 2], [3, 4]])\nprint(x[:, 1])\nprint(x[1, :])",
+      "sourceExplanation": "x[:, 1]은 모든 행의 1열, x[1, :]은 1행의 모든 열입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 12,
+      "options": [],
+      "answerText": "tensor([2., 4.]) / tensor([3., 4.])",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "tensor([2., 4.])"
+        },
+        {
+          "label": "2",
+          "text": "tensor([3., 4.])"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q025",
+      "clusterId": "39517303a3795b4d",
+      "number": 25,
+      "part": 1,
+      "section": "1-6",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "x = torch.randn(4, 5)일 때 다음 세 결과의 shape를 쓰시오.",
+      "code": "x.view(20)\nx.view(5, -1)\nx.view(-1, 10)",
+      "sourceExplanation": "원소 수 20을 유지합니다. -1 자리는 20 ÷ 5 = 4, 20 ÷ 10 = 2로 계산됩니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 12,
+      "options": [],
+      "answerText": "(20) / (5, 4) / (2, 10)",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "(20)"
+        },
+        {
+          "label": "2",
+          "text": "(5, 4)"
+        },
+        {
+          "label": "3",
+          "text": "(2, 10)"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q026",
+      "clusterId": "b6fb1baeabae9fe3",
+      "number": 26,
+      "part": 1,
+      "section": "1-6",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "x = torch.randn(4, 5)일 때 x.view(3, -1)을 실행하면?",
+      "sourceExplanation": "원소 20개는 3으로 나누어떨어지지 않으므로 모양을 만들 수 없어 오류가 납니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 12,
+      "options": [
+        "(3, 6) 텐서가 된다",
+        "(3, 7) 텐서가 된다",
+        "남는 원소 2개를 버린다",
+        "RuntimeError가 난다"
+      ],
+      "answer": 4,
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q027",
+      "clusterId": "3b1041f01153b61a",
+      "number": 27,
+      "part": 1,
+      "section": "1-6",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 세 출력을 쓰시오.",
+      "code": "t = torch.rand(3, 3)\nprint(t.unsqueeze(dim=0).shape)\nprint(t.unsqueeze(dim=2).shape)\nprint(torch.rand(2, 1, 3, 1).squeeze().shape)",
+      "sourceExplanation": "unsqueeze는 지정 위치에 크기 1 축을 넣고 squeeze()는 크기 1인 축을 모두 없앱니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 12,
+      "options": [],
+      "answerText": "torch.Size([1, 3, 3]) / torch.Size([3, 3, 1]) / torch.Size([2, 3])",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "torch.Size([1, 3, 3])"
+        },
+        {
+          "label": "2",
+          "text": "torch.Size([3, 3, 1])"
+        },
+        {
+          "label": "3",
+          "text": "torch.Size([2, 3])"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q028",
+      "clusterId": "ae1880056f770088",
+      "number": 28,
+      "part": 1,
+      "section": "1-6",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 출력 shape는?",
+      "code": "x = torch.FloatTensor([1, 4])\ny = torch.FloatTensor([2, 5])\nz = torch.FloatTensor([3, 6])\nprint(torch.stack([x, y, z]).shape)",
+      "sourceExplanation": "길이 2인 벡터 3개를 새 축(0번)으로 쌓으므로 (3, 2)입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 13,
+      "options": [],
+      "answerText": "torch.Size([3, 2])",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "torch.Size([3, 2])"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q029",
+      "clusterId": "604998b29979b27e",
+      "number": 29,
+      "part": 1,
+      "section": "1-6",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "a, b가 모두 (1, 3, 3)일 때 다음 두 결과의 shape는?",
+      "code": "torch.cat((a, b), dim=1)\ntorch.cat((a, b), dim=2)",
+      "sourceExplanation": "cat은 지정한 축의 크기만 더합니다. dim=1이면 3 + 3 = 6이 둘째 자리에, dim=2면 셋째 자리에 옵니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 13,
+      "options": [],
+      "answerText": "(1, 6, 3) / (1, 3, 6)",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "(1, 6, 3)"
+        },
+        {
+          "label": "2",
+          "text": "(1, 3, 6)"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q030",
+      "clusterId": "58072ef92c3025e8",
+      "number": 30,
+      "part": 1,
+      "section": "1-6",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "tensor = torch.rand(3, 6)일 때 다음 두 줄이 만드는 조각의 개수와 각 조각의 shape는?",
+      "code": "torch.chunk(tensor, 3, dim=1)\ntorch.split(tensor, 3, dim=1)",
+      "sourceExplanation": "chunk의 3은 조각 개수, split의 3은 조각 하나의 크기입니다. 6 ÷ 3 = 2이므로 chunk는 열 2개씩, split은 열 3개씩 나뉩니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 13,
+      "options": [],
+      "answerText": "chunk: 3조각, 각 (3, 2) / split: 2조각, 각 (3, 3)",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "chunk: 3조각, 각 (3, 2)"
+        },
+        {
+          "label": "2",
+          "text": "split: 2조각, 각 (3, 3)"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q031",
+      "clusterId": "e62b6f81b028df7c",
+      "number": 31,
+      "part": 1,
+      "section": "1-6",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 출력은?",
+      "code": "a = torch.ones(3)\nb = a.numpy()\na.add_(1)\nprint(b)",
+      "sourceExplanation": "CPU 텐서와 numpy() 결과는 메모리를 공유하므로 a를 바꾸면 b도 바뀝니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 13,
+      "options": [],
+      "answerText": "[2. 2. 2.]",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "[2. 2. 2.]"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q032",
+      "clusterId": "743dbe441b227ce9",
+      "number": 32,
+      "part": 1,
+      "section": "1-7",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 출력은?",
+      "code": "a = torch.randn(3, 3)\na = a * 3\nprint(a.requires_grad)",
+      "sourceExplanation": "직접 만든 텐서의 requires_grad 기본값은 False이고 이 텐서로 계산한 결과도 False입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 14,
+      "options": [],
+      "answerText": "False",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "False"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q033",
+      "clusterId": "165b108b8a56d6a6",
+      "number": 33,
+      "part": 1,
+      "section": "1-7",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 출력은?",
+      "code": "x = torch.ones(3, 3, requires_grad=True)\nprint(x.grad_fn)",
+      "sourceExplanation": "x는 연산으로 만든 텐서가 아니라 직접 만든 리프 노드이므로 grad_fn이 없습니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 15,
+      "options": [],
+      "answerText": "None",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "None"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q034",
+      "clusterId": "79eccd1916855085",
+      "number": 34,
+      "part": 1,
+      "section": "1-7",
+      "kind": "계산",
+      "type": "short",
+      "stem": "다음 코드를 실행한 뒤 x.grad의 각 원소 값은?",
+      "code": "x = torch.ones(2, 2, requires_grad=True)\nz = x * x\nout = z.mean()\nout.backward()",
+      "sourceExplanation": "out = (x²의 합) ÷ 4이므로 미분하면 2x ÷ 4입니다. x = 1을 넣으면 0.5입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 15,
+      "options": [],
+      "answerText": "0.5 (tensor([[0.5, 0.5], [0.5, 0.5]]))",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "0.5 (tensor([[0.5, 0.5], [0.5, 0.5]]))"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q035",
+      "clusterId": "1add3ec3cd06a451",
+      "number": 35,
+      "part": 1,
+      "section": "1-7",
+      "kind": "계산",
+      "type": "short",
+      "stem": "다음 코드를 실행한 뒤 a.grad의 각 원소 값은?",
+      "code": "a = torch.ones(2, 2, requires_grad=True)\nb = a + 2\nc = b ** 2\nout = c.mean()\nout.backward()",
+      "sourceExplanation": "out = ((a + 2)²의 합) ÷ 4이므로 기울기는 2(a + 2) ÷ 4입니다. a = 1이면 2 × 3 ÷ 4 = 1.5입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 15,
+      "options": [],
+      "answerText": "1.5",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "1.5"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q036",
+      "clusterId": "e92c7ce9654c00eb",
+      "number": 36,
+      "part": 1,
+      "section": "1-7",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "앞 문제에서 out.backward() 뒤 print(b.grad)의 출력은?",
+      "ref": {
+        "question": "q035"
+      },
+      "sourceExplanation": "기울기는 리프 노드(a)에만 저장됩니다. b는 연산으로 만든 중간 노드라 grad가 None입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 15,
+      "options": [],
+      "answerText": "None",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "None"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q037",
+      "clusterId": "c91915732003935b",
+      "number": 37,
+      "part": 1,
+      "section": "1-7",
+      "kind": "계산",
+      "type": "short",
+      "stem": "다음 코드를 실행한 뒤 x.grad의 값은?",
+      "code": "x = torch.tensor(3., requires_grad=True)\ny = x ** 2\ny.backward()\ny = x ** 2\ny.backward()",
+      "sourceExplanation": "x²의 기울기는 2x = 6입니다. backward()를 두 번 호출해 grad에 누적되므로 6 + 6 = 12입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 15,
+      "options": [],
+      "answerText": "12",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "12"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q038",
+      "clusterId": "3d156b82a92976f0",
+      "number": 38,
+      "part": 1,
+      "section": "1-7",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "x = torch.randn(3, requires_grad=True)일 때 다음 코드의 출력은?",
+      "code": "with torch.no_grad():\n    print((x ** 2).requires_grad)",
+      "sourceExplanation": "no_grad() 블록 안에서는 연산을 기록하지 않으므로 결과 텐서의 requires_grad가 False입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 15,
+      "options": [],
+      "answerText": "False",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "False"
+        }
+      ],
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q039",
+      "clusterId": "48af2effb9b09b14",
+      "number": 39,
+      "part": 1,
+      "section": "1-7",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "detach()에 대한 설명으로 옳은 것은?",
+      "sourceExplanation": "detach()는 값은 같고 연산 기록에서 분리된(requires_grad=False) 새 텐서를 돌려줍니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 16,
+      "options": [
+        "값을 0으로 바꾼 텐서를 만든다",
+        "기록에서 분리된 텐서를 만든다",
+        "기울기를 0으로 초기화한다",
+        "텐서를 GPU로 옮겨 준다"
+      ],
+      "answer": 2,
+      "subject": "Ⅰ. PyTorch 기초와 텐서"
+    },
+    {
+      "id": "q040",
+      "clusterId": "682afa214d23cb76",
+      "number": 40,
+      "part": 2,
+      "section": "2-1",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "Dataset을 상속해 사용자 데이터셋을 만들 때 데이터 개수를 돌려주는 메서드는?",
+      "sourceExplanation": "__len__은 데이터 개수, __getitem__은 idx번째 데이터, __init__은 초기 설정을 맡습니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 18,
+      "options": [
+        "__init__",
+        "__len__",
+        "__getitem__",
+        "__call__"
+      ],
+      "answer": 2,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q041",
+      "clusterId": "91fe90b22e28620e",
+      "number": 41,
+      "part": 2,
+      "section": "2-1",
+      "kind": "계산",
+      "type": "short",
+      "stem": "ToTensor() 다음 Normalize((0.5,), (0.5,))를 적용할 때 원래 픽셀값 0, 51, 255는 각각 어떤 값이 되는가?",
+      "sourceExplanation": "ToTensor로 0, 0.2, 1.0이 된 뒤 (x − 0.5) ÷ 0.5를 계산합니다. 0.2는 (0.2 − 0.5) ÷ 0.5 = −0.6입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 18,
+      "options": [],
+      "answerText": "−1.0 / −0.6 / 1.0",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "−1.0"
+        },
+        {
+          "label": "2",
+          "text": "−0.6"
+        },
+        {
+          "label": "3",
+          "text": "1.0"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q042",
+      "clusterId": "c40879a979b8534f",
+      "number": 42,
+      "part": 2,
+      "section": "2-1",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "MNIST를 batch_size=8로 읽는 DataLoader에서 images, labels = next(iter(train_loader))를 실행했을 때 두 텐서의 shape는?",
+      "sourceExplanation": "흑백이라 채널이 1이고 (N, C, H, W) 순서입니다. 레이블은 이미지마다 숫자 하나입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 18,
+      "options": [],
+      "answerText": "torch.Size([8, 1, 28, 28]) / torch.Size([8])",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "torch.Size([8, 1, 28, 28])"
+        },
+        {
+          "label": "2",
+          "text": "torch.Size([8])"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q043",
+      "clusterId": "f9c327db49840ecf",
+      "number": 43,
+      "part": 2,
+      "section": "2-1",
+      "kind": "계산",
+      "type": "short",
+      "stem": "학습 데이터 60,000장을 batch_size=128로 읽으면 한 에포크의 배치 수와 마지막 배치의 크기는?",
+      "sourceExplanation": "60,000 ÷ 128 = 468.75이므로 꽉 찬 배치 468개와 남은 배치 1개, 모두 469개입니다. 마지막 배치는 60,000 − 468 × 128 = 96장입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 18,
+      "options": [],
+      "answerText": "469개 / 96장",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "469개"
+        },
+        {
+          "label": "2",
+          "text": "96장"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q044",
+      "clusterId": "f8730344b4eb4318",
+      "number": 44,
+      "part": 2,
+      "section": "2-1",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "학습용 DataLoader에 shuffle=True를 주는 이유로 가장 알맞은 것은?",
+      "sourceExplanation": "에포크마다 순서를 섞어 데이터 순서에 따른 편향을 줄입니다. 평가용은 순서를 섞을 필요가 없어 False로 둡니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 18,
+      "options": [
+        "순서에 따른 편향을 줄이려고",
+        "배치 크기를 키우려고",
+        "데이터를 GPU로 옮기려고",
+        "테스트 정확도를 계산하려고"
+      ],
+      "answer": 1,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q045",
+      "clusterId": "e597792c9cc85638",
+      "number": 45,
+      "part": 2,
+      "section": "2-2",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 출력은?",
+      "code": "m = nn.Linear(20, 30)\noutput = m(torch.randn(128, 20))\nprint(output.size())",
+      "sourceExplanation": "배치 128은 그대로이고 특성 수만 20에서 30으로 바뀝니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 19,
+      "options": [],
+      "answerText": "torch.Size([128, 30])",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "torch.Size([128, 30])"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q046",
+      "clusterId": "9986cf1abec8d06e",
+      "number": 46,
+      "part": 2,
+      "section": "2-2",
+      "kind": "계산",
+      "type": "short",
+      "stem": "nn.Linear(20, 30)의 전체 파라미터 수는?",
+      "sourceExplanation": "가중치 20 × 30 = 600개와 편향 30개를 더합니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 19,
+      "options": [],
+      "answerText": "630개",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "630개"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q047",
+      "clusterId": "a98cc517cd9c53e6",
+      "number": 47,
+      "part": 2,
+      "section": "2-2",
+      "kind": "계산",
+      "type": "short",
+      "stem": "nn.Conv2d(3, 20, 5)의 가중치 shape와 전체 파라미터 수는?",
+      "sourceExplanation": "가중치 3 × 20 × 5 × 5 = 1,500개에 편향 20개를 더합니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 19,
+      "options": [],
+      "answerText": "(20, 3, 5, 5) / 1,520개",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "(20, 3, 5, 5)"
+        },
+        {
+          "label": "2",
+          "text": "1,520개"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q048",
+      "clusterId": "2a01fab33a422fe5",
+      "number": 48,
+      "part": 2,
+      "section": "2-2",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "다음 코드의 출력은?",
+      "code": "inputs = torch.randn(4, 3, 28, 28)\nlayer = nn.Conv2d(3, 20, 5, 1)\noutput = F.relu(layer(inputs))\nprint(output.shape)",
+      "sourceExplanation": "채널은 20개로 바뀌고 크기는 28 − 5 + 1 = 24입니다. ReLU는 shape를 바꾸지 않습니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 20,
+      "options": [],
+      "answerText": "torch.Size([4, 20, 24, 24])",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "torch.Size([4, 20, 24, 24])"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q049",
+      "clusterId": "6306757205c78cd5",
+      "number": 49,
+      "part": 2,
+      "section": "2-2",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "(1, 1, 28, 28) 입력에 nn.Conv2d(1, 20, 5)를 적용한 결과를 F.max_pool2d(output, 2, 2)에 넣으면 shape는?",
+      "sourceExplanation": "합성곱 뒤 (1, 20, 24, 24)이고 2×2 최대 풀링으로 높이와 너비가 절반이 됩니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 20,
+      "options": [],
+      "answerText": "torch.Size([1, 20, 12, 12])",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "torch.Size([1, 20, 12, 12])"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q050",
+      "clusterId": "11271b1b3269722a",
+      "number": 50,
+      "part": 2,
+      "section": "2-2",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "F.softmax(lin, dim=1)의 결과 10개 값을 모두 더하면?",
+      "sourceExplanation": "softmax는 값을 확률로 바꾸므로 클래스 축의 합이 1입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 20,
+      "options": [
+        "0",
+        "1",
+        "10",
+        "100"
+      ],
+      "answer": 2,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q051",
+      "clusterId": "7a013f9729e1dade",
+      "number": 51,
+      "part": 2,
+      "section": "2-2",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "Conv2d의 weight를 numpy()로 바꾸기 전에 detach()를 호출하는 이유는?",
+      "sourceExplanation": "학습 파라미터는 requires_grad=True라 바로 numpy()로 바꿀 수 없습니다. detach()로 기록에서 분리한 뒤 변환합니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 20,
+      "options": [
+        "가중치를 0으로 만들려고",
+        "연산 기록에서 분리하려고",
+        "가중치를 GPU로 옮기려고",
+        "가중치 shape를 펼치려고"
+      ],
+      "answer": 2,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q052",
+      "clusterId": "0a3154cde5665942",
+      "number": 52,
+      "part": 2,
+      "section": "2-3",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "nn.Module 상속 클래스에서 입력이 레이어를 지나는 계산 순서를 적는 메서드는?",
+      "sourceExplanation": "__init__()은 레이어를 만들고 forward()는 실제 계산 순서를 정의합니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 22,
+      "options": [
+        "__init__()",
+        "forward()",
+        "parameters()",
+        "state_dict()"
+      ],
+      "answer": 2,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q053",
+      "clusterId": "aca5a8f93cf69c6c",
+      "number": 53,
+      "part": 2,
+      "section": "2-3",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "본문의 Model(1)에서 len(list(model.children()))과 len(list(model.modules()))의 값은?",
+      "ref": {
+        "context": "model-sigmoid"
+      },
+      "sourceExplanation": "children()은 바로 아래 모듈(Linear, Sigmoid)만, modules()는 모델 자신까지 포함해 돌려줍니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 22,
+      "options": [],
+      "answerText": "2 / 3",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "2"
+        },
+        {
+          "label": "2",
+          "text": "3"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q054",
+      "clusterId": "489437e3c292c082",
+      "number": 54,
+      "part": 2,
+      "section": "2-3",
+      "kind": "계산",
+      "type": "short",
+      "stem": "Linear(784, 128) → ReLU → Linear(128, 10)으로 이루어진 모델의 전체 파라미터 수는?",
+      "sourceExplanation": "784 × 128 + 128 = 100,480, 128 × 10 + 10 = 1,290이고 ReLU는 0개입니다. 합은 101,770입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 22,
+      "options": [],
+      "answerText": "101,770개",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "101,770개"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q055",
+      "clusterId": "2217ce5b9daad641",
+      "number": 55,
+      "part": 2,
+      "section": "2-3",
+      "kind": "계산",
+      "type": "short",
+      "stem": "본문의 nn.Sequential 모델에 (1, 3, 32, 32)를 넣을 때 layer1과 layer2를 지난 뒤의 shape는?",
+      "ref": {
+        "context": "model-sequential"
+      },
+      "sourceExplanation": "layer1: 32 − 5 + 1 = 28, 풀링 후 14. layer2: 14 − 5 + 1 = 10, 풀링 후 5입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 22,
+      "options": [],
+      "answerText": "(1, 64, 14, 14) / (1, 30, 5, 5)",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "(1, 64, 14, 14)"
+        },
+        {
+          "label": "2",
+          "text": "(1, 30, 5, 5)"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q056",
+      "clusterId": "aeb3f57c27a79af6",
+      "number": 56,
+      "part": 2,
+      "section": "2-3",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "본문의 nn.Sequential 모델에 (1, 3, 28, 28)을 넣으면 어떻게 되는가?",
+      "ref": {
+        "context": "model-sequential"
+      },
+      "sourceExplanation": "28 → 24 → 12 → 8 → 4가 되어 펼친 길이가 30 × 4 × 4 = 480입니다. Linear는 750을 기대하므로 오류가 납니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 22,
+      "options": [
+        "정상적으로 (1, 10)을 출력함",
+        "Linear 입력 크기 불일치 오류",
+        "합성곱 층의 채널 수 불일치 오류",
+        "풀링 층의 출력 크기 0 오류"
+      ],
+      "answer": 2,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q057",
+      "clusterId": "295ab844c0afdce9",
+      "number": 57,
+      "part": 2,
+      "section": "2-3",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "__init__()에서 super().__init__()를 빠뜨렸을 때의 결과로 옳은 것은?",
+      "sourceExplanation": "nn.Module의 초기화가 실행되지 않아 self.layer = nn.Linear(…)처럼 모듈을 등록하는 순간 오류가 납니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 22,
+      "options": [
+        "레이어 등록 시 오류가 난다",
+        "모델이 GPU에서만 동작한다",
+        "파라미터가 0으로 초기화된다",
+        "forward()가 두 번 실행된다"
+      ],
+      "answer": 1,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q058",
+      "clusterId": "ef6d79d2b79fbb2c",
+      "number": 58,
+      "part": 2,
+      "section": "2-4",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "숫자 0~9 손글씨를 분류하는 모델에 알맞은 손실 함수는?",
+      "sourceExplanation": "클래스가 여러 개인 분류는 CrossEntropyLoss를 씁니다. MSELoss와 SmoothL1Loss는 회귀, BCEWithLogitsLoss는 이진 분류에 씁니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 23,
+      "options": [
+        "nn.MSELoss()",
+        "nn.BCEWithLogitsLoss()",
+        "nn.CrossEntropyLoss()",
+        "nn.SmoothL1Loss()"
+      ],
+      "answer": 3,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q059",
+      "clusterId": "6ac57aad592de60b",
+      "number": 59,
+      "part": 2,
+      "section": "2-4",
+      "kind": "계산",
+      "type": "short",
+      "stem": "예측값 [2, 4], 실제값 [1, 1]일 때 nn.MSELoss()의 값은?",
+      "sourceExplanation": "오차는 1과 3이고 제곱은 1과 9입니다. 평균은 (1 + 9) ÷ 2 = 5입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 24,
+      "options": [],
+      "answerText": "5",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "5"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q060",
+      "clusterId": "7384feebfb384feb",
+      "number": 60,
+      "part": 2,
+      "section": "2-4",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "nn.CrossEntropyLoss()에 넣는 값으로 옳은 것은?",
+      "sourceExplanation": "CrossEntropyLoss는 내부에서 softmax를 계산하므로 softmax 전 점수(로짓)와 정답 번호를 받습니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 24,
+      "options": [
+        "softmax 확률과 원-핫 정답",
+        "로짓 점수와 정답 클래스 번호",
+        "ReLU 출력과 원-핫 정답",
+        "확률의 로그와 실수 정답"
+      ],
+      "answer": 2,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q061",
+      "clusterId": "6e6e84d2483cf2d7",
+      "number": 61,
+      "part": 2,
+      "section": "2-4",
+      "kind": "계산",
+      "type": "short",
+      "stem": "학습률 0.1, 가중치 2.0, 기울기 0.5일 때 SGD로 optimizer.step()을 한 번 실행한 뒤 가중치는?",
+      "sourceExplanation": "2.0 − 0.1 × 0.5 = 1.95입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 24,
+      "options": [],
+      "answerText": "1.95",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "1.95"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q062",
+      "clusterId": "73fb1c49d7274431",
+      "number": 62,
+      "part": 2,
+      "section": "2-4",
+      "kind": "계산",
+      "type": "short",
+      "stem": "초기 학습률 0.1, StepLR(step_size=10, gamma=0.1)일 때 scheduler.step()을 25번 호출한 뒤 학습률은?",
+      "sourceExplanation": "10번째에 0.01, 20번째에 0.001이 됩니다. 30번째가 되기 전이므로 25번 뒤에도 0.001입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 24,
+      "options": [],
+      "answerText": "0.001",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "0.001"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q063",
+      "clusterId": "997d1650b3b69929",
+      "number": 63,
+      "part": 2,
+      "section": "2-4",
+      "kind": "계산",
+      "type": "short",
+      "stem": "테스트 데이터 10개 가운데 7개를 맞혔을 때 정확도는?",
+      "sourceExplanation": "정확도 = 맞힌 개수 ÷ 전체 개수 = 7 ÷ 10입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 24,
+      "options": [],
+      "answerText": "0.7 (70%)",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "0.7 (70%)"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q064",
+      "clusterId": "4b3e2b387a705a75",
+      "number": 64,
+      "part": 2,
+      "section": "2-5",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "학습 루프의 올바른 순서는?",
+      "sourceExplanation": "기울기를 지우고 예측하고 손실을 구하고 기울기를 계산한 뒤 갱신합니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 25,
+      "options": [
+        "zero_grad → 순전파 → 손실 → backward → step",
+        "순전파 → backward → 손실 → step → zero_grad",
+        "손실 → 순전파 → step → zero_grad → backward",
+        "zero_grad → step → 순전파 → 손실 → backward"
+      ],
+      "answer": 1,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q065",
+      "clusterId": "0bcb84d44efe8a2c",
+      "number": 65,
+      "part": 2,
+      "section": "2-5",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "loss.backward()가 하는 일로 옳은 것은?",
+      "sourceExplanation": "backward()는 기울기 계산까지만 합니다. 갱신은 optimizer.step(), 초기화는 optimizer.zero_grad()가 합니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 25,
+      "options": [
+        "파라미터를 직접 갱신한다",
+        "파라미터별 기울기를 계산한다",
+        "기울기를 0으로 초기화한다",
+        "학습률을 자동으로 조정한다"
+      ],
+      "answer": 2,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q066",
+      "clusterId": "dd64deb375d9b479",
+      "number": 66,
+      "part": 2,
+      "section": "2-5",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "학습 루프에서 optimizer.zero_grad()를 빠뜨리면?",
+      "sourceExplanation": "backward()는 기울기를 grad에 더하므로 지우지 않으면 이전 단계의 기울기가 쌓입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 26,
+      "options": [
+        "기울기가 계속 누적된다",
+        "손실이 계산되지 않는다",
+        "순전파가 실행되지 않는다",
+        "파라미터가 고정된다"
+      ],
+      "answer": 1,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q067",
+      "clusterId": "bcdfbc967966259a",
+      "number": 67,
+      "part": 2,
+      "section": "2-5",
+      "kind": "계산",
+      "type": "short",
+      "stem": "본문의 선형회귀 모델에서 model(X)의 shape와 전체 파라미터 수는?",
+      "ref": {
+        "context": "linear-regression"
+      },
+      "sourceExplanation": "입력 100개 각각에 예측값 1개가 나옵니다. nn.Linear(1, 1)은 가중치 1개와 편향 1개를 가집니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 26,
+      "options": [],
+      "answerText": "(100, 1) / 2개",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "(100, 1)"
+        },
+        {
+          "label": "2",
+          "text": "2개"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q068",
+      "clusterId": "4884a6f01277b8b5",
+      "number": 68,
+      "part": 2,
+      "section": "2-5",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "본문의 학습 루프에서 출력되는 Epoch 번호를 모두 쓰시오.",
+      "ref": {
+        "context": "linear-regression"
+      },
+      "sourceExplanation": "epoch % 10 == 0인 epoch는 0, 10, …, 90이고 출력은 epoch + 1입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 26,
+      "options": [],
+      "answerText": "1, 11, 21, 31, 41, 51, 61, 71, 81, 91",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "1, 11, 21, 31, 41, 51, 61, 71, 81, 91"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q069",
+      "clusterId": "dbdb9e2bc90d656f",
+      "number": 69,
+      "part": 2,
+      "section": "2-6",
+      "kind": "계산",
+      "type": "short",
+      "stem": "NeuralNet에 (1, 1, 28, 28)을 넣을 때 conv1, 첫 풀링, conv2, 둘째 풀링을 지난 뒤의 shape를 차례로 쓰시오.",
+      "ref": {
+        "context": "neuralnet"
+      },
+      "sourceExplanation": "3×3 합성곱은 크기를 2씩 줄이고 2×2 풀링은 절반으로 줄입니다. 11 ÷ 2는 내림해 5입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 28,
+      "options": [],
+      "answerText": "(1, 6, 26, 26) → (1, 6, 13, 13) → (1, 16, 11, 11) → (1, 16, 5, 5)",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "(1, 6, 26, 26) → (1, 6, 13, 13) → (1, 16, 11, 11) → (1, 16, 5, 5)"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q070",
+      "clusterId": "47fdd7e8a41812cc",
+      "number": 70,
+      "part": 2,
+      "section": "2-6",
+      "kind": "계산",
+      "type": "short",
+      "stem": "NeuralNet의 전체 파라미터 수는?",
+      "ref": {
+        "context": "neuralnet"
+      },
+      "sourceExplanation": "60 + 880 + 48,120 + 10,164 + 850 = 60,074입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 28,
+      "options": [],
+      "answerText": "60,074개",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "60,074개"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q071",
+      "clusterId": "7d3b367f4bfd6bde",
+      "number": 71,
+      "part": 2,
+      "section": "2-6",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "net = NeuralNet()에서 params = list(net.parameters())일 때 len(params)와 params[0].size()는?",
+      "ref": {
+        "context": "neuralnet"
+      },
+      "sourceExplanation": "레이어 5개마다 가중치와 편향이 있어 10개입니다. 첫 번째는 conv1의 가중치 (out, in, K, K)입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 29,
+      "options": [],
+      "answerText": "10 / torch.Size([6, 1, 3, 3])",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "10"
+        },
+        {
+          "label": "2",
+          "text": "torch.Size([6, 1, 3, 3])"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q072",
+      "clusterId": "c6127bbf08b49772",
+      "number": 72,
+      "part": 2,
+      "section": "2-6",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "NeuralNet에 torch.randn(5, 1, 28, 28)을 넣으면 출력 shape는?",
+      "ref": {
+        "context": "neuralnet"
+      },
+      "sourceExplanation": "배치 5장마다 클래스 10개의 점수가 나옵니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 29,
+      "options": [],
+      "answerText": "torch.Size([5, 10])",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "torch.Size([5, 10])"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q073",
+      "clusterId": "50271708b2679d1a",
+      "number": 73,
+      "part": 2,
+      "section": "2-6",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "본문 학습 루프에서 한 에포크의 배치가 469개일 때 출력되는 Batch 번호를 모두 쓰시오.",
+      "ref": {
+        "context": "fashion-train-loop"
+      },
+      "sourceExplanation": "i % 100 == 99인 i는 99, 199, 299, 399이고 출력은 i + 1입니다. 499는 469보다 크므로 없습니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 29,
+      "options": [],
+      "answerText": "100, 200, 300, 400",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "100, 200, 300, 400"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q074",
+      "clusterId": "df34d308cfe6d769",
+      "number": 74,
+      "part": 2,
+      "section": "2-6",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "저장한 가중치를 다시 쓰는 방법으로 옳은 것은?",
+      "sourceExplanation": "state_dict()는 가중치 사전이므로 같은 구조의 모델을 먼저 만들고 load_state_dict()로 넣습니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 29,
+      "options": [
+        "torch.load 결과를 바로 모델로 쓴다",
+        "같은 구조 생성 후 load_state_dict",
+        "state_dict를 optimizer에 넣는다",
+        "net.eval()만 호출하면 바로 된다"
+      ],
+      "answer": 2,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q075",
+      "clusterId": "696633e37bf1d87f",
+      "number": 75,
+      "part": 2,
+      "section": "2-6",
+      "kind": "출력 예측",
+      "type": "short",
+      "stem": "net.eval()을 실행한 뒤 print(net.training)의 출력은?",
+      "sourceExplanation": "eval()은 평가 모드로 바꾸며 training 속성이 False가 됩니다. train()을 호출하면 True입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 29,
+      "options": [],
+      "answerText": "False",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "False"
+        }
+      ],
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q076",
+      "clusterId": "cba75f9ca9ec8035",
+      "number": 76,
+      "part": 2,
+      "section": "2-6",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "out = net(x)의 결과가 tensor([[0.1, 2.3, -1.0, 5.2, 0.4, 0.0, 1.1, 3.3, -0.5, 0.9]])일 때 labels_map[torch.argmax(out, dim=1).item()]은?",
+      "ref": {
+        "context": "fashion-labels"
+      },
+      "sourceExplanation": "가장 큰 값 5.2가 3번 자리에 있으므로 예측 클래스는 3, 이름은 Dress입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 29,
+      "options": [
+        "Trouser",
+        "Dress",
+        "Sneaker",
+        "Ankle Boot"
+      ],
+      "answer": 2,
+      "subject": "Ⅱ. 데이터 준비와 모델 학습"
+    },
+    {
+      "id": "q077",
+      "clusterId": "3f0e8786ca8d8d08",
+      "number": 77,
+      "part": 3,
+      "section": "3-1",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "MNIST 데이터셋에 대한 설명으로 옳은 것은?",
+      "sourceExplanation": "MNIST는 학습 60,000장, 테스트 10,000장의 28×28 흑백 숫자 이미지입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 30,
+      "options": [
+        "32×32 컬러 이미지 60,000장",
+        "28×28 흑백 이미지 70,000장",
+        "28×28 컬러 이미지 50,000장",
+        "32×32 흑백 이미지 10,000장"
+      ],
+      "answer": 2,
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q078",
+      "clusterId": "e195b38aa4b54762",
+      "number": 78,
+      "part": 3,
+      "section": "3-1",
+      "kind": "계산",
+      "type": "short",
+      "stem": "MNIST 이미지 한 장과 CIFAR-10 이미지 한 장을 1차원으로 펼치면 각각 몇 개의 값이 되는가?",
+      "sourceExplanation": "1 × 28 × 28 = 784, 3 × 32 × 32 = 3,072입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 30,
+      "options": [],
+      "answerText": "784개 / 3,072개",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "784개"
+        },
+        {
+          "label": "2",
+          "text": "3,072개"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q079",
+      "clusterId": "a40850522ec8185e",
+      "number": 79,
+      "part": 3,
+      "section": "3-2",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "이미지를 Flatten해 완전연결층에 바로 넣을 때의 문제로 가장 알맞은 것은?",
+      "sourceExplanation": "펼치는 순간 위아래 이웃 픽셀이 멀리 떨어져 공간 관계를 잃고 가중치 수도 크게 늘어납니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 31,
+      "options": [
+        "픽셀 사이 공간 정보가 사라진다",
+        "채널 수가 자동으로 늘어난다",
+        "출력 클래스 수가 줄어든다",
+        "학습률이 자동으로 커진다"
+      ],
+      "answer": 1,
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q080",
+      "clusterId": "c12596c0930b18da",
+      "number": 80,
+      "part": 3,
+      "section": "3-2",
+      "kind": "계산",
+      "type": "short",
+      "stem": "CIFAR-10 이미지를 펼쳐 nn.Linear(3072, 512)에 넣을 때의 파라미터 수와 nn.Conv2d(3, 32, 3)의 파라미터 수를 각각 구하시오.",
+      "sourceExplanation": "Linear는 3,072 × 512 + 512, Conv2d는 3 × 32 × 9 + 32입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 31,
+      "options": [],
+      "answerText": "1,573,376개 / 896개",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "1,573,376개"
+        },
+        {
+          "label": "2",
+          "text": "896개"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q081",
+      "clusterId": "ed857d95b6220b44",
+      "number": 81,
+      "part": 3,
+      "section": "3-3",
+      "kind": "계산",
+      "type": "short",
+      "stem": "입력 구역과 필터가 다음과 같을 때 출력 한 칸의 값은? (편향은 0)",
+      "code": "입력 구역        필터\n[1, 2, 0]      [1, 0, -1]\n[0, 1, 3]      [1, 0, -1]\n[3, 1, 0]      [1, 0, -1]",
+      "sourceExplanation": "1행 1 + 0 + 0 = 1, 2행 0 + 0 − 3 = −3, 3행 3 + 0 + 0 = 3이므로 합은 1입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 32,
+      "options": [],
+      "answerText": "1",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "1"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q082",
+      "clusterId": "d20aa1e03a69bc00",
+      "number": 82,
+      "part": 3,
+      "section": "3-3",
+      "kind": "계산",
+      "type": "short",
+      "stem": "4×4 입력에 2×2 필터를 스트라이드 1로 적용한 3×3 출력을 구하시오. (편향은 0)",
+      "code": "입력                필터\n[1, 2, 3, 0]       [1, 0]\n[0, 1, 2, 3]       [0, 1]\n[3, 0, 1, 2]\n[2, 3, 0, 1]",
+      "sourceExplanation": "필터가 왼쪽 위와 오른쪽 아래 값만 더하므로 출력(i, j) = 입력(i, j) + 입력(i+1, j+1)입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 32,
+      "options": [],
+      "answerText": "[[2, 4, 6], [0, 2, 4], [6, 0, 2]]",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "[[2, 4, 6], [0, 2, 4], [6, 0, 2]]"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q083",
+      "clusterId": "0441a8e1957904eb",
+      "number": 83,
+      "part": 3,
+      "section": "3-3",
+      "kind": "계산",
+      "type": "short",
+      "stem": "본문의 nn.Sequential 모델의 전체 파라미터 수는?",
+      "ref": {
+        "context": "sequential-silu"
+      },
+      "sourceExplanation": "첫 층 1 × 3 × 25 + 3 = 78, 둘째 층 3 × 6 × 25 + 6 = 456입니다. SiLU는 0개이므로 합은 534입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 32,
+      "options": [],
+      "answerText": "534개",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "534개"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q084",
+      "clusterId": "8fb72834a5040bda",
+      "number": 84,
+      "part": 3,
+      "section": "3-3",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "nn.Conv2d(16, 33, 3)에 대한 설명으로 옳은 것은?",
+      "sourceExplanation": "out_channels = 33이 필터 개수이고 필터 하나의 깊이는 in_channels = 16이므로 16×3×3입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 32,
+      "options": [
+        "필터 16개, 출력 채널 33개",
+        "필터 33개, 필터 크기 16×3×3",
+        "필터 33개, 필터 크기 3×3×33",
+        "필터 16개, 필터 크기 33×3×3"
+      ],
+      "answer": 2,
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q085",
+      "clusterId": "f325dcc2024d8a81",
+      "number": 85,
+      "part": 3,
+      "section": "3-4",
+      "kind": "계산",
+      "type": "short",
+      "stem": "5×5 입력에 3×3 커널, 스트라이드 1을 쓸 때 P = 0과 P = 1의 출력 크기를 각각 구하시오.",
+      "sourceExplanation": "P = 0: (5 − 3) ÷ 1 + 1 = 3. P = 1: (5 + 2 − 3) ÷ 1 + 1 = 5입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 33,
+      "options": [],
+      "answerText": "3×3 / 5×5",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "3×3"
+        },
+        {
+          "label": "2",
+          "text": "5×5"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q086",
+      "clusterId": "ca62ea74c4c458bc",
+      "number": 86,
+      "part": 3,
+      "section": "3-4",
+      "kind": "계산",
+      "type": "short",
+      "stem": "스트라이드 1에서 출력 크기를 입력과 같게 유지하려면 커널 5×5와 7×7에 각각 패딩을 얼마로 주어야 하는가?",
+      "sourceExplanation": "P = (K − 1) ÷ 2이므로 (5 − 1) ÷ 2 = 2, (7 − 1) ÷ 2 = 3입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 33,
+      "options": [],
+      "answerText": "2 / 3",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "2"
+        },
+        {
+          "label": "2",
+          "text": "3"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q087",
+      "clusterId": "c1624abd0cea5e54",
+      "number": 87,
+      "part": 3,
+      "section": "3-4",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "패딩을 쓰는 이유로 옳지 않은 것은?",
+      "sourceExplanation": "패딩은 0을 채울 뿐 학습할 값이 아니므로 파라미터 수와 무관합니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 33,
+      "options": [
+        "가장자리 정보를 보존한다",
+        "출력 크기를 유지할 수 있다",
+        "깊은 층에서 크기 급감을 막는다",
+        "학습 파라미터 수를 늘린다"
+      ],
+      "answer": 4,
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q088",
+      "clusterId": "b9a9c3bba5ad25db",
+      "number": 88,
+      "part": 3,
+      "section": "3-5",
+      "kind": "계산",
+      "type": "short",
+      "stem": "입력 224×224, 커널 3, 패딩 1일 때 스트라이드 2와 스트라이드 4의 출력 크기를 각각 구하시오.",
+      "sourceExplanation": "S = 2: ⌊(224 + 2 − 3) ÷ 2⌋ + 1 = ⌊111.5⌋ + 1 = 112. S = 4: ⌊223 ÷ 4⌋ + 1 = 55 + 1 = 56입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 34,
+      "options": [],
+      "answerText": "112×112 / 56×56",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "112×112"
+        },
+        {
+          "label": "2",
+          "text": "56×56"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q089",
+      "clusterId": "61cbc60d5b6c3914",
+      "number": 89,
+      "part": 3,
+      "section": "3-5",
+      "kind": "계산",
+      "type": "short",
+      "stem": "7×7 입력에 3×3 커널, 패딩 0, 스트라이드 2를 적용한 출력 크기는?",
+      "sourceExplanation": "(7 − 3) ÷ 2 + 1 = 3입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 34,
+      "options": [],
+      "answerText": "3×3",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "3×3"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q090",
+      "clusterId": "00db67046c4a3d39",
+      "number": 90,
+      "part": 3,
+      "section": "3-6",
+      "kind": "계산",
+      "type": "short",
+      "stem": "다음 커널의 확장된 크기 K_eff를 구하시오. (가) K = 3, D = 2 (나) K = 5, D = 2 (다) K = 7, D = 3",
+      "sourceExplanation": "K + (D − 1)(K − 1)에 넣으면 3 + 2, 5 + 4, 7 + 12입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 35,
+      "options": [],
+      "answerText": "(가) 5 (나) 9 (다) 19",
+      "answerParts": [
+        {
+          "label": "(가)",
+          "text": "5"
+        },
+        {
+          "label": "(나)",
+          "text": "9"
+        },
+        {
+          "label": "(다)",
+          "text": "19"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q091",
+      "clusterId": "a165268dce5b525d",
+      "number": 91,
+      "part": 3,
+      "section": "3-6",
+      "kind": "계산",
+      "type": "short",
+      "stem": "3×5 커널에 dilation = (2, 3)을 적용하면 실제로 덮는 영역의 크기는?",
+      "sourceExplanation": "세로 3 + (2 − 1) × 2 = 5, 가로 5 + (3 − 1) × 4 = 13입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 35,
+      "options": [],
+      "answerText": "5 × 13",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "5 × 13"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q092",
+      "clusterId": "70783e2899d48621",
+      "number": 92,
+      "part": 3,
+      "section": "3-6",
+      "kind": "계산",
+      "type": "short",
+      "stem": "nn.Conv2d(1, 1, 3, dilation=2)의 파라미터 수는?",
+      "sourceExplanation": "확장은 원소 사이 간격만 넓히므로 가중치는 3 × 3 = 9개 그대로이고 편향 1개를 더합니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 35,
+      "options": [],
+      "answerText": "10개",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "10개"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q093",
+      "clusterId": "51709e6fda9d5483",
+      "number": 93,
+      "part": 3,
+      "section": "3-7",
+      "kind": "계산",
+      "type": "short",
+      "stem": "다음 4×4 입력에 MaxPool2d(2)를 적용한 결과를 구하시오.",
+      "code": "[2, 0, 1, 5]\n[3, 8, 4, 2]\n[1, 6, 7, 0]\n[9, 4, 3, 2]",
+      "sourceExplanation": "왼쪽 위 {2, 0, 3, 8} → 8, 오른쪽 위 {1, 5, 4, 2} → 5, 왼쪽 아래 {1, 6, 9, 4} → 9, 오른쪽 아래 {7, 0, 3, 2} → 7입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 35,
+      "options": [],
+      "answerText": "[[8, 5], [9, 7]]",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "[[8, 5], [9, 7]]"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q094",
+      "clusterId": "98a5f3b105c3f19b",
+      "number": 94,
+      "part": 3,
+      "section": "3-7",
+      "kind": "계산",
+      "type": "short",
+      "stem": "(8, 32, 15, 15) 텐서에 nn.MaxPool2d(2)를 적용한 결과 shape는?",
+      "sourceExplanation": "⌊(15 − 2) ÷ 2⌋ + 1 = 6 + 1 = 7이고 배치와 채널은 그대로입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 36,
+      "options": [],
+      "answerText": "(8, 32, 7, 7)",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "(8, 32, 7, 7)"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q095",
+      "clusterId": "d5d467e2c8cb45c8",
+      "number": 95,
+      "part": 3,
+      "section": "3-7",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "MaxPool2d에 대한 설명으로 옳은 것은?",
+      "sourceExplanation": "최대 풀링은 최댓값을 고르기만 하므로 파라미터가 0개이고 채널 수는 유지됩니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 36,
+      "options": [
+        "채널 수를 절반으로 줄인다",
+        "학습할 가중치가 없다",
+        "구역의 평균값을 남긴다",
+        "출력 크기를 두 배로 만든다"
+      ],
+      "answer": 2,
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q096",
+      "clusterId": "296d60274d4feb3f",
+      "number": 96,
+      "part": 3,
+      "section": "3-8",
+      "kind": "계산",
+      "type": "short",
+      "stem": "다음 조건의 출력 크기를 구하시오. (가) I = 32, K = 5, P = 0, S = 1 (나) I = 28, K = 3, P = 1, S = 1 (다) I = 28, K = 5, P = 2, S = 2",
+      "sourceExplanation": "(가) 32 − 5 + 1 = 28. (나) 28 + 2 − 3 + 1 = 28. (다) ⌊(28 + 4 − 5) ÷ 2⌋ + 1 = ⌊13.5⌋ + 1 = 14.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 37,
+      "options": [],
+      "answerText": "(가) 28 (나) 28 (다) 14",
+      "answerParts": [
+        {
+          "label": "(가)",
+          "text": "28"
+        },
+        {
+          "label": "(나)",
+          "text": "28"
+        },
+        {
+          "label": "(다)",
+          "text": "14"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q097",
+      "clusterId": "0b66cd1a0f7bcf1b",
+      "number": 97,
+      "part": 3,
+      "section": "3-8",
+      "kind": "계산",
+      "type": "short",
+      "stem": "다음 조건의 출력 크기를 구하시오. (가) I = 64, K = 3, P = 1, S = 2 (나) I = 13, K = 3, P = 0, S = 2",
+      "sourceExplanation": "(가) ⌊63 ÷ 2⌋ + 1 = 31 + 1 = 32. (나) (13 − 3) ÷ 2 + 1 = 6.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 37,
+      "options": [],
+      "answerText": "(가) 32 (나) 6",
+      "answerParts": [
+        {
+          "label": "(가)",
+          "text": "32"
+        },
+        {
+          "label": "(나)",
+          "text": "6"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q098",
+      "clusterId": "4bc69bc559b97a9c",
+      "number": 98,
+      "part": 3,
+      "section": "3-8",
+      "kind": "계산",
+      "type": "short",
+      "stem": "다음 확장 합성곱의 출력 크기를 구하시오. (가) I = 32, K = 3, P = 2, S = 1, D = 2 (나) I = 50, K = 3, P = 0, S = 1, D = 3",
+      "sourceExplanation": "(가) K_eff = 5, 32 + 4 − 5 + 1 = 32. (나) K_eff = 7, 50 − 7 + 1 = 44.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 37,
+      "options": [],
+      "answerText": "(가) 32 (나) 44",
+      "answerParts": [
+        {
+          "label": "(가)",
+          "text": "32"
+        },
+        {
+          "label": "(나)",
+          "text": "44"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q099",
+      "clusterId": "461e6d1e189c8aeb",
+      "number": 99,
+      "part": 3,
+      "section": "3-8",
+      "kind": "계산",
+      "type": "short",
+      "stem": "입력 (20, 16, 50, 100)에 nn.Conv2d(16, 33, 3, stride=2)를 적용한 결과 shape는?",
+      "sourceExplanation": "세로 ⌊(50 − 3) ÷ 2⌋ + 1 = 23 + 1 = 24, 가로 ⌊(100 − 3) ÷ 2⌋ + 1 = 48 + 1 = 49입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 38,
+      "options": [],
+      "answerText": "(20, 33, 24, 49)",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "(20, 33, 24, 49)"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q100",
+      "clusterId": "29cf1794240d0ffe",
+      "number": 100,
+      "part": 3,
+      "section": "3-8",
+      "kind": "계산",
+      "type": "short",
+      "stem": "입력 (1, 1, 40, 60)에 nn.Conv2d(1, 1, (5, 3), stride=(1, 2), padding=(2, 1))을 적용한 결과 shape는?",
+      "sourceExplanation": "세로 40 + 4 − 5 + 1 = 40, 가로 ⌊(60 + 2 − 3) ÷ 2⌋ + 1 = 29 + 1 = 30입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 38,
+      "options": [],
+      "answerText": "(1, 1, 40, 30)",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "(1, 1, 40, 30)"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q101",
+      "clusterId": "7947250f43676a76",
+      "number": 101,
+      "part": 3,
+      "section": "3-8",
+      "kind": "계산",
+      "type": "short",
+      "stem": "입력 (1, 3, 32, 32)가 Conv2d(3, 6, 5) → MaxPool2d(2) → Conv2d(6, 16, 5) → MaxPool2d(2)를 지난 뒤의 shape와, 이어지는 Linear의 in_features는?",
+      "sourceExplanation": "32 → 28 → 14 → 10 → 5이고 16 × 5 × 5 = 400입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 38,
+      "options": [],
+      "answerText": "(1, 16, 5, 5) / 400",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "(1, 16, 5, 5)"
+        },
+        {
+          "label": "2",
+          "text": "400"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q102",
+      "clusterId": "770688b983de74c6",
+      "number": 102,
+      "part": 3,
+      "section": "3-8",
+      "kind": "계산",
+      "type": "short",
+      "stem": "입력 크기 28, 커널 3, 패딩 1일 때 출력 크기가 14가 되려면 스트라이드는 얼마인가?",
+      "sourceExplanation": "S = 2이면 ⌊(28 + 2 − 3) ÷ 2⌋ + 1 = 13 + 1 = 14입니다. S = 1이면 28이 됩니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 38,
+      "options": [],
+      "answerText": "2",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "2"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q103",
+      "clusterId": "6bc60ebbda1b8dbd",
+      "number": 103,
+      "part": 3,
+      "section": "3-8",
+      "kind": "계산",
+      "type": "short",
+      "stem": "입력 크기 32, 커널 3, 스트라이드 1에서 출력 크기 32를 얻으려면 패딩은 얼마인가?",
+      "sourceExplanation": "32 + 2P − 3 + 1 = 32에서 P = 1입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 38,
+      "options": [],
+      "answerText": "1",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "1"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q104",
+      "clusterId": "cf06ed5cd7c37ccd",
+      "number": 104,
+      "part": 3,
+      "section": "3-8",
+      "kind": "계산",
+      "type": "short",
+      "stem": "입력 (1, 1, 28, 28)이 다음 층을 지날 때 마지막 shape와 이어지는 Linear의 in_features를 구하시오.",
+      "code": "Conv2d(1, 32, 3, padding=1)\nConv2d(32, 64, 3, padding=1)\nMaxPool2d(2, 2)\nConv2d(64, 128, 3, padding=1)\nMaxPool2d(2, 2)",
+      "sourceExplanation": "패딩 1인 3×3 합성곱은 크기를 유지하고 풀링마다 절반이 됩니다. 28 → 28 → 28 → 14 → 14 → 7, 128 × 7 × 7 = 6,272입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 38,
+      "options": [],
+      "answerText": "(1, 128, 7, 7) / 6,272",
+      "answerParts": [
+        {
+          "label": "1",
+          "text": "(1, 128, 7, 7)"
+        },
+        {
+          "label": "2",
+          "text": "6,272"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q105",
+      "clusterId": "fe36021fcd868101",
+      "number": 105,
+      "part": 3,
+      "section": "3-8",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "입력 5×5에 패딩 없이 nn.Conv2d(1, 1, 7)을 적용하면?",
+      "sourceExplanation": "(5 − 7) ÷ 1 + 1 = −1로 출력 크기가 0 이하이므로 계산할 수 없어 RuntimeError가 납니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 38,
+      "options": [
+        "출력 크기가 1이 된다",
+        "출력 크기가 −1이 된다",
+        "커널이 커서 오류가 난다",
+        "자동으로 패딩이 붙는다"
+      ],
+      "answer": 3,
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q106",
+      "clusterId": "a729dd74e7f64c8e",
+      "number": 106,
+      "part": 3,
+      "section": "3-9",
+      "kind": "계산",
+      "type": "short",
+      "stem": "ResNet 첫 층 nn.Conv2d(3, 64, 7, stride=2, padding=3)에 (1, 3, 224, 224)를 넣은 결과 shape는?",
+      "sourceExplanation": "⌊(224 + 6 − 7) ÷ 2⌋ + 1 = 112이고 채널은 64입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 40,
+      "options": [],
+      "answerText": "(1, 64, 112, 112)",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "(1, 64, 112, 112)"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q107",
+      "clusterId": "32c2b5a1b77c66a2",
+      "number": 107,
+      "part": 3,
+      "section": "3-9",
+      "kind": "계산",
+      "type": "short",
+      "stem": "앞 문제의 출력에 nn.MaxPool2d(kernel_size=3, stride=2, padding=1)을 적용하면 shape는?",
+      "ref": {
+        "question": "q106"
+      },
+      "sourceExplanation": "⌊(112 + 2 − 3) ÷ 2⌋ + 1 = ⌊55.5⌋ + 1 = 56입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 40,
+      "options": [],
+      "answerText": "(1, 64, 56, 56)",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "(1, 64, 56, 56)"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q108",
+      "clusterId": "3f54ee0874409ddc",
+      "number": 108,
+      "part": 3,
+      "section": "3-9",
+      "kind": "계산",
+      "type": "short",
+      "stem": "LeNet-5에서 C1, S2, C3, S4, C5의 출력 크기(한 변)를 차례로 쓰시오.",
+      "sourceExplanation": "패딩이 없으므로 5×5 합성곱은 4씩 줄이고 풀링은 절반으로 줄입니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 40,
+      "options": [],
+      "answerText": "28 → 14 → 10 → 5 → 1",
+      "answerParts": [
+        {
+          "label": null,
+          "text": "28 → 14 → 10 → 5 → 1"
+        }
+      ],
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q109",
+      "clusterId": "a992151a976c8d8b",
+      "number": 109,
+      "part": 3,
+      "section": "3-9",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "U-Net의 스킵 연결이 하는 일로 옳은 것은?",
+      "sourceExplanation": "인코더의 세밀한 특성맵을 같은 해상도의 디코더로 넘겨 경계 같은 디테일을 되살립니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 40,
+      "options": [
+        "인코더 정보를 디코더에 전달",
+        "채널 수를 절반으로 줄임",
+        "학습률을 자동으로 조절함",
+        "입력 이미지를 회전시킴"
+      ],
+      "answer": 1,
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    },
+    {
+      "id": "q110",
+      "clusterId": "346b15c6b90f407f",
+      "number": 110,
+      "part": 3,
+      "section": "3-9",
+      "kind": "선다형",
+      "type": "choice",
+      "stem": "ResNet 첫 층에서 패딩을 3으로 정한 이유는?",
+      "sourceExplanation": "(K − 1) ÷ 2 = 3을 쓰면 스트라이드 2로 224가 정확히 112가 됩니다.",
+      "sourceFile": "PyTorch_CNN_핵심정리.pdf",
+      "page": 40,
+      "options": [
+        "채널을 64개로 만들려고",
+        "출력이 정확히 절반이 되게",
+        "커널 크기를 7로 바꾸려고",
+        "파라미터 수를 줄이려고"
+      ],
+      "answer": 2,
+      "subject": "Ⅲ. CNN(합성곱 신경망)"
+    }
+  ]
+}

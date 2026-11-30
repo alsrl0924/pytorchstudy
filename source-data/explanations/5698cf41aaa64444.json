@@ -1,0 +1,32 @@
+{
+  "clusterId": "5698cf41aaa64444",
+  "format": 2,
+  "textFormat": "markdown",
+  "negativeQuestion": false,
+  "summary": [
+    "정답은 `tensor([-1., 0.])`입니다. `floor`는 내림이라 `-0.8`은 `-1`, `0.3`은 `0`이 됩니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`torch.floor`는 각 원소보다 작거나 같은 정수 중 가장 큰 값으로 바꿉니다. 음수에서는 0에서 멀어지는 쪽으로 내려가므로 `-0.8`이 `-1`이 됩니다. 입력이 실수형(`torch.float32`) 텐서라 결과도 `-1.`, `0.`처럼 소수점이 붙은 실수로 나옵니다.",
+      "1. `-0.8` 이하의 정수 중 가장 큰 값은 `-1`입니다.\n2. `0.3` 이하의 정수 중 가장 큰 값은 `0`입니다.",
+      "```\ntensor([-1., 0.])\n```",
+      "참고: 실제 PyTorch 2.15(CPU) 실행에서는 음수의 `-` 기호와 자리를 맞추려고 `0.` 앞에 공백이 하나 더 찍힙니다. 값은 같습니다."
+    ]
+  },
+  "options": [],
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q19",
+      "PyTorch 실행 확인: answer-verification.json q019 (torch 2.15.0+cpu)",
+      "PyTorch torch.floor (https://docs.pytorch.org/docs/2.15/generated/torch.floor.html): 원소 이하의 가장 큰 정수를 돌려줌, 예시 -0.8166이 -1이 됨을 확인",
+      "실행 확인(torch 2.15.0+cpu, 직접 재실행): tensor([-1.,  0.]) 출력(공백 두 칸)"
+    ],
+    "checkedOccurrences": [
+      "q019"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

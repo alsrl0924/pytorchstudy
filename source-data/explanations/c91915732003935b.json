@@ -1,0 +1,30 @@
+{
+  "clusterId": "c91915732003935b",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `12`입니다. `y = x ** 2`의 기울기 `2x = 6`이 `backward()` 호출마다 `x.grad`에 더해지므로 두 번 호출하면 `6 + 6 = 12`입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`x = 3`일 때 `y = x²`을 `x`로 미분하면 `2x = 6`입니다. `backward()`는 기울기를 덮어쓰지 않고 `x.grad`에 **더합니다**.",
+      "1. 첫 번째 `y.backward()` 뒤: `x.grad = 6`\n2. `y = x ** 2`를 다시 계산해 새 그래프를 만든 뒤 두 번째 `y.backward()`: `6 + 6 = 12`",
+      "`x`가 실수 텐서라서 `x.grad`를 찍으면 `tensor(12.)`로 나오며 값은 교재 답 `12`와 같습니다."
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q37",
+      "PyTorch 실행 확인: answer-verification.json q037 (torch 2.15.0+cpu): x.grad.item() = 12.0",
+      "PyTorch 공식 문서 torch.Tensor.grad (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.grad.html): .grad는 처음 None이고 backward()가 처음 계산할 때 Tensor가 되며 이후 호출은 기존 값에 더한다는 점 확인"
+    ],
+    "checkedOccurrences": [
+      "q037"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

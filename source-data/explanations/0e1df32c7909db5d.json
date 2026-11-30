@@ -1,0 +1,47 @@
+{
+  "clusterId": "0e1df32c7909db5d",
+  "format": 2,
+  "textFormat": "markdown",
+  "negativeQuestion": false,
+  "summary": [
+    "정답은 ④ `torch.onnx`입니다. ONNX라는 공통 형식으로 모델을 내보내는 모듈입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "**ONNX**(Open Neural Network Exchange)는 딥러닝 프레임워크(모델을 만들고 학습시키는 PyTorch 같은 도구)가 서로 달라도 모델을 주고받을 수 있게 하는 공통 형식입니다. `torch.onnx`는 PyTorch 모델을 이 형식으로 변환해 내보냅니다."
+    ]
+  },
+  "options": [
+    {
+      "verdict": "X",
+      "text": "`torch.utils`는 `torch.utils.data` 같은 데이터 공급 도구를 담은 모듈입니다. 모델을 내보내지 않습니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`torch.optim`은 파라미터를 갱신하는 최적화 알고리즘을 제공할 뿐 모델을 내보내지 않습니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`torch.autograd`는 기울기를 자동으로 계산하는 모듈이며 모델 내보내기와는 관계가 없습니다."
+    },
+    {
+      "verdict": "O",
+      "text": "`torch.onnx`는 PyTorch 모델을 공통 형식인 ONNX로 내보내므로 정답입니다."
+    }
+  ],
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q2 (p.3 모듈 표의 torch.utils.data, torch.onnx 행 포함)",
+      "공식 문서 docs.pytorch.org/docs/2.15/onnx.html: ONNX가 머신러닝 모델을 나타내는 개방형 표준 형식이며 torch.onnx가 torch.nn.Module을 ONNX 그래프로 변환해 ONNX를 지원하는 런타임에서 실행하게 함을 확인",
+      "공식 문서 docs.pytorch.org/docs/2.15/optim.html: torch.optim이 최적화 알고리즘 패키지임을 확인",
+      "공식 문서 docs.pytorch.org/docs/2.15/autograd.html: torch.autograd가 자동 미분을 제공함을 확인",
+      "정답 키 의심 없음: 교재 부록 2 정답 ④와 공식 문서가 일치"
+    ],
+    "checkedOccurrences": [
+      "q002"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "clusterId": "79eccd1916855085",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `x.grad`의 모든 원소가 `0.5`입니다. `out`은 `x*x` 네 개의 평균이라서 원소 하나로 미분하면 `2x ÷ 4`이고, `x = 1`을 넣으면 `0.5`입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`x`는 `2×2`이므로 `z = x * x`도 원소 4개이고, `out = z.mean()`은 4개의 합을 4로 나눈 스칼라(숫자 하나)입니다. `out.backward()`는 `out`을 `x`의 각 원소로 미분한 값을 `x.grad`에 넣습니다.",
+      "1. `out = (x₁² + x₂² + x₃² + x₄²) ÷ 4`\n2. 원소 하나로 미분: `2x ÷ 4 = x ÷ 2`\n3. `x = 1`이므로 `1 ÷ 2 = 0.5`",
+      "`x.grad`는 `x`와 같은 `2×2` 모양이고 네 칸이 모두 `0.5`입니다. `print(x.grad)`로 찍으면 `0.5000`처럼 소수 넷째 자리까지 나옵니다."
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q34",
+      "PyTorch 실행 확인: answer-verification.json q034 (torch 2.15.0+cpu)",
+      "PyTorch 공식 문서 Autograd mechanics (https://docs.pytorch.org/docs/2.15/notes/autograd.html): backward() 때 requires_grad=True인 리프 텐서의 .grad에 기울기가 쌓인다는 점 확인"
+    ],
+    "checkedOccurrences": [
+      "q034"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

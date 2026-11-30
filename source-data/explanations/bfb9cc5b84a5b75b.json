@@ -1,0 +1,30 @@
+{
+  "clusterId": "bfb9cc5b84a5b75b",
+  "format": 2,
+  "textFormat": "markdown",
+  "negativeQuestion": false,
+  "summary": [
+    "정답은 `tensor([1., 2.])`와 `tensor([11., 22.])`입니다. `add_`는 인플레이스 연산이라 `y`만 바뀌고 `x`는 그대로입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "이름 끝의 `_`는 새 텐서를 만들지 않고 호출한 텐서 자신을 직접 바꾸는 인플레이스(in-place) 연산이라는 표시입니다. `y.add_(x)`는 `y`에 `x`를 더한 값을 `y`에 다시 저장합니다.",
+      "1. `y`는 `[10+1, 20+2]` = `[11, 22]`로 바뀝니다.\n2. `x`는 더해지는 쪽일 뿐이라 `[1, 2]` 그대로입니다.\n\n```\ntensor([1., 2.])\ntensor([11., 22.])\n```"
+    ]
+  },
+  "options": [],
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q23",
+      "PyTorch 실행 확인: answer-verification.json q023 (torch 2.15.0+cpu)",
+      "PyTorch torch.Tensor.add_ (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.add_.html): add()의 인플레이스 버전임을 확인",
+      "PyTorch torch.Tensor (https://docs.pytorch.org/docs/2.15/tensors.html): 값을 바꾸는 메서드는 밑줄(_) 접미사로 표시함을 확인"
+    ],
+    "checkedOccurrences": [
+      "q023"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

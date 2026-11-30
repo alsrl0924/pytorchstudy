@@ -1,0 +1,28 @@
+{
+  "clusterId": "997d1650b3b69929",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `0.7` (70%)입니다. 정확도는 맞힌 개수를 전체 개수로 나눈 값입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "**정확도**는 전체 중 맞힌 비율입니다. 식은 `맞힌 개수 ÷ 전체 개수`입니다.",
+      "1. 맞힌 개수는 `7`, 전체 개수는 `10`입니다.\n2. `7 ÷ 10 = 0.7`입니다.\n3. 백분율로는 `0.7 × 100 = 70%`입니다."
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q63",
+      "PyTorch 실행 확인: answer-verification.json q063 (torch 2.15.0+cpu): 출력 일치"
+    ],
+    "checkedOccurrences": [
+      "q063"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

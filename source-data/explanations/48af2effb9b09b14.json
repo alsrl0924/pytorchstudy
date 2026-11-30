@@ -1,0 +1,46 @@
+{
+  "clusterId": "48af2effb9b09b14",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 ② “기록에서 분리된 텐서를 만든다”입니다. `detach()`는 같은 값을 가지되 기울기 계산 기록에서 떼어 낸 새 텐서를 돌려줍니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "PyTorch는 연산 기록을 따라 기울기를 계산하는데, `detach()`로 만든 텐서는 이 기록에서 끊겨 있어서 `requires_grad=False`이고 이후 기울기가 흐르지 않습니다. 값 자체는 원본과 같으며 저장 공간도 공유합니다.",
+      "```\nx = torch.randn(3, requires_grad=True)\ny = x.detach()\nprint(y.requires_grad)\nFalse\n```"
+    ]
+  },
+  "options": [
+    {
+      "verdict": "X",
+      "text": "`detach()`는 값을 그대로 둔 채 기록만 분리합니다. 값을 `0`으로 채운 텐서는 `torch.zeros_like(x)`로 만듭니다."
+    },
+    {
+      "verdict": "O",
+      "text": "`detach()`는 값은 같고 계산 기록에서 분리된 텐서를 만듭니다. 이 설명이 맞습니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`detach()`는 기울기 값을 건드리지 않습니다. 기울기를 `0`으로 비우는 일은 `optimizer.zero_grad()` 같은 호출이 합니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`detach()`는 텐서의 장치(CPU/GPU)를 바꾸지 않습니다. GPU로 옮기는 일은 `.to(\"cuda\")`나 `.cuda()`가 합니다."
+    }
+  ],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q39",
+      "PyTorch 실행 확인: answer-verification.json q039 (torch 2.15.0+cpu): requires_grad=False, 값 동일",
+      "PyTorch 공식 문서 torch.Tensor.detach (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.detach.html): 계산 그래프에서 분리된 새 텐서를 반환하고 기울기를 요구하지 않으며 원본과 저장 공간을 공유한다는 점 확인"
+    ],
+    "checkedOccurrences": [
+      "q039"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

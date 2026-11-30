@@ -1,0 +1,30 @@
+{
+  "clusterId": "70783e2899d48621",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `10개`입니다. 확장은 가중치의 개수가 아니라 가중치를 놓는 간격만 바꾸므로, 가중치 `3 × 3 = 9`개에 편향 `1`개를 더합니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`nn.Conv2d(1, 1, 3, dilation=2)`는 입력 채널 1, 출력 채널 1, 커널 `3 × 3`인 합성곱 층입니다. 파라미터는 가중치(`입력 채널 × 출력 채널 × 커널 세로 × 커널 가로`)와 편향(출력 채널 수만큼, `bias=True`가 기본값)입니다.",
+      "1. 가중치: `1 × 1 × 3 × 3 = 9`개\n2. 편향: 출력 채널 수와 같은 `1`개\n3. 합계: `9 + 1 = 10`개\n\n`dilation=2`는 이 9개 가중치 사이를 한 칸씩 띄워 `5 × 5` 영역에 걸치게 할 뿐, 개수는 바꾸지 않습니다."
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q92",
+      "PyTorch 실행 확인: answer-verification.json q092 (torch 2.15.0+cpu): 교재 정답과 출력 일치",
+      "PyTorch 문서 torch.nn.Conv2d (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html): dilation은 커널 점 사이의 간격을 조절한다는 설명, 가중치 shape (out_channels, in_channels/groups, kernel_size[0], kernel_size[1]), 편향 shape (out_channels)와 bias 기본값 True, 출력 크기 식 ⌊(H_in + 2 × padding − dilation × (kernel_size − 1) − 1) ÷ stride + 1⌋ 확인",
+      "정답 키 의심 없음: 교재 정답과 실행 결과가 일치"
+    ],
+    "checkedOccurrences": [
+      "q092"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

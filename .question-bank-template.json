@@ -1,0 +1,24 @@
+{
+  "template": "문제은행-공용템플릿",
+  "version": "2.1.0",
+  "date": "2026-12-01",
+  "basedOn": "리눅스마스터 2급 2차 앱(linuxstudy) 2026-11-30 기준 지침·에이전트·검사기",
+  "changes": [
+    "2.1.0: 해설 다시 쓰기 회차(작업 묶음 --select exam:YYYY-MM-DD, AGENT_WORKFLOW의 Rewrite round). 프로젝트 소유 파일인 AGENT_WORKFLOW는 이미 설치한 프로젝트에 직접 옮겨야 함",
+    "2.0.1: 표 기준 추가(보기 나란히 비교나 4행 이상일 때만 표, 3행 이하는 문장·목록, 본문·코드와 겹치는 표 금지, 되도록 두 칸). 기존 해설은 다시 쓰지 않음",
+    "해설 형식을 간결 기준(format 2, markdown, 사전지식 0~3개)으로 바꾼 지침과 영어 지침 문서",
+    "공식 문서와 다른 점은 정답을 부정하지 않는 '참고:' 한 줄로 쓰는 규칙",
+    "용어풀이 기준(꼭 필요한 용어만, 이 문제에서 쓰이는 방식), 기호·옵션 셋 이상은 부분별 표·목록",
+    "핵심 개념 칸은 paragraphs·table·figure만 허용, 코드·단계는 문단 안 마크다운, 모르는 칸은 검사 오류",
+    "번호 단계는 단계별로 문장 수 검사, 참고·코드 문단은 간결 경고에서 제외",
+    "작업 묶음 --compact, 인정 정답·원문 공지 전달, 마크다운 형식 유지(build-explanations)",
+    "지침 본문(docs/agents) + Claude·Codex용 얇은 에이전트 연결 파일(.claude/agents, .codex/agents)",
+    "메인 세션 작업 절차(AGENT_WORKFLOW), 현황 파일(EXPLANATION_STATUS), 프로젝트 규칙 시작본(AGENTS.md, CLAUDE.md)",
+    "회차 끝 검사 한 줄(check-round.mjs, roundChecks 설정, 템플릿 일치 검사)과 데이터 없이 도는 검사기 테스트",
+    "정답 규칙: AI 판단으로 원문 정답을 덮어쓰지 않음(출처가 확정한 정정만), 원문 보존 범위 명시",
+    "기준 예시 해설을 새 형식으로 다시 씀, 새 시험 프로필 양식을 짧은 영어 양식으로"
+  ],
+  "profile": "pytorch-cnn",
+  "templatePath": "E:\\학습 자료\\문제은행-공용템플릿",
+  "appliedAt": "2026-11-30T20:47:19.598Z"
+}

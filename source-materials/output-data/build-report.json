@@ -1,0 +1,12 @@
+{
+  "counts": {
+    "questions": 110,
+    "choice": 34,
+    "short": 76,
+    "outputPrediction": 34,
+    "calculation": 42
+  },
+  "errors": [],
+  "warnings": [],
+  "spacingFromPdf": []
+}

@@ -1,0 +1,32 @@
+{
+  "clusterId": "696633e37bf1d87f",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `False`입니다. `net.eval()`은 모델을 평가 모드로 바꾸고, 모듈의 `training` 속성을 `False`로 만듭니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "모든 `nn.Module`은 지금 학습 모드인지 알려 주는 `training` 속성(참/거짓)을 가집니다. 새로 만든 모델은 학습 모드라 `True`이고, `eval()`은 `train(False)`와 같아서 `False`로 바꿉니다. 다시 `train()`을 호출하면 `True`로 돌아옵니다.",
+      "```\nnet.eval()\nprint(net.training)\nFalse\n```",
+      "모드는 드롭아웃이나 배치 정규화처럼 학습과 평가 때 동작이 다른 층에만 영향을 줍니다. 이 `NeuralNet`에는 그런 층이 없지만 `training` 값은 그대로 바뀝니다."
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q75",
+      "PyTorch 실행 확인: answer-verification.json q075 (torch 2.15.0+cpu)",
+      "교재 PDF 본문 코드 NeuralNet(question-bank.json contexts `neuralnet`, 교재 27쪽, 코드 정의만 사용) 확인",
+      "PyTorch 문서 torch.nn.Module (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html): eval()은 train(False)와 같고 평가 모드로 바꾸며, training 속성이 현재 모드를 나타낸다고 확인",
+      "독립 재실행(.venv, torch 2.15.0+cpu): 새 모델 training=True, eval() 후 net.training=False(하위 conv1.training도 False), train() 후 True"
+    ],
+    "checkedOccurrences": [
+      "q075"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

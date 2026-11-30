@@ -1,0 +1,47 @@
+{
+  "clusterId": "0a3154cde5665942",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 ② `forward()`입니다. `nn.Module`을 상속한 클래스에서 입력이 레이어를 지나는 계산 순서는 `forward()`에 적습니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`nn.Module`을 상속한 모델은 두 곳으로 역할을 나눕니다. `__init__()`에서는 사용할 레이어를 만들고, `forward()`에서는 입력 `x`가 그 레이어들을 어떤 순서로 지나는지 적습니다. `model(x)`처럼 모델을 호출하면 `forward()`가 실행됩니다.",
+      "예를 들어 `forward()`는 다음과 같이 씁니다.\n\n```\ndef forward(self, x):\n    x = self.layer(x)\n    x = self.activation(x)\n    return x\n```"
+    ]
+  },
+  "options": [
+    {
+      "verdict": "X",
+      "text": "`__init__()`은 레이어를 만들어 두는 곳입니다. 계산 순서는 여기에 적지 않습니다."
+    },
+    {
+      "verdict": "O",
+      "text": "`forward()`는 입력이 레이어를 지나 출력이 되기까지의 계산 순서를 정의하는 메서드입니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`parameters()`는 모델의 학습 파라미터를 차례로 꺼내 주는 메서드입니다. 옵티마이저에 넘길 때 씁니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`state_dict()`는 모델의 상태(파라미터 등)를 이름별로 모은 딕셔너리를 돌려주는 메서드입니다. 저장할 때 씁니다."
+    }
+  ],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q52",
+      "Module 문서 (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html, 이번 검토에서 직접 열람): forward는 호출될 때마다 수행할 계산을 정의하고 하위 클래스가 재정의함, 모듈 인스턴스를 호출하면 forward가 실행됨, parameters()는 파라미터 반복자로 보통 옵티마이저에 넘김, state_dict()는 파라미터와 지속 버퍼를 포함한 모듈 전체 상태의 딕셔너리임을 확인",
+      "검토 중 .venv(torch 2.15.0+cpu)에서 모델 호출이 forward를 실행하고 state_dict 키가 ['layer.weight', 'layer.bias']임을 확인 (answer-verification.json에는 q052 실행 항목 없음: 개념 문제)",
+      "정답 키 의심 없음: 개념 문제이며 Module 문서와 일치"
+    ],
+    "checkedOccurrences": [
+      "q052"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

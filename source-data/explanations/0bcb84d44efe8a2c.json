@@ -1,0 +1,46 @@
+{
+  "clusterId": "0bcb84d44efe8a2c",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 ②입니다. `loss.backward()`는 손실에 대한 파라미터별 기울기를 계산해 각 파라미터의 `.grad`에 저장합니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "**기울기(gradient)**는 파라미터를 조금 바꿀 때 손실이 얼마나 변하는지를 나타내는 값입니다. `loss.backward()`는 이 값을 역전파로 계산하기만 합니다.",
+      "예를 들어 `nn.Linear(1, 1)`에서 `loss.backward()`를 부르면 `weight.grad`에 값이 생기지만 `weight` 자체는 그대로입니다. 파라미터를 바꾸는 일은 `optimizer.step()`이 합니다."
+    ]
+  },
+  "options": [
+    {
+      "verdict": "X",
+      "text": "파라미터 갱신은 `optimizer.step()`의 일입니다. `backward()`는 갱신하지 않습니다."
+    },
+    {
+      "verdict": "O",
+      "text": "`backward()`는 파라미터별 기울기를 계산해 `.grad`에 저장합니다."
+    },
+    {
+      "verdict": "X",
+      "text": "기울기를 0으로 만드는 것은 `optimizer.zero_grad()`입니다."
+    },
+    {
+      "verdict": "X",
+      "text": "학습률은 `optim.SGD(..., lr=0.001)`처럼 사람이 정하며, `backward()`가 조정하지 않습니다."
+    }
+  ],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q65",
+      "PyTorch 실행 확인: answer-verification.json q065 (torch 2.15.0+cpu): 출력 일치 (weight 불변, grad 생성)",
+      "PyTorch 문서 torch.Tensor.backward (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.backward.html): \"Computes the gradient of current tensor wrt graph leaves.\" 확인"
+    ],
+    "checkedOccurrences": [
+      "q065"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

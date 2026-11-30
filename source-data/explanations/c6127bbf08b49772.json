@@ -1,0 +1,31 @@
+{
+  "clusterId": "c6127bbf08b49772",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `torch.Size([5, 10])`입니다. 배치 5개가 각각 클래스 10개의 점수로 바뀌기 때문입니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "입력 `(5, 1, 28, 28)`는 (N, C, H, W) 순서로 배치 5, 채널 1, 28×28 이미지입니다. 합성곱(커널 3, 패딩 없음)은 한 변을 `n - 2`로 줄이고 `max_pool2d`는 절반으로 줄입니다(나머지는 버림).",
+      "1. `conv1`: `(5, 6, 26, 26)`\n2. `max_pool2d((2, 2))`: `(5, 6, 13, 13)`\n3. `conv2`: `(5, 16, 11, 11)`\n4. `max_pool2d(2)`: `(5, 16, 5, 5)`\n5. `view(-1, self.num_flat_features(x))`로 펼침: `(5, 400)` (`16×5×5 = 400`)\n6. `fc1`, `fc2`, `fc3`: `(5, 120)`, `(5, 84)`, `(5, 10)`",
+      "```\nprint(net(torch.randn(5, 1, 28, 28)).shape)\ntorch.Size([5, 10])\n```"
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q72",
+      "PyTorch 실행 확인: answer-verification.json q072 (torch 2.15.0+cpu)",
+      "교재 PDF 본문 코드 NeuralNet(question-bank.json contexts `neuralnet`, 교재 27쪽) 확인",
+      "독립 재실행(.venv, torch 2.15.0+cpu): 풀링 뒤 (5,6,13,13), (5,16,5,5), 최종 torch.Size([5, 10])"
+    ],
+    "checkedOccurrences": [
+      "q072"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

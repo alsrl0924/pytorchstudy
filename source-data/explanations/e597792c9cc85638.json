@@ -1,0 +1,31 @@
+{
+  "clusterId": "e597792c9cc85638",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 `torch.Size([128, 30])`입니다. `nn.Linear(20, 30)`은 마지막 차원 20을 30으로 바꾸고, 앞의 배치 크기 128은 그대로 둡니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`nn.Linear(in_features, out_features)`는 입력의 마지막 차원(특성 수)을 `in_features`에서 `out_features`로 바꿉니다. 입력 `torch.randn(128, 20)`은 128개 샘플에 특성이 20개씩이므로, 출력은 샘플 128개에 특성 30개씩입니다.",
+      "```\nprint(output.size())\n# 출력: torch.Size([128, 30])\n```",
+      "`randn`은 실행할 때마다 값이 다르지만, 모양은 항상 같습니다."
+    ]
+  },
+  "options": [],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q45",
+      "PyTorch 실행 확인: answer-verification.json q045 (torch 2.15.0+cpu): 출력 일치",
+      "PyTorch 문서 torch.nn.Linear (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html) (torch.nn): 입력 `(*, H_in)`, 출력 `(*, H_out)`이고 앞쪽 차원은 유지된다는 설명 확인",
+      "정답 키 의심 없음: 교재 정답과 일치"
+    ],
+    "checkedOccurrences": [
+      "q045"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

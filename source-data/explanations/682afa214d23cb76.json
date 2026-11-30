@@ -1,0 +1,47 @@
+{
+  "clusterId": "682afa214d23cb76",
+  "format": 2,
+  "textFormat": "markdown",
+  "summary": [
+    "정답은 ② `__len__`입니다. `len(dataset)`을 호출하면 실행되는 메서드가 `__len__`이고, 여기서 데이터 개수를 돌려줍니다."
+  ],
+  "core": {
+    "paragraphs": [
+      "`Dataset`을 상속한 클래스는 보통 `__getitem__`과 `__len__`을 직접 만듭니다. `__len__`은 데이터셋의 크기(샘플 수)를 돌려주고, `DataLoader`가 한 에포크에 배치를 몇 개 만들지 계산할 때 이 값을 씁니다.",
+      "예를 들어 `__len__`을 아래처럼 만들면 `len()`이 그 값을 돌려줍니다.\n```\nclass MyData(Dataset):\n    def __init__(self):\n        self.x = list(range(100))\n    def __len__(self):\n        return len(self.x)\n    def __getitem__(self, idx):\n        return self.x[idx]\n\nprint(len(MyData()))\n# 출력: 100\n```"
+    ]
+  },
+  "options": [
+    {
+      "verdict": "X",
+      "text": "`__init__`은 객체를 만들 때 한 번 실행되는 초기 설정 메서드입니다. 데이터 개수를 돌려주는 역할이 아닙니다."
+    },
+    {
+      "verdict": "O",
+      "text": "`__len__`은 `len(dataset)`을 호출할 때 실행되어 데이터 개수를 돌려줍니다. 따라서 정답입니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`__getitem__`은 `dataset[idx]`처럼 `idx`번째 샘플 하나를 돌려주는 메서드입니다."
+    },
+    {
+      "verdict": "X",
+      "text": "`__call__`은 객체를 함수처럼 `obj()`로 호출할 때 실행되는 메서드입니다. 데이터셋의 크기와는 관계가 없습니다."
+    }
+  ],
+  "negativeQuestion": false,
+  "prerequisites": [],
+  "review": {
+    "status": "reviewed",
+    "sources": [
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q40",
+      "PyTorch 문서 torch.utils.data (https://docs.pytorch.org/docs/2.15/data.html): map-style 데이터셋은 `__getitem__()`과 `__len__()`을 구현하는 데이터셋이고, `__len__()`은 데이터셋 크기를 돌려주는 것으로 `DataLoader` 기본 옵션과 많은 Sampler가 기대한다는 설명 확인 (`__len__` 구현은 선택 사항이라는 문구도 있으나 정답 판단에는 영향 없음)",
+      "PyTorch 실행 확인 없음: answer-verification.json notRun에 q040 포함(개념 문제). 예시 코드는 검토자가 .venv(torch 2.15.0+cpu)에서 직접 실행해 `len()` 결과 100 확인",
+      "정답 키 의심 없음: 교재 정답과 일치"
+    ],
+    "checkedOccurrences": [
+      "q040"
+    ],
+    "checkedAt": "2026-12-01"
+  }
+}

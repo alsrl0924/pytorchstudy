@@ -1,0 +1,512 @@
+{
+  "1": {
+    "page": 42,
+    "answer": "정답②",
+    "explanation": "torch.autograd가 자동 미분을 담당합니다. torch.nn은 레이어, torch.optim은 파라미터 갱신, torch.onnx는 모델 교환을 맡습니다."
+  },
+  "2": {
+    "page": 42,
+    "answer": "④",
+    "explanation": "ONNX(Open Neural Network Exchange)는 프레임워크 사이에서 모델을 공유하기 위한 형식이며 torch.onnx가 이를 지원합니다."
+  },
+  "3": {
+    "page": 42,
+    "answer": "①",
+    "explanation": "ATen(A Tensor Library)이 텐서 연산을 구현합니다. JIT는 최적화 컴파일러, THNN은 초기 버전의 CPU 신경망 라이브러리입니다."
+  },
+  "4": {
+    "page": 42,
+    "answer": "③",
+    "explanation": "자동 미분은 torch.autograd가 담당합니다. torch.onnx는 다른 프레임워크와 모델을 주고받는 형식을 지원합니다."
+  },
+  "5": {
+    "page": 42,
+    "answer": "③",
+    "explanation": "empty()는 메모리 공간만 할당하고 초기화하지 않으므로 메모리에 남아 있던 임의의 값이 보입니다."
+  },
+  "6": {
+    "page": 42,
+    "answer": "torch.float32",
+    "explanation": "정수와 실수가 섞인 리스트는 실수형 텐서가 되고 기본 실수형은 float32입니다."
+  },
+  "7": {
+    "page": 42,
+    "answer": "torch.int64",
+    "explanation": "torch.long은 64비트 정수 torch.int64와 같은 자료형입니다."
+  },
+  "8": {
+    "page": 42,
+    "answer": "torch.Size([2, 4]) / torch.float64",
+    "explanation": "new_ones(2, 4)는 2행 4열을 1로 채운 새 텐서를 만들고 dtype=torch.double은 float64입니다."
+  },
+  "9": {
+    "page": 42,
+    "answer": "④",
+    "explanation": "rand()는 [0, 1) 범위 균등분포에서 값을 뽑습니다. 0은 포함하고 1은 포함하지 않습니다."
+  },
+  "10": {
+    "page": 42,
+    "answer": "tensor([ 1, dtype=torch.int32)",
+    "explanation": "-1], 실수를 정수로 바꾸면 소수점 아래를 버립니다. 반올림하지 않으므로 1.7은 1, -1.7은 -1입니다."
+  },
+  "11": {
+    "page": 42,
+    "answer": "torch.float16 / torch.int16 torch.int64",
+    "explanation": "/ half는 16비트 실수, short는 16비트 정수, long은 64비트 정수입니다."
+  },
+  "12": {
+    "page": 42,
+    "answer": "④",
+    "explanation": "item()은 원소가 1개인 텐서에만 쓸 수 있습니다. 원소가 2개이면 'a Tensor with 2 elements cannot be converted to Scalar' 오류가 납니다."
+  },
+  "13": {
+    "page": 42,
+    "answer": "③",
+    "explanation": "연산은 같은 장치의 텐서끼리만 가능합니다. 먼저 .to(device)로 같은 장치에 옮겨야 합니다."
+  },
+  "14": {
+    "page": 42,
+    "answer": "0 / torch.Size([])",
+    "explanation": "스칼라 텐서는 축이 없으므로 ndim은 0이고 shape는 빈 크기입니다."
+  },
+  "15": {
+    "page": 42,
+    "answer": "2 / torch.Size([2, 3])",
+    "explanation": "2행 3열 행렬이므로 축은 2개이고 크기는 (2, 3)입니다."
+  },
+  "16": {
+    "page": 42,
+    "answer": "②",
+    "explanation": "PyTorch는 (N, C, H, W) 순서를 씁니다. 배치 16, 채널 3, 높이 64, 너비 64입니다."
+  },
+  "17": {
+    "page": 42,
+    "answer": "①",
+    "explanation": "size()는 메서드, shape는 속성일 뿐 둘 다 torch.Size([2, 4])를 돌려줍니다."
+  },
+  "18": {
+    "page": 42,
+    "answer": "tensor([[-0.5000, 0.3000]])",
+    "explanation": "-0.8은 하한 -0.5보다 작아 -0.5가 되고 0.3은 범위 안이라 그대로입니다."
+  },
+  "19": {
+    "page": 42,
+    "answer": "tensor([-1., 0.])",
+    "explanation": "floor는 내림이므로 -0.8은 -1, 0.3은 0이 됩니다."
+  },
+  "20": {
+    "page": 42,
+    "answer": "values = [4., 7., 9.] / indices [1, 0, 1]",
+    "explanation": "= dim=0은 열마다 위아래 두 값을 비교합니다. 1열은 4(1행), 2열은 7(0행), 3열은 9(1행)입니다."
+  },
+  "21": {
+    "page": 42,
+    "answer": "values = [7., 9.] / indices 2]",
+    "explanation": "= [1, dim=1은 행마다 좌우 값을 비교합니다. 0행의 최댓값은 7(1열), 1행의 최댓값은 9(2열)입니다."
+  },
+  "24": {
+    "page": 43,
+    "answer": "tensor([2., 4.]) / tensor([3.,",
+    "explanation": "4.])x[:, 1]은 모든 행의 1열, x[1, :]은 1행의 모든 열입니다."
+  },
+  "25": {
+    "page": 43,
+    "answer": "(20) / (5, 4) / (2, 10)",
+    "explanation": "원소 수 20을 유지합니다. -1 자리는 20 ÷ 5 = 4, 20 ÷ 10 = 2로 계산됩니다."
+  },
+  "26": {
+    "page": 43,
+    "answer": "④",
+    "explanation": "원소 20개는 3으로 나누어떨어지지 않으므로 모양을 만들 수 없어 오류가 납니다."
+  },
+  "27": {
+    "page": 43,
+    "answer": "torch.Size([1, 3, torch.Size([3, 3, torch.Size([2, 3])",
+    "explanation": "3]) / unsqueeze는 지정 위치에 크기 1 축을 넣고 squeeze()는 크기 1]) / 1인 축을 모두 없앱니다."
+  },
+  "28": {
+    "page": 43,
+    "answer": "torch.Size([3, 2])",
+    "explanation": "길이 2인 벡터 3개를 새 축(0번)으로 쌓으므로 (3, 2)입니다."
+  },
+  "29": {
+    "page": 43,
+    "answer": "(1, 6, 3) / (1, 3, 6)",
+    "explanation": "cat은 지정한 축의 크기만 더합니다. dim=1이면 3 + 3 = 6이 둘째 자리에, dim=2면 셋째 자리에 옵니다."
+  },
+  "30": {
+    "page": 43,
+    "answer": "chunk: 3조각, 각 (3, 2) 2조각, 각 (3, 3)",
+    "explanation": "/ split: chunk의 3은 조각 개수, split의 3은 조각 하나의 크기입니다. 6 ÷ 3 = 2이므로 chunk는 열 2개씩, split은 열 3개씩 나뉩니다."
+  },
+  "31": {
+    "page": 43,
+    "answer": "[2. 2. 2.]",
+    "explanation": "CPU 텐서와 numpy() 결과는 메모리를 공유하므로 a를 바꾸면 b도 바뀝니다."
+  },
+  "32": {
+    "page": 43,
+    "answer": "False",
+    "explanation": "직접 만든 텐서의 requires_grad 기본값은 False이고 이 텐서로 계산한 결과도 False입니다."
+  },
+  "33": {
+    "page": 43,
+    "answer": "None",
+    "explanation": "x는 연산으로 만든 텐서가 아니라 직접 만든 리프 노드이므로 grad_fn이 없습니다."
+  },
+  "34": {
+    "page": 43,
+    "answer": "0.5 (tensor([[0.5, 0.5], [0.5,",
+    "explanation": "out = (x²의 합) ÷ 4이므로 미분하면 2x ÷ 4입니다. x = 1을 0.5]]))넣으면 0.5입니다."
+  },
+  "35": {
+    "page": 43,
+    "answer": "1.5",
+    "explanation": "out = ((a + 2)²의 합) ÷ 4이므로 기울기는 2(a + 2) ÷ 4입니다. a = 1이면 2 × 3 ÷ 4 = 1.5입니다."
+  },
+  "36": {
+    "page": 43,
+    "answer": "None",
+    "explanation": "기울기는 리프 노드(a)에만 저장됩니다. b는 연산으로 만든 중간 노드라 grad가 None입니다."
+  },
+  "37": {
+    "page": 43,
+    "answer": "12",
+    "explanation": "x²의 기울기는 2x = 6입니다. backward()를 두 번 호출해 grad에 누적되므로 6 + 6 = 12입니다."
+  },
+  "38": {
+    "page": 43,
+    "answer": "False",
+    "explanation": "no_grad() 블록 안에서는 연산을 기록하지 않으므로 결과 텐서의 requires_grad가 False입니다."
+  },
+  "39": {
+    "page": 43,
+    "answer": "②",
+    "explanation": "detach()는 값은 같고 연산 기록에서 분리된(requires_grad=False) 새 텐서를 돌려줍니다."
+  },
+  "41": {
+    "page": 44,
+    "answer": "−1.0 / −0.6 / 1.0",
+    "explanation": "ToTensor로 0, 0.2, 1.0이 된 뒤 (x − 0.5) ÷ 0.5를 계산합니다. 0.2는 (0.2 − 0.5) ÷ 0.5 = −0.6입니다."
+  },
+  "42": {
+    "page": 44,
+    "answer": "torch.Size([8, 1, 28, torch.Size([8])",
+    "explanation": "28]) / 흑백이라 채널이 1이고 (N, C, H, W) 순서입니다. 레이블은 이미지마다 숫자 하나입니다."
+  },
+  "43": {
+    "page": 44,
+    "answer": "469개 / 96장",
+    "explanation": "60,000 ÷ 128 = 468.75이므로 꽉 찬 배치 468개와 남은 배치 1개, 모두 469개입니다. 마지막 배치는 60,000 − 468 × 128 = 96장입니다."
+  },
+  "44": {
+    "page": 44,
+    "answer": "①",
+    "explanation": "에포크마다 순서를 섞어 데이터 순서에 따른 편향을 줄입니다. 평가용은 순서를 섞을 필요가 없어 False로 둡니다."
+  },
+  "45": {
+    "page": 44,
+    "answer": "torch.Size([128, 30])",
+    "explanation": "배치 128은 그대로이고 특성 수만 20에서 30으로 바뀝니다."
+  },
+  "46": {
+    "page": 44,
+    "answer": "630개",
+    "explanation": "가중치 20 × 30 = 600개와 편향 30개를 더합니다."
+  },
+  "47": {
+    "page": 44,
+    "answer": "(20, 3, 5, 5) / 1,520개",
+    "explanation": "가중치 3 × 20 × 5 × 5 = 1,500개에 편향 20개를 더합니다."
+  },
+  "48": {
+    "page": 44,
+    "answer": "torch.Size([4, 20, 24, 24])",
+    "explanation": "채널은 20개로 바뀌고 크기는 28 − 5 + 1 = 24입니다. ReLU는 shape를 바꾸지 않습니다."
+  },
+  "49": {
+    "page": 44,
+    "answer": "torch.Size([1, 20, 12, 12])",
+    "explanation": "합성곱 뒤 (1, 20, 24, 24)이고 2×2 최대 풀링으로 높이와 너비가 절반이 됩니다."
+  },
+  "50": {
+    "page": 44,
+    "answer": "②",
+    "explanation": "softmax는 값을 확률로 바꾸므로 클래스 축의 합이 1입니다."
+  },
+  "51": {
+    "page": 44,
+    "answer": "②",
+    "explanation": "학습 파라미터는 requires_grad=True라 바로 numpy()로 바꿀 수 없습니다. detach()로 기록에서 분리한 뒤 변환합니다."
+  },
+  "52": {
+    "page": 44,
+    "answer": "②",
+    "explanation": "__init__()은 레이어를 만들고 forward()는 실제 계산 순서를 정의합니다."
+  },
+  "53": {
+    "page": 44,
+    "answer": "2 / 3",
+    "explanation": "children()은 바로 아래 모듈(Linear, Sigmoid)만, modules()는 모델 자신까지 포함해 돌려줍니다."
+  },
+  "54": {
+    "page": 44,
+    "answer": "101,770개",
+    "explanation": "784 × 128 + 128 = 100,480, 128 × 10 + 10 = 1,290이고 ReLU는 0개입니다. 합은 101,770입니다."
+  },
+  "55": {
+    "page": 44,
+    "answer": "(1, 64, 14, 14) / (1, 30,",
+    "explanation": "layer1: 32 − 5 + 1 = 28, 풀링 후 14. layer2: 14 − 5 + 1 = 5, 5)10, 풀링 후 5입니다."
+  },
+  "56": {
+    "page": 44,
+    "answer": "②",
+    "explanation": "28 → 24 → 12 → 8 → 4가 되어 펼친 길이가 30 × 4 × 4 = 480입니다. Linear는 750을 기대하므로 오류가 납니다."
+  },
+  "57": {
+    "page": 44,
+    "answer": "①",
+    "explanation": "nn.Module의 초기화가 실행되지 않아 self.layer = nn.Linear(…)처럼 모듈을 등록하는 순간 오류가 납니다."
+  },
+  "58": {
+    "page": 44,
+    "answer": "③",
+    "explanation": "클래스가 여러 개인 분류는 CrossEntropyLoss를 씁니다. MSELoss와 SmoothL1Loss는 회귀, BCEWithLogitsLoss는 이진 분류에 씁니다."
+  },
+  "59": {
+    "page": 44,
+    "answer": "5",
+    "explanation": "오차는 1과 3이고 제곱은 1과 9입니다. 평균은 (1 + 9) ÷ 2 = 5입니다."
+  },
+  "60": {
+    "page": 44,
+    "answer": "②",
+    "explanation": "CrossEntropyLoss는 내부에서 softmax를 계산하므로 softmax 전 점수(로짓)와 정답 번호를 받습니다."
+  },
+  "61": {
+    "page": 44,
+    "answer": "1.95",
+    "explanation": "2.0 − 0.1 × 0.5 = 1.95입니다."
+  },
+  "62": {
+    "page": 44,
+    "answer": "0.001",
+    "explanation": "10번째에 0.01, 20번째에 0.001이 됩니다. 30번째가 되기 전이므로 25번 뒤에도 0.001입니다."
+  },
+  "63": {
+    "page": 44,
+    "answer": "0.7 (70%)",
+    "explanation": "정확도 = 맞힌 개수 ÷ 전체 개수 = 7 ÷ 10입니다."
+  },
+  "66": {
+    "page": 45,
+    "answer": "①",
+    "explanation": "초기화는 optimizer.zero_grad()가 합니다. backward()는 기울기를 grad에 더하므로 지우지 않으면 이전 단계의 기울기가 쌓입니다."
+  },
+  "67": {
+    "page": 45,
+    "answer": "(100, 1) / 2개",
+    "explanation": "입력 100개 각각에 예측값 1개가 나옵니다. nn.Linear(1, 1)은 가중치 1개와 편향 1개를 가집니다."
+  },
+  "68": {
+    "page": 45,
+    "answer": "1, 11, 21, 31, 41, 51, 61, 91",
+    "explanation": "71, 81, epoch % 10 == 0인 epoch는 0, 10, …, 90이고 출력은 epoch + 1입니다."
+  },
+  "69": {
+    "page": 45,
+    "answer": "(1, 6, 26, 26) → (1, 6, → (1, 16, 11, 11) → (1, 5)",
+    "explanation": "13, 13) 3×3 합성곱은 크기를 2씩 줄이고 2×2 풀링은 절반으로 줄입니다. 16, 5, 11 ÷ 2는 내림해 5입니다."
+  },
+  "70": {
+    "page": 45,
+    "answer": "60,074개",
+    "explanation": "60 + 880 + 48,120 + 10,164 + 850 = 60,074입니다."
+  },
+  "71": {
+    "page": 45,
+    "answer": "10 / torch.Size([6, 1, 3,",
+    "explanation": "레이어 5개마다 가중치와 편향이 있어 10개입니다. 첫 번째는 3])conv1의 가중치 (out, in, K, K)입니다."
+  },
+  "72": {
+    "page": 45,
+    "answer": "torch.Size([5, 10])",
+    "explanation": "배치 5장마다 클래스 10개의 점수가 나옵니다."
+  },
+  "73": {
+    "page": 45,
+    "answer": "100, 200, 300, 400",
+    "explanation": "i % 100 == 99인 i는 99, 199, 299, 399이고 출력은 i + 1입니다. 499는 469보다 크므로 없습니다."
+  },
+  "74": {
+    "page": 45,
+    "answer": "②",
+    "explanation": "state_dict()는 가중치 사전이므로 같은 구조의 모델을 먼저 만들고 load_state_dict()로 넣습니다."
+  },
+  "75": {
+    "page": 45,
+    "answer": "False",
+    "explanation": "eval()은 평가 모드로 바꾸며 training 속성이 False가 됩니다. train()을 호출하면 True입니다."
+  },
+  "76": {
+    "page": 45,
+    "answer": "②",
+    "explanation": "가장 큰 값 5.2가 3번 자리에 있으므로 예측 클래스는 3, 이름은 Dress입니다."
+  },
+  "78": {
+    "page": 46,
+    "answer": "784개 / 3,072개",
+    "explanation": "1 × 28 × 28 = 784, 3 × 32 × 32 = 3,072입니다."
+  },
+  "79": {
+    "page": 46,
+    "answer": "①",
+    "explanation": "펼치는 순간 위아래 이웃 픽셀이 멀리 떨어져 공간 관계를 잃고 가중치 수도 크게 늘어납니다."
+  },
+  "80": {
+    "page": 46,
+    "answer": "1,573,376개 / 896개",
+    "explanation": "Linear는 3,072 × 512 + 512, Conv2d는 3 × 32 × 9 + 32입니다."
+  },
+  "81": {
+    "page": 46,
+    "answer": "1",
+    "explanation": "1행 1 + 0 + 0 = 1, 2행 0 + 0 − 3 = −3, 3행 3 + 0 + 0 = 3이므로 합은 1입니다."
+  },
+  "82": {
+    "page": 46,
+    "answer": "[[2, 4, 6], [0, 2, 4], [6, 0,",
+    "explanation": "필터가 왼쪽 위와 오른쪽 아래 값만 더하므로 출력(i, j) = 입력(i, 2]]j) + 입력(i+1, j+1)입니다."
+  },
+  "83": {
+    "page": 46,
+    "answer": "534개",
+    "explanation": "첫 층 1 × 3 × 25 + 3 = 78, 둘째 층 3 × 6 × 25 + 6 = 456입니다. SiLU는 0개이므로 합은 534입니다."
+  },
+  "84": {
+    "page": 46,
+    "answer": "②",
+    "explanation": "out_channels = 33이 필터 개수이고 필터 하나의 깊이는 in_channels = 16이므로 16×3×3입니다."
+  },
+  "85": {
+    "page": 46,
+    "answer": "3×3 / 5×5",
+    "explanation": "P = 0: (5 − 3) ÷ 1 + 1 = 3. P = 1: (5 + 2 − 3) ÷ 1 + 1 = 5입니다."
+  },
+  "86": {
+    "page": 46,
+    "answer": "2 / 3",
+    "explanation": "P = (K − 1) ÷ 2이므로 (5 − 1) ÷ 2 = 2, (7 − 1) ÷ 2 = 3입니다."
+  },
+  "87": {
+    "page": 46,
+    "answer": "④",
+    "explanation": "패딩은 0을 채울 뿐 학습할 값이 아니므로 파라미터 수와 무관합니다."
+  },
+  "88": {
+    "page": 46,
+    "answer": "112×112 / 56×56",
+    "explanation": "S = 2: ⌊(224 + 2 − 3) ÷ 2⌋ + 1 = ⌊111.5⌋ + 1 = 112. S = 4: ⌊223 ÷ 4⌋ + 1 = 55 + 1 = 56입니다."
+  },
+  "89": {
+    "page": 46,
+    "answer": "3×3",
+    "explanation": "(7 − 3) ÷ 2 + 1 = 3입니다."
+  },
+  "90": {
+    "page": 46,
+    "answer": "(가) 5 (나) 9 (다) 19",
+    "explanation": "K + (D − 1)(K − 1)에 넣으면 3 + 2, 5 + 4, 7 + 12입니다."
+  },
+  "91": {
+    "page": 46,
+    "answer": "5 × 13",
+    "explanation": "세로 3 + (2 − 1) × 2 = 5, 가로 5 + (3 − 1) × 4 = 13입니다."
+  },
+  "92": {
+    "page": 46,
+    "answer": "10개",
+    "explanation": "확장은 원소 사이 간격만 넓히므로 가중치는 3 × 3 = 9개 그대로이고 편향 1개를 더합니다."
+  },
+  "93": {
+    "page": 46,
+    "answer": "[[8, 5], [9, 7]]",
+    "explanation": "왼쪽 위 {2, 0, 3, 8} → 8, 오른쪽 위 {1, 5, 4, 2} → 5, 왼쪽 아래 {1, 6, 9, 4} → 9, 오른쪽 아래 {7, 0, 3, 2} → 7입니다."
+  },
+  "94": {
+    "page": 46,
+    "answer": "(8, 32, 7, 7)",
+    "explanation": "⌊(15 − 2) ÷ 2⌋ + 1 = 6 + 1 = 7이고 배치와 채널은 그대로입니다."
+  },
+  "95": {
+    "page": 46,
+    "answer": "②",
+    "explanation": "최대 풀링은 최댓값을 고르기만 하므로 파라미터가 0개이고 채널 수는 유지됩니다."
+  },
+  "96": {
+    "page": 46,
+    "answer": "(가) 28 (나) 28 (다) 14",
+    "explanation": "(가) 32 − 5 + 1 = 28. (나) 28 + 2 − 3 + 1 = 28. (다) ⌊(28 + 4 − 5) ÷ 2⌋ + 1 = ⌊13.5⌋ + 1 = 14."
+  },
+  "97": {
+    "page": 46,
+    "answer": "(가) 32 (나) 6",
+    "explanation": "(가) ⌊63 ÷ 2⌋ + 1 = 31 + 1 = 32. (나) (13 − 3) ÷ 2 + 1 = 6."
+  },
+  "98": {
+    "page": 46,
+    "answer": "(가) 32 (나) 44",
+    "explanation": "(가) K_eff = 5, 32 + 4 − 5 + 1 = 32. (나) K_eff = 7, 50 − 7 + 1 = 44."
+  },
+  "99": {
+    "page": 46,
+    "answer": "(20, 33, 24, 49)",
+    "explanation": "세로 ⌊(50 − 3) ÷ 2⌋ + 1 = 23 + 1 = 24, 가로 ⌊(100 − 3) ÷ 2⌋ + 1 = 48 + 1 = 49입니다."
+  },
+  "100": {
+    "page": 46,
+    "answer": "(1, 1, 40, 30)",
+    "explanation": "세로 40 + 4 − 5 + 1 = 40, 가로 ⌊(60 + 2 − 3) ÷ 2⌋ + 1 = 29 + 1 = 30입니다."
+  },
+  "103": {
+    "page": 47,
+    "answer": "1",
+    "explanation": "32 + 2P − 3 + 1 = 32에서 P = 1입니다."
+  },
+  "104": {
+    "page": 47,
+    "answer": "(1, 128, 7, 7) / 6,272",
+    "explanation": "패딩 1인 3×3 합성곱은 크기를 유지하고 풀링마다 절반이 됩니다. 28 → 28 → 28 → 14 → 14 → 7, 128 × 7 × 7 = 6,272입니다."
+  },
+  "105": {
+    "page": 47,
+    "answer": "③",
+    "explanation": "(5 − 7) ÷ 1 + 1 = −1로 출력 크기가 0 이하이므로 계산할 수 없어 RuntimeError가 납니다."
+  },
+  "106": {
+    "page": 47,
+    "answer": "(1, 64, 112, 112)",
+    "explanation": "⌊(224 + 6 − 7) ÷ 2⌋ + 1 = 112이고 채널은 64입니다."
+  },
+  "107": {
+    "page": 47,
+    "answer": "(1, 64, 56, 56)",
+    "explanation": "⌊(112 + 2 − 3) ÷ 2⌋ + 1 = ⌊55.5⌋ + 1 = 56입니다."
+  },
+  "108": {
+    "page": 47,
+    "answer": "28 → 14 → 10 → 5 →",
+    "explanation": "패딩이 없으므로 5×5 합성곱은 4씩 줄이고 풀링은 절반으로 1줄입니다."
+  },
+  "109": {
+    "page": 47,
+    "answer": "①",
+    "explanation": "인코더의 세밀한 특성맵을 같은 해상도의 디코더로 넘겨 경계 같은 디테일을 되살립니다."
+  },
+  "110": {
+    "page": 47,
+    "answer": "②",
+    "explanation": "(K − 1) ÷ 2 = 3을 쓰면 스트라이드 2로 224가 정확히 112가 됩니다."
+  }
+}

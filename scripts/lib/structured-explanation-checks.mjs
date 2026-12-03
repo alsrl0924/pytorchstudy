@@ -83,8 +83,9 @@ function withoutMarkdownCode(text) {
  * source-data/explanations/<clusterId>.json 한 파일을 검사한다.
  * questions는 그 문항군의 모든 출제 회차, representative는 대표 회차다.
  * bannedPatterns는 시험별로 더하는 금지 표현(RegExp 배열)이다.
+ * maxCoreParagraphs는 core 문단 수 상한이다(exam.config.json, 기본 4).
  */
-export async function checkStructured({ clusterId, source, questions, representative, publicRoot, bannedPatterns = [] }) {
+export async function checkStructured({ clusterId, source, questions, representative, publicRoot, bannedPatterns = [], maxCoreParagraphs = 4 }) {
   const errors = [];
   const warnings = [];
   const fail = (type, extra = {}) => errors.push({ clusterId, type, ...extra });
@@ -106,8 +107,8 @@ export async function checkStructured({ clusterId, source, questions, representa
     return { errors, warnings };
   }
   if (typeof source.negativeQuestion !== "boolean") fail("structured-negative-question-missing");
-  if (!Array.isArray(core?.paragraphs) || core.paragraphs.length < 1 || core.paragraphs.length > 4) {
-    fail("structured-core-paragraph-count", { found: core?.paragraphs?.length });
+  if (!Array.isArray(core?.paragraphs) || core.paragraphs.length < 1 || core.paragraphs.length > maxCoreParagraphs) {
+    fail("structured-core-paragraph-count", { found: core?.paragraphs?.length, max: maxCoreParagraphs });
   }
   // The screen renders only these core fields; anything else is silently invisible to students.
   const coreFields = new Set(["paragraphs", "table", "figure", "points", "pointsTitle"]);
@@ -127,7 +128,10 @@ export async function checkStructured({ clusterId, source, questions, representa
     if (!value.trim()) return fail("structured-empty-text", { where });
     texts.push([where, value]);
     // A numbered steps paragraph ("1. …" per line) is checked per step, not as one paragraph.
-    const lines = value.split("\n").filter((line) => line.trim());
+    // It may start with one bold label line (e.g. "**풀이**"), which is not counted as a sentence.
+    const allLines = value.split("\n").filter((line) => line.trim());
+    const labelled = allLines.length > 2 && /^\s*\*\*[^*]+\*\*:?\s*$/.test(allLines[0]);
+    const lines = labelled ? allLines.slice(1) : allLines;
     const isSteps = lines.length > 1 && lines.every((line) => /^\s*\d+[.)]\s/.test(line));
     for (const part of isSteps ? lines : [value]) {
       const count = sentences(prose(part)).length;

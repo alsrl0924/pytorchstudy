@@ -63,3 +63,17 @@ test("a trailing 참고 note does not trigger the concise-core warning", async (
   const result = await run(source);
   assert.ok(!result.warnings.some((warning) => warning.type === "structured-concise-core"));
 });
+
+test("a numbered steps paragraph may start with one bold label line", async () => {
+  const source = base();
+  source.core.paragraphs.push("**풀이**\n1. 첫째 단계입니다. 설명을 덧붙입니다.\n2. 둘째 단계입니다. 설명을 덧붙입니다. 하나 더 씁니다.\n3. 셋째 단계입니다.");
+  assert.deepEqual(types(await run(source)), []);
+});
+
+test("the core paragraph cap follows maxCoreParagraphs (default 4)", async () => {
+  const source = base();
+  source.core.paragraphs.push("둘째 문단입니다.", "셋째 문단입니다.", "넷째 문단입니다.", "다섯째 문단입니다.");
+  assert.ok(types(await run(source)).includes("structured-core-paragraph-count"));
+  const wider = await checkStructured({ clusterId: question.clusterId, source, questions: [question], representative: question, publicRoot: ".", maxCoreParagraphs: 6 });
+  assert.ok(!wider.errors.some((error) => error.type === "structured-core-paragraph-count"));
+});

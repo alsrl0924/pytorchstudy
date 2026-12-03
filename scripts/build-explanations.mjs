@@ -56,6 +56,7 @@ for (const file of files) {
     representative,
     publicRoot: config.paths.publicRoot,
     bannedPatterns: config.bannedPatterns,
+    maxCoreParagraphs: config.maxCoreParagraphs,
   });
   problems.push(...errors);
   const review = source.review ?? {};

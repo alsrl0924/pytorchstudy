@@ -11,6 +11,8 @@
   "referenceExample": "docs/examples/explanation-example.json",
   "sourceLabel": "교재 PDF 원문",
   "extraBannedPatterns": [],
+  "currentGuideSince": "2026-12-03",
+  "maxCoreParagraphs": 6,
   "roundChecks": [
     ["question bank build", "python scripts/build-question-bank.py"],
     ["lint", "npm run lint"]

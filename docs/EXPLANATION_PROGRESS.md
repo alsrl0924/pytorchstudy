@@ -34,3 +34,13 @@
 - Checks: `node scripts/build-explanations.mjs` OK (110/110); `npm run check:round` passed all 7 checks (validator pass 110/fail 0, tests, question bank build, lint, type check, site build, template sync 4/4).
 - Tokens (`subagent_tokens`): writers 108,956 / 105,287 / 103,126 / 98,984 / 103,392 (sum 519,745); reviewers 118,476 / 111,397 / 115,492 / 111,239 / 115,840 (sum 572,444); re-reviewer 156,961. Total 1,249,150.
 - Step 6: no commit, no deploy (not a git repo, local only).
+
+## Rewrite pilot: beginner depth (Q34, Q60, Q69) — 2026-12-03
+
+- Why: the user knows no PyTorch, cannot read PyTorch code yet, and could not follow Q34's concise explanation; asked for easier, more detailed explanations (exam in two days). Plan: a 3-question pilot, then rewrite rounds by chapter Ⅰ → Ⅱ → Ⅲ.
+- Rules: `docs/EXAM_PROFILE.md` "Beginner depth" (labelled `core` paragraphs: 코드 읽기, 원리, 단계별 풀이, 기억할 점; every PyTorch name explained at first use; no skipped arithmetic). Template 2.2.0 → 2.3.0: the validator now ignores one bold label line heading a numbered list, and `maxCoreParagraphs` (exam.config.json, default 4) caps `core` paragraphs; this project sets 6. `currentGuideSince` = 2026-12-03; `scripts/select-round.mjs --part <n> --rewrite` lists the rest.
+- Agents: `general-purpose` with the role files (project types not registered). Writer Sonnet 5.5 medium (3 items); reviewer Sonnet 5.5 high (complete first review). Between them the main session moved each section label onto its own line (mechanical, after the validator change) and renamed Q60's example label to `**숫자로 확인**`.
+- Review findings: High 1 (Q60 option ④ said the target "must be a class number", contradicting its own 참고 on probability targets; rewritten and run-verified), Medium 6 (Q60 skipped softmax arithmetic, undefined `log`, unexplained 0.8021; Q60 원리 order; Q60 참고 one-hot; Q69 undefined `F`, `relu`, `max_pool2d`), Low 3. All numbers re-run in torch 2.15.0+cpu.
+- Length (visible characters): Q34 433 → 1,526; Q60 751 → 1,770; Q69 673 → 2,041 (about 3×).
+- Checks: build 110/110 published; `npm run check:round` all 7 OK (validator pass 110/fail 0, unit tests 11, template sync 4/4).
+- Tokens (`subagent_tokens`): writer 120,871; reviewer 121,367. Total 242,238.

@@ -47,6 +47,7 @@ for (const file of targets) {
         representative: questionById.get(cluster.representativeId),
         publicRoot: config.paths.publicRoot,
         bannedPatterns: config.bannedPatterns,
+        maxCoreParagraphs: config.maxCoreParagraphs,
       });
       errors.push(...result.errors);
       warnings.push(...result.warnings);

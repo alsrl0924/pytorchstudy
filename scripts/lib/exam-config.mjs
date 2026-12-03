@@ -17,6 +17,10 @@ const defaults = {
   referenceExample: "docs/examples/explanation-example.json",
   sourceLabel: "교사용 PDF 원문",
   extraBannedPatterns: [],
+  // 이날(YYYY-MM-DD) 이후 검토한 해설은 현재 지침을 따른 것으로 보고 다시 쓰기 선택에서 뺀다.
+  currentGuideSince: null,
+  // core 문단 수 상한. 단계·이름표가 많은 초심자용 시험은 프로필과 함께 늘린다.
+  maxCoreParagraphs: 4,
 };
 
 // scripts/lib/에서 두 단계 위가 프로젝트 루트다.

@@ -12,6 +12,9 @@
 //   node scripts/explanation-packet.mjs --select exam:YYYY-MM-DD [--list]
 //     → 다시 쓰기용: 그 회차가 가장 최근 출제인 문항군을 해설 유무와 상관없이 문제 번호 순으로 출력
 //       (더 최근 회차에도 나온 문항군은 그 회차에서 다룬다. --list에는 기존 해설 유무도 표시)
+//       기준일(--since 또는 exam.config.json의 currentGuideSince)이 있으면 그날 이후 검토한 해설은 뺀다.
+//   node scripts/explanation-packet.mjs --select rewrite:grade:S|A|B|C [--limit N] [--offset K] [--list]
+//     → 다시 쓰기용: 해당 등급에서 기준일 전에 검토한 기존 해설을 출제 빈도 높은 순으로 출력(기준일 필수)
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -59,6 +62,15 @@ if (args.includes("--select")) {
     }
     return ordered;
   };
+  // 다시 쓰기 기준일: 이날 이후 검토한 해설은 현재 지침을 따른 것으로 보고 다시 쓰지 않는다.
+  const since = option("--since") ?? config.currentGuideSince ?? null;
+  if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) throw new Error(`${since}: 기준일은 YYYY-MM-DD 형식이어야 합니다.`);
+  const checkedAt = async (clusterId) => {
+    const file = path.join(config.paths.structuredDir, `${clusterId}.json`);
+    return JSON.parse(await readFile(file, "utf8")).review?.checkedAt ?? "";
+  };
+  const isCurrent = async (clusterId) => Boolean(since) && existing.has(clusterId) && (await checkedAt(clusterId)) >= since;
+  const keepAsync = async (items, test) => (await Promise.all(items.map(test))).map((ok, index) => ok && items[index]).filter(Boolean);
   if (target === "recent") {
     picked = latestFirst()
       .filter((question) => !existing.has(question.clusterId))
@@ -66,7 +78,20 @@ if (args.includes("--select")) {
   } else if (/^exam:\d{4}-\d{2}-\d{2}$/.test(target ?? "")) {
     const date = target.slice(5);
     if (!bank.exams.some((exam) => exam.date === date)) throw new Error(`${date}: 회차가 없습니다.`);
-    picked = latestFirst().filter((question) => question.examDate === date);
+    picked = await keepAsync(
+      latestFirst().filter((question) => question.examDate === date),
+      async (question) => !(await isCurrent(question.clusterId)),
+    );
+  } else if (/^rewrite:grade:[SABC]$/.test(target ?? "")) {
+    if (!since) throw new Error("rewrite:grade에는 기준일(--since YYYY-MM-DD 또는 currentGuideSince)이 필요합니다.");
+    const grade = target.slice(-1);
+    const latest = new Map(latestFirst().map((question) => [question.clusterId, question]));
+    const candidates = bank.clusters
+      .filter((cluster) => cluster.grade === grade && existing.has(cluster.id))
+      .sort((left, right) => right.totalCount - left.totalCount || left.id.localeCompare(right.id));
+    picked = (await keepAsync(candidates, async (cluster) => !(await isCurrent(cluster.id))))
+      .slice(offset, offset + limit)
+      .map((cluster) => latest.get(cluster.id));
   } else if (/^grade:[SABC]$/.test(target ?? "")) {
     const grade = target.slice(-1);
     picked = bank.clusters
@@ -75,7 +100,7 @@ if (args.includes("--select")) {
       .slice(offset, offset + limit)
       .map((cluster) => questionById.get(cluster.representativeId));
   } else {
-    throw new Error("--select 값은 recent, grade:S|A|B|C, exam:YYYY-MM-DD 중 하나여야 합니다.");
+    throw new Error("--select 값은 recent, grade:S|A|B|C, exam:YYYY-MM-DD, rewrite:grade:S|A|B|C 중 하나여야 합니다.");
   }
   console.log(
     picked

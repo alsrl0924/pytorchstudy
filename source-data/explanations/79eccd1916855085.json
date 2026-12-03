@@ -3,28 +3,35 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 `x.grad`의 모든 원소가 `0.5`입니다. `out`은 `x*x` 네 개의 평균이라서 원소 하나로 미분하면 `2x ÷ 4`이고, `x = 1`을 넣으면 `0.5`입니다."
+    "정답은 `0.5`이며, `x.grad`는 네 칸이 모두 `0.5`인 `2×2` 텐서입니다. `out`은 `x`의 제곱 네 개의 평균이라서, `x`가 1일 때 한 칸을 조금 올리면 `out`이 그 값의 `0.5`배만큼 오르기 때문입니다."
   ],
   "core": {
     "paragraphs": [
-      "`x`는 `2×2`이므로 `z = x * x`도 원소 4개이고, `out = z.mean()`은 4개의 합을 4로 나눈 스칼라(숫자 하나)입니다. `out.backward()`는 `out`을 `x`의 각 원소로 미분한 값을 `x.grad`에 넣습니다.",
-      "1. `out = (x₁² + x₂² + x₃² + x₄²) ÷ 4`\n2. 원소 하나로 미분: `2x ÷ 4 = x ÷ 2`\n3. `x = 1`이므로 `1 ÷ 2 = 0.5`",
-      "`x.grad`는 `x`와 같은 `2×2` 모양이고 네 칸이 모두 `0.5`입니다. `print(x.grad)`로 찍으면 `0.5000`처럼 소수 넷째 자리까지 나옵니다."
+      "**코드 읽기**\n1. `x = torch.ones(2, 2, requires_grad=True)`에서 `torch.ones(2, 2)`는 모양을 받아 그 모양을 전부 1로 채운 텐서(숫자 격자)를 돌려줍니다. 인자 `requires_grad=True`는 \"이 텐서로 한 계산을 기록해 두었다가 나중에 미분하라\"는 표시입니다. 그래서 `x`는 `[[1, 1], [1, 1]]`입니다.\n2. `z = x * x`는 같은 위치끼리 곱합니다(행렬 곱이 아닙니다). `z`는 `[[1, 1], [1, 1]]`이고, 각 칸은 `x` 한 칸의 제곱입니다.\n3. `out = z.mean()`에서 `mean()`은 텐서의 모든 칸을 더해 칸 수로 나눈 평균을 숫자 하나짜리 텐서로 돌려줍니다. 여기서는 `(1 + 1 + 1 + 1) ÷ 4 = 1`입니다.\n4. `out.backward()`는 `out`이 `x`의 각 칸에 얼마나 민감한지(기울기)를 계산합니다. 값을 돌려주지는 않고 결과를 `x.grad`에 저장하며, `x.grad`는 `x`와 같은 `2×2` 모양입니다.",
+      "**원리**\n1. 기울기는 \"입력 한 칸을 아주 조금 올렸을 때 결과가 몇 배로 오르는가\"입니다. 미분 규칙은 하나만 씁니다. `x²`을 미분하면 `2x`입니다.\n2. `out`은 `(x₁² + x₂² + x₃² + x₄²) ÷ 4`입니다. `x₁`만 올리면 나머지 세 칸은 변하지 않으므로 `x₁²` 항만 영향을 주고, `x₁`에 대한 기울기는 `2x₁ ÷ 4 = x₁ ÷ 2`입니다.\n3. 직접 해 보면 맞는지 알 수 있습니다. `x₁`을 `1`에서 `1.01`로 올리면 `out`은 `(1.01² + 1 + 1 + 1) ÷ 4 = 4.0201 ÷ 4 = 1.005025`가 됩니다. 올린 값 `0.01`의 약 `0.5`배인 `0.005`만큼 늘었으니 기울기 `0.5`와 맞습니다.",
+      "**단계별 풀이**\n1. `out = (x₁² + x₂² + x₃² + x₄²) ÷ 4`로 씁니다.\n2. 한 칸으로 미분하면 `2x ÷ 4`입니다. 네 칸이 모두 같은 식이므로 기울기도 모두 같습니다.\n3. `x = 1`을 넣으면 `2 × 1 ÷ 4 = 2 ÷ 4 = 0.5`입니다.\n4. 따라서 `x.grad`는 `[[0.5, 0.5], [0.5, 0.5]]`입니다. `print(x.grad)`로 찍으면 `0.5000`처럼 소수 넷째 자리까지 나오지만 값은 같습니다.",
+      "**기억할 점** `mean()`은 칸 수(여기서는 4)로 나누기 때문에 기울기가 `2x`가 아니라 `2x ÷ 4`입니다. `sum()`을 썼다면 나누지 않아 기울기는 `2`가 됩니다."
     ]
   },
   "options": [],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "기울기(gradient)",
+      "description": "입력을 조금 바꿀 때 결과가 얼마나 변하는지를 나타내는 비율(미분값)입니다.",
+      "relation": "`out.backward()`가 `x`의 각 칸마다 이 값을 계산해 `x.grad`에 넣습니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q34",
-      "PyTorch 실행 확인: answer-verification.json q034 (torch 2.15.0+cpu)",
-      "PyTorch 공식 문서 Autograd mechanics (https://docs.pytorch.org/docs/2.15/notes/autograd.html): backward() 때 requires_grad=True인 리프 텐서의 .grad에 기울기가 쌓인다는 점 확인"
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q34 (15쪽 문제, 해설은 부록)",
+      "PyTorch 실행 확인: answer-verification.json q034 (torch 2.15.0+cpu): 출력 `tensor([[0.5000, 0.5000], [0.5000, 0.5000]])`, 정답과 일치. `x` 한 칸을 1.01로 올린 시도 `out = 1.005025`도 .venv에서 확인",
+      "PyTorch 공식 문서 Autograd mechanics (https://docs.pytorch.org/docs/2.15/notes/autograd.html) 직접 열람: backward() 때 requires_grad=True인 리프 텐서의 .grad에 기울기가 쌓인다는 점 확인"
     ],
     "checkedOccurrences": [
       "q034"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-03"
   }
 }

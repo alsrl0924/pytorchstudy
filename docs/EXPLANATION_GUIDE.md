@@ -52,6 +52,7 @@ Polite `~입니다`. Short sentences, at most 3 per paragraph. Backticks for com
 
 - Never edit stems, options or answers. Never add multiple-answer or exam-error claims the source does not make; if something is unclear, explain by the source answer and state the scope.
 - If an official document you opened clearly differs from the source answer or its wording (newer behavior, changed standard, manual syntax), add one sentence `참고: …` as the last `core` paragraph: state the documented fact, and a cause (e.g. a changed standard) only if a source shows it. Never call the answer wrong, never suggest picking another option, and skip mere interpretation differences.
+- Explain with facts, not with who says so. Never give the source or a manual as the reason an option is right or wrong: no "원문은 이 보기를 틀린 설명으로 봅니다", "원문은 …으로 분류합니다", and no argument from what a document leaves out ("fstab(5)는 …으로만 설명하며 …은 정의하지 않습니다"). Say what the thing actually does and where the option differs, in words a beginner can picture (a short example line helps). Document names belong in `review.sources`; the text may mention the source only for typos, `acceptedAnswers` and `참고:` notes.
 - Open every source image yourself. Keep source typos and name the correct form once.
 - Check every occurrence. If options differ by occurrence (`sameOptionsAcrossOccurrences: false`), write `occurrenceOptions` in that occurrence's order.
 - If the packet has `acceptedAnswers` or `answerCorrectionNote`, explain it in `summary`.

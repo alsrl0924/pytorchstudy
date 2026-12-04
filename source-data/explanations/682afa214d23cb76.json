@@ -3,30 +3,33 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 ② `__len__`입니다. `len(dataset)`을 호출하면 실행되는 메서드가 `__len__`이고, 여기서 데이터 개수를 돌려줍니다."
+    "정답은 ② `__len__`입니다. `len(dataset)`을 쓰면 파이썬이 `__len__`을 실행하고, 이 메서드가 데이터 개수를 돌려주기 때문입니다."
   ],
   "core": {
     "paragraphs": [
-      "`Dataset`을 상속한 클래스는 보통 `__getitem__`과 `__len__`을 직접 만듭니다. `__len__`은 데이터셋의 크기(샘플 수)를 돌려주고, `DataLoader`가 한 에포크에 배치를 몇 개 만들지 계산할 때 이 값을 씁니다.",
-      "예를 들어 `__len__`을 아래처럼 만들면 `len()`이 그 값을 돌려줍니다.\n```\nclass MyData(Dataset):\n    def __init__(self):\n        self.x = list(range(100))\n    def __len__(self):\n        return len(self.x)\n    def __getitem__(self, idx):\n        return self.x[idx]\n\nprint(len(MyData()))\n# 출력: 100\n```"
+      "**예시 코드** 예를 들어 데이터 100개를 가진 데이터셋을 이렇게 만들 수 있습니다.\n```python\nclass MyData(Dataset):\n    def __init__(self):\n        self.x = list(range(100))\n    def __len__(self):\n        return len(self.x)\n    def __getitem__(self, idx):\n        return self.x[idx]\n\nprint(len(MyData()))\n```",
+      "**코드 읽기**\n1. `class MyData(Dataset):`은 PyTorch의 `Dataset`(데이터를 번호로 꺼내 쓰게 하는 기본 틀 클래스)을 상속해 내 데이터셋 클래스를 만듭니다.\n2. `__init__`은 `MyData()`로 객체를 만들 때 한 번 실행됩니다. 여기서는 `range(100)`(0부터 99까지 정수 100개)을 `list`로 바꿔 `self.x`에 저장합니다.\n3. `__len__`은 `len(객체)`를 쓸 때 실행되고, `len(self.x)`인 `100`을 돌려줍니다.\n4. `__getitem__(self, idx)`는 `객체[3]`처럼 번호로 꺼낼 때 실행되고, `idx`번째 값 하나를 돌려줍니다. 예를 들어 `MyData()[3]`은 `3`입니다.\n5. `print(len(MyData()))`는 `MyData()`로 객체를 만들고 `len()`으로 개수를 물어, 그 결과를 화면에 찍습니다.",
+      "**원리** `Dataset`을 상속해 데이터셋을 만들 때는 보통 \"몇 개인가\"를 알려 주는 `__len__`과 \"몇 번째 것을 달라\"에 답하는 `__getitem__`을 직접 만듭니다. 파이썬에서 `__이름__` 꼴 메서드는 특정 문법을 쓸 때 자동으로 실행됩니다. `len(...)`은 `__len__`, `객체[번호]`는 `__getitem__`을 부릅니다.",
+      "**출력** 위 코드를 실행하면 `__len__`이 돌려준 값이 찍힙니다.\n```\n100\n```",
+      "**기억할 점** 개수는 `__len__`, 한 개 꺼내기는 `__getitem__`, 초기 설정은 `__init__`입니다. `__call__`은 개수와 관계가 없습니다."
     ]
   },
   "options": [
     {
       "verdict": "X",
-      "text": "`__init__`은 객체를 만들 때 한 번 실행되는 초기 설정 메서드입니다. 데이터 개수를 돌려주는 역할이 아닙니다."
+      "text": "`__init__`은 객체를 만들 때 한 번 실행되어 필요한 값을 준비하는 초기 설정 메서드입니다. 개수를 돌려주려고 쓰는 메서드가 아닙니다."
     },
     {
       "verdict": "O",
-      "text": "`__len__`은 `len(dataset)`을 호출할 때 실행되어 데이터 개수를 돌려줍니다. 따라서 정답입니다."
+      "text": "`__len__`은 `len(dataset)`을 쓸 때 실행되어 데이터 개수를 돌려줍니다. 위 예에서는 `100`입니다."
     },
     {
       "verdict": "X",
-      "text": "`__getitem__`은 `dataset[idx]`처럼 `idx`번째 샘플 하나를 돌려주는 메서드입니다."
+      "text": "`__getitem__`은 `dataset[3]`처럼 번호를 주면 그 번호의 샘플 하나를 돌려줍니다. 개수가 아니라 샘플 하나를 꺼내는 메서드입니다."
     },
     {
       "verdict": "X",
-      "text": "`__call__`은 객체를 함수처럼 `obj()`로 호출할 때 실행되는 메서드입니다. 데이터셋의 크기와는 관계가 없습니다."
+      "text": "`__call__`은 객체를 `obj()`처럼 함수 부르듯 호출할 때 실행됩니다. 데이터셋의 크기와는 관계가 없습니다."
     }
   ],
   "negativeQuestion": false,
@@ -34,14 +37,13 @@
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q40",
-      "PyTorch 문서 torch.utils.data (https://docs.pytorch.org/docs/2.15/data.html): map-style 데이터셋은 `__getitem__()`과 `__len__()`을 구현하는 데이터셋이고, `__len__()`은 데이터셋 크기를 돌려주는 것으로 `DataLoader` 기본 옵션과 많은 Sampler가 기대한다는 설명 확인 (`__len__` 구현은 선택 사항이라는 문구도 있으나 정답 판단에는 영향 없음)",
-      "PyTorch 실행 확인 없음: answer-verification.json notRun에 q040 포함(개념 문제). 예시 코드는 검토자가 .venv(torch 2.15.0+cpu)에서 직접 실행해 `len()` 결과 100 확인",
-      "정답 키 의심 없음: 교재 정답과 일치"
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q40 (18쪽)",
+      "PyTorch 실행 확인: answer-verification.json notRun에 q040 포함(개념 문제). 예시 클래스는 tmp/r2/v1/run.py(.venv, torch 2.15.0+cpu)에서 직접 재실행: `len(MyData())` 100, `MyData()[3]` 3",
+      "PyTorch 공식 문서 torch.utils.data (https://docs.pytorch.org/docs/2.15/data.html) 직접 열람: map-style 데이터셋은 `__getitem__()`과 `__len__()`을 구현하는 데이터셋임을 확인(`__len__`은 DataLoader 기본 동작과 샘플러가 기대하는 크기를 돌려줌)"
     ],
     "checkedOccurrences": [
       "q040"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

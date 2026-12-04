@@ -3,29 +3,44 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 `torch.Size([5, 10])`입니다. 배치 5개가 각각 클래스 10개의 점수로 바뀌기 때문입니다."
+    "정답은 `torch.Size([5, 10])`입니다. 이미지 5장 각각이 클래스 10개의 점수로 바뀌므로, 이미지 수 `5` 뒤에 클래스 수 `10`이 옵니다."
   ],
   "core": {
     "paragraphs": [
-      "입력 `(5, 1, 28, 28)`는 (N, C, H, W) 순서로 배치 5, 채널 1, 28×28 이미지입니다. 합성곱(커널 3, 패딩 없음)은 한 변을 `n - 2`로 줄이고 `max_pool2d`는 절반으로 줄입니다(나머지는 버림).",
-      "1. `conv1`: `(5, 6, 26, 26)`\n2. `max_pool2d((2, 2))`: `(5, 6, 13, 13)`\n3. `conv2`: `(5, 16, 11, 11)`\n4. `max_pool2d(2)`: `(5, 16, 5, 5)`\n5. `view(-1, self.num_flat_features(x))`로 펼침: `(5, 400)` (`16×5×5 = 400`)\n6. `fc1`, `fc2`, `fc3`: `(5, 120)`, `(5, 84)`, `(5, 10)`",
-      "```\nprint(net(torch.randn(5, 1, 28, 28)).shape)\ntorch.Size([5, 10])\n```"
+      "**코드 읽기**\n1. `torch.randn(5, 1, 28, 28)`은 shape를 받아 평균 0, 표준편차 1인 정규분포 난수로 채운 텐서를 돌려줍니다. 값은 실행마다 다르지만 shape는 늘 `(5, 1, 28, 28)`입니다. 이는 `(N, C, H, W)` 순서로 이미지 `5`장, 채널 `1`, 세로 `28`, 가로 `28`입니다.\n2. `net(x)`처럼 모델에 텐서를 넣으면 계산 순서를 적은 `forward` 메서드가 실행되어 결과 텐서가 나옵니다.\n3. `nn.Conv2d(입력 채널, 출력 채널, 커널 크기)`는 커널(훑는 창)을 이미지 위에서 옮겨 가며 계산해 새 이미지를 만드는 합성곱 층이고, 채널은 이미지의 겹 수입니다. `self.conv1(x)`는 `Conv2d(1, 6, 3)`을 적용해 채널을 `6`으로 만듭니다. 스트라이드(창을 옮기는 칸 수)는 기본값 `1`, 패딩(가장자리에 덧대는 칸)은 기본값 `0`이라서 세로와 가로가 각각 `3 - 1 = 2`칸씩 줄어듭니다.\n4. `F.relu(...)`는 음수를 `0`으로 바꾸고 shape는 그대로 둡니다. `F.max_pool2d(..., (2, 2))`는 2×2 칸 묶음마다 최댓값 하나만 남겨 세로와 가로를 절반으로 줄이며, 나누어떨어지지 않으면 소수점을 버립니다.\n5. `self.conv2(...)`는 `Conv2d(6, 16, 3)`으로 채널을 `16`으로 만들고, 뒤따르는 `F.max_pool2d(..., 2)`의 `2`는 `(2, 2)`와 같은 뜻입니다.\n6. `x.view(-1, self.num_flat_features(x))`에서 `view`는 칸 수를 그대로 두고 shape만 바꿉니다. `num_flat_features(x)`는 배치 축을 뺀 `(16, 5, 5)`의 곱 `400`을 돌려주고, `-1`은 남는 축 길이(여기서는 배치 `5`)를 알아서 채우라는 뜻입니다.\n7. `fc1`, `fc2`, `fc3`은 `nn.Linear(입력 수, 출력 수)` 층으로, 입력의 마지막 축 길이만 입력 수에서 출력 수로 바꾸고 앞의 배치 축은 그대로 둡니다.",
+      "**원리** 합성곱은 스트라이드 1, 패딩 0일 때 `출력 길이 = 입력 길이 - 커널 + 1`입니다. 풀링은 창 크기가 2이면 `입력 길이 ÷ 2`를 소수점 아래 버린 값입니다. 앞의 배치 축 `5`는 어느 층에서도 바뀌지 않습니다.",
+      "**단계별 풀이**\n1. 입력은 `(5, 1, 28, 28)`입니다.\n2. `conv1`은 `28 - 3 + 1 = 26`이고 채널이 `6`이므로 `(5, 6, 26, 26)`입니다.\n3. `relu`는 shape를 바꾸지 않고, `max_pool2d`는 `26 ÷ 2 = 13`이므로 `(5, 6, 13, 13)`입니다.\n4. `conv2`는 `13 - 3 + 1 = 11`이고 채널이 `16`이므로 `(5, 16, 11, 11)`입니다.\n5. `relu` 뒤 `max_pool2d`는 `11 ÷ 2 = 5.5`에서 소수점을 버려 `5`이므로 `(5, 16, 5, 5)`입니다.\n6. `view`는 `16 × 5 × 5 = 400`칸을 한 줄로 펴서 `(5, 400)`이 됩니다.\n7. `fc1`을 지나면 `(5, 120)`, `fc2`를 지나면 `(5, 84)`이고, `relu`는 shape를 바꾸지 않습니다.\n8. `fc3`을 지나면 `(5, 10)`입니다.",
+      "**출력** `print(net(torch.randn(5, 1, 28, 28)).shape)`를 실행하면 `torch.Size([5, 10])`이 찍힙니다.",
+      "**기억할 점** 풀링에서 `11 ÷ 2`는 `5.5`가 아니라 버림한 `5`입니다. 마지막 shape는 `(이미지 수, 클래스 수)`이고, `400`은 `view` 직전의 계산 결과이지 출력이 아닙니다."
     ]
   },
   "options": [],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "배치와 채널",
+      "description": "배치는 한 번에 함께 계산하는 이미지 묶음이고, 채널은 이미지 한 장을 이루는 겹(흑백은 1, 색은 3 등)입니다.",
+      "relation": "입력 `(5, 1, 28, 28)`은 흑백 이미지 5장 묶음이며, 5는 끝까지 유지됩니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q72",
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q72 (29쪽), shape 표 (27쪽)",
       "PyTorch 실행 확인: answer-verification.json q072 (torch 2.15.0+cpu)",
-      "교재 PDF 본문 코드 NeuralNet(question-bank.json contexts `neuralnet`, 교재 27쪽) 확인",
-      "독립 재실행(.venv, torch 2.15.0+cpu): 풀링 뒤 (5,6,13,13), (5,16,5,5), 최종 torch.Size([5, 10])"
+      "본문 코드 NeuralNet 직접 확인 (public/data/question-bank.json contexts neuralnet, 교재 27쪽)",
+      "PyTorch 문서 torch.nn.Conv2d (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html) 직접 열람: 출력 길이 공식, 기본값 stride 1·padding 0 확인",
+      "PyTorch 문서 torch.nn.functional.max_pool2d (https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.max_pool2d.html) 직접 열람: 창 단위 최댓값, kernel_size는 정수 또는 튜플, stride 기본값은 kernel_size, ceil_mode 기본값 False(내림) 확인",
+      "PyTorch 문서 torch.nn.Linear (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html) 직접 열람: 마지막 축만 in_features에서 out_features로 바뀜 확인",
+      "PyTorch 문서 torch.Tensor.view (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.view.html) 직접 열람: 같은 칸 수로 shape만 바꾸고 -1은 다른 축에서 추론 확인",
+      "PyTorch 문서 torch.randn (https://docs.pytorch.org/docs/2.15/generated/torch.randn.html) 직접 열람: 평균 0 분산 1 정규분포, size 인자는 출력 shape 확인",
+      "PyTorch 문서 torch.nn.functional.relu (https://docs.pytorch.org/docs/2.15/generated/torch.nn.functional.relu.html) 직접 열람: 원소별 연산 확인 (shape 유지는 직접 실행으로 확인)",
+      "직접 실행 (.venv, torch 2.15.0+cpu, tmp/r2/v5/run.py): 단계별 shape (5,6,26,26), relu 뒤 동일, (5,6,13,13), (5,16,11,11), (5,16,5,5), num_flat_features=400, (5,400), (5,120), (5,84), (5,10), 최종 torch.Size([5, 10])",
+      "정답 키 의심 없음"
     ],
     "checkedOccurrences": [
       "q072"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

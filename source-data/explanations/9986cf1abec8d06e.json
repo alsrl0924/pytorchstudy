@@ -3,12 +3,14 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 630개입니다. 가중치 `20 × 30 = 600`개에 편향 `30`개를 더합니다."
+    "정답은 `630개`입니다. 가중치 `20 × 30 = 600`개에 편향 `30`개를 더합니다."
   ],
   "core": {
     "paragraphs": [
-      "`nn.Linear(20, 30)`의 가중치는 (출력 수, 입력 수) 모양인 (30, 20)이라 원소가 600개이고, 편향은 출력마다 하나씩이라 30개입니다. 편향은 `bias=True`(기본값)일 때 생깁니다.",
-      "1. 가중치: `20 × 30 = 600`개\n2. 편향: `30`개\n3. 합계: `600 + 30 = 630`개"
+      "**코드 읽기**\n1. `nn.Linear(20, 30)`은 입력 숫자 20개를 받아 숫자 30개를 내는 층입니다. 이 층은 학습으로 값이 바뀌는 숫자(파라미터)를 두 묶음 가지고 있습니다.\n2. 첫째는 가중치 `weight`이고 shape는 `torch.Size([30, 20])`입니다. 출력 숫자 하나마다 입력 20개에 각각 곱할 숫자 20개가 있고 출력이 30개라서 `30 × 20 = 600`칸입니다.\n3. 둘째는 편향 `bias`이고 shape는 `torch.Size([30])`입니다. 출력 숫자 하나마다 마지막에 더할 숫자가 하나씩 있어서 `30`칸입니다.\n4. 파라미터 수는 두 텐서의 칸 수를 합한 값입니다. 편향은 `bias=True`(기본값)일 때만 생깁니다.",
+      "**원리** 출력 숫자 하나는 입력 20개에 각각 곱할 숫자 20개와 더할 숫자 1개, 곧 21개 파라미터로 계산됩니다. 출력이 30개이므로 `21 × 30 = 630`입니다. 가중치와 편향을 따로 세어도 같은 값이 나옵니다.",
+      "**단계별 풀이**\n1. 가중치는 `20 × 30 = 600`개입니다.\n2. 편향은 출력 수와 같은 `30`개입니다.\n3. 합계는 `600 + 30 = 630`개입니다.",
+      "**기억할 점** 가중치만 세어 `600`이라고 하면 편향을 빠뜨린 것입니다. 공식으로는 `입력 수 × 출력 수 + 출력 수`이고, `bias=False`로 만든 층이라면 가중치만 있어 `600`개입니다."
     ]
   },
   "options": [],
@@ -17,14 +19,13 @@
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q46",
-      "PyTorch 실행 확인: answer-verification.json q046 (torch 2.15.0+cpu): 출력 일치",
-      "PyTorch 문서 torch.nn.Linear (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html) (torch.nn): 가중치 `(out_features, in_features)`, 편향 `(out_features)`, `bias=True`가 기본값이라는 설명 확인",
-      "정답 키 의심 없음: 교재 정답과 일치"
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q46 (19쪽)",
+      "PyTorch 실행 확인: answer-verification.json q046 (torch 2.15.0+cpu): 정답과 일치. 직접 재실행(tmp/r2/v1/run.py(.venv, torch 2.15.0+cpu)): 가중치 shape `[30, 20]`, 편향 shape `[30]`, 파라미터 합 630, `bias=False`면 600",
+      "PyTorch 공식 문서 torch.nn.Linear (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html) 직접 열람: `bias=True` 기본값, 가중치 `(out_features, in_features)`, 편향 `(out_features)` 확인"
     ],
     "checkedOccurrences": [
       "q046"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

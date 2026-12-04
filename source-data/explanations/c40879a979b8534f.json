@@ -3,12 +3,15 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 `torch.Size([8, 1, 28, 28])` / `torch.Size([8])`입니다. MNIST는 흑백 28×28 이미지라 채널이 1이고, 한 번에 8장씩 묶습니다."
+    "정답은 `torch.Size([8, 1, 28, 28])`와 `torch.Size([8])`입니다. 이미지 8장이 한 묶음이고, MNIST는 흑백(채널 1)의 28×28 이미지이며, 레이블은 이미지마다 숫자 하나이기 때문입니다."
   ],
   "core": {
     "paragraphs": [
-      "`DataLoader`는 샘플을 `batch_size`개씩 묶어 한 배치로 돌려주고, `next(iter(train_loader))`는 그 첫 번째 배치를 꺼냅니다. 이미지 배치는 (N, C, H, W) 순서이므로 N은 배치 크기 `8`, C는 흑백이라 `1`, H와 W는 `28`입니다(이미지가 `ToTensor()`로 텐서가 된 경우). 레이블은 이미지마다 숫자 하나이므로 모양이 `torch.Size([8])`입니다.",
-      "```\nimages, labels = next(iter(train_loader))\nprint(images.shape, labels.shape)\n# 출력: torch.Size([8, 1, 28, 28]) torch.Size([8])\n```"
+      "**코드 읽기**\n1. `train_loader`는 MNIST(손글씨 숫자 0~9의 흑백 이미지 모음) 학습 데이터를 `batch_size=8`장씩 묶어 내주는 `DataLoader`(묶음 공급기)입니다. 이렇게 한 번에 꺼내는 묶음을 배치라고 부릅니다.\n2. `iter(train_loader)`는 묶음을 하나씩 꺼내 주는 반복자를 만듭니다.\n3. `next(...)`는 그 반복자에서 첫 묶음 하나를 꺼냅니다. 한 묶음은 (이미지 텐서, 레이블 텐서) 두 개입니다.\n4. `images, labels = ...`는 그 두 개를 이미지 텐서(숫자 격자) `images`와 레이블(그 이미지가 어떤 숫자인지 알려 주는 정답 번호) 텐서 `labels`로 나누어 담습니다. 이미지는 교재 본문 코드처럼 `ToTensor()`를 거쳐 텐서가 된 경우를 전제로 합니다.",
+      "**원리** 텐서의 shape(모양)는 차원마다 칸이 몇 개인지를 적은 것입니다. 이미지 묶음의 shape는 `(N, C, H, W)` 순서이고, N은 묶음 안 이미지 수, C는 채널 수(흑백 1, 컬러 3), H는 높이, W는 너비입니다. 레이블은 이미지 한 장에 숫자(0~9) 하나이므로, 8장이면 숫자 8개가 놓인 1차원 텐서입니다.",
+      "**단계별 풀이**\n1. `N`은 `batch_size`인 `8`입니다.\n2. MNIST는 흑백이라 `C = 1`입니다.\n3. 이미지 한 장의 크기는 `H = 28`, `W = 28`이므로 `images`는 `(8, 1, 28, 28)`입니다.\n4. 레이블은 이미지마다 하나이므로 `labels`는 `(8)`, 곧 `torch.Size([8])`입니다.",
+      "**출력** 예를 들어 `print(images.shape, labels.shape)`로 두 텐서의 shape(`.shape`는 shape를 돌려줍니다)를 찍어 보면 다음처럼 출력됩니다.\n```\ntorch.Size([8, 1, 28, 28]) torch.Size([8])\n```",
+      "**기억할 점** 묶음 수를 나타내는 N이 맨 앞에 오고, 레이블은 `(8, 1)`이 아니라 `(8)`입니다."
     ]
   },
   "options": [],
@@ -17,14 +20,13 @@
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q42",
-      "PyTorch 실행 확인: answer-verification.json q042 (torch 2.15.0+cpu): 출력 일치. MNIST는 내려받지 않고 1×28×28 이미지로 된 대체 데이터셋으로 실행한 결과임",
-      "PyTorch 문서 torch.utils.data (https://docs.pytorch.org/docs/2.15/data.html): `batch_size`는 배치마다 읽는 샘플 수라는 설명 확인",
-      "정답 키 의심 없음: 교재 정답과 일치"
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q42 (18쪽)",
+      "PyTorch 실행 확인: answer-verification.json q042 (torch 2.15.0+cpu): 정답과 일치. 직접 재실행(tmp/r2/v1/run.py(.venv, torch 2.15.0+cpu)): MNIST는 내려받지 않고 1×28×28 이미지 64장 데이터셋으로 대신해 `batch_size=8`, `shuffle=True` 첫 묶음 shape `torch.Size([8, 1, 28, 28])`, `torch.Size([8])` 확인(torchvision 없음, 교재 본문 17쪽 코드의 transform은 실행하지 못함)",
+      "PyTorch 공식 문서 torch.utils.data (https://docs.pytorch.org/docs/2.15/data.html) 직접 열람: `batch_size`는 배치 하나에 담을 샘플 수(기본 1)이고 `batch_size`가 있으면 샘플을 묶어 배치로 내준다는 점 확인"
     ],
     "checkedOccurrences": [
       "q042"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

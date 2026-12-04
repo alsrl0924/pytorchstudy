@@ -3,29 +3,32 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 ① “순서에 따른 편향을 줄이려고”입니다. `shuffle=True`는 에포크마다 데이터 순서를 새로 섞습니다."
+    "정답은 ① 순서에 따른 편향을 줄이려고입니다. `shuffle=True`는 데이터를 꺼내는 순서를 섞어서, 정렬된 순서에 모델이 치우치지 않게 합니다."
   ],
   "core": {
     "paragraphs": [
-      "`shuffle=True`이면 `DataLoader`가 에포크마다 데이터를 다시 섞어서 배치를 만듭니다. 데이터가 같은 순서(예: 레이블별로 정렬된 순서)로만 들어오면 모델이 그 순서에 치우쳐 학습할 수 있어서, 학습용에서는 섞습니다. 평가용은 순서가 결과에 영향을 주지 않으므로 보통 `False`로 둡니다."
+      "**원리** `DataLoader`는 데이터를 `batch_size`개씩 묶어(이 묶음이 배치입니다) 내주는 공급기입니다. `shuffle`의 기본값은 `False`라서 늘 처음부터 차례로 꺼냅니다. `shuffle=True`이면 에포크(전체를 한 번 다 읽는 한 바퀴)마다 순서를 새로 섞으며, 카드를 섞어 돌리는 것과 같습니다.",
+      "**원리** 만약 데이터가 숫자 0 이미지만 쭉, 그다음 1 이미지만 쭉 정렬되어 있다면, 모델이 방금 본 숫자 쪽으로 치우쳐 배울 수 있습니다. 섞으면 한 묶음 안에 여러 숫자가 고루 들어가 이런 치우침(순서에 따른 편향)이 줄어듭니다.",
+      "**숫자로 확인**\n1. `torch.arange(6)`은 `0`부터 `5`까지 정수 6개가 든 텐서이고, `TensorDataset`은 텐서를 샘플(데이터 한 개) 목록으로 감싼 데이터셋입니다. 이 데이터셋을 `batch_size=3`으로 읽겠습니다.\n2. 섞지 않으면 항상 `[0, 1, 2]`, `[3, 4, 5]` 두 묶음에 든 숫자가 이 순서로 나옵니다.\n3. `shuffle=True`이면 묶음에 들어가는 숫자와 순서가 실행마다 달라집니다. 그래도 묶음은 2개이고 0~5가 한 번씩 나옵니다. 묶음 크기는 바뀌지 않습니다.",
+      "**기억할 점** `shuffle`은 크기도 장치도 아닌 꺼내는 순서만 정합니다. 정확도 계산은 순서와 상관없이 같은 값이라 평가용 로더는 보통 섞지 않습니다."
     ]
   },
   "options": [
     {
       "verdict": "O",
-      "text": "순서를 섞는 이유가 바로 학습 데이터의 순서에 따른 편향을 줄이는 것입니다. 따라서 정답입니다."
+      "text": "`shuffle=True`는 데이터를 꺼내는 순서를 섞습니다. 그 목적이 정렬된 순서에 모델이 치우치는 것을 줄이는 것입니다."
     },
     {
       "verdict": "X",
-      "text": "배치 크기는 `batch_size`로 정합니다. `shuffle`은 크기를 바꾸지 않습니다."
+      "text": "묶음 크기는 `batch_size`가 정합니다. `shuffle`은 순서만 바꾸므로 위 예에서도 묶음은 계속 3개씩입니다."
     },
     {
       "verdict": "X",
-      "text": "GPU로 옮기는 일은 `.to(device)`가 하며, `shuffle`과는 관계가 없습니다."
+      "text": "텐서를 GPU(계산을 빠르게 해 주는 장치) 같은 장치로 옮기는 일은 텐서의 `.to(device)`가 합니다. `shuffle`은 어느 장치에 있는지와 관계가 없습니다."
     },
     {
       "verdict": "X",
-      "text": "테스트 정확도는 평가 코드에서 계산합니다. `shuffle`은 데이터를 꺼내는 순서만 정합니다."
+      "text": "테스트 정확도는 모델의 예측과 정답을 비교해 따로 계산합니다. `shuffle=True`는 학습 데이터를 꺼내는 순서를 정하는 설정일 뿐 점수를 계산하지 않습니다."
     }
   ],
   "negativeQuestion": false,
@@ -33,14 +36,13 @@
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q44",
-      "PyTorch 문서 data.html (https://docs.pytorch.org/docs/2.15/data.html) (torch.utils.data): `shuffle=True`이면 데이터가 에포크마다 다시 섞이고 기본값은 `False`라는 설명 확인",
-      "PyTorch 실행 확인 없음: answer-verification.json notRun에 q044 포함(개념 문제)",
-      "정답 키 의심 없음: 교재 정답과 일치"
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q44 (18쪽)",
+      "PyTorch 실행 확인: answer-verification.json notRun에 q044 포함(개념 문제). 6개 데이터 예시를 tmp/r2/v1/run.py(.venv, torch 2.15.0+cpu)에서 직접 재실행: 섞지 않으면 `[[0, 1, 2], [3, 4, 5]]`, `shuffle=True`는 3회 실행에서 매번 묶음 2개에 0~5가 한 번씩, 순서는 실행마다 달라 값은 적지 않음",
+      "PyTorch 공식 문서 torch.utils.data (https://docs.pytorch.org/docs/2.15/data.html) 직접 열람: `shuffle` 기본값 False, True이면 매 에포크마다 데이터를 다시 섞는다는 점 확인"
     ],
     "checkedOccurrences": [
       "q044"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

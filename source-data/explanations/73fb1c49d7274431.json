@@ -3,27 +3,36 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 `0.001`입니다. `StepLR`은 10번 호출할 때마다 학습률에 `0.1`을 곱하므로 25번 뒤에는 두 번 줄어든 상태입니다."
+    "정답은 `0.001`입니다. `StepLR`은 `step()`을 10번 부를 때마다 학습률에 `0.1`을 곱하므로, 25번 부르면 10번째와 20번째에 두 번 곱해집니다."
   ],
   "core": {
     "paragraphs": [
-      "`StepLR(step_size=10, gamma=0.1)`은 `scheduler.step()`을 10번 부를 때마다 학습률에 `gamma`를 곱합니다.\n\n1. 10번째 호출: `0.1 × 0.1 = 0.01`\n2. 20번째 호출: `0.01 × 0.1 = 0.001`\n3. 30번째 호출은 아직 오지 않았으므로 25번째에도 `0.001`입니다.",
-      "식으로 쓰면 `초기 학습률 × gamma^(25 ÷ 10의 몫)`입니다. 몫이 `2`이므로 `0.1 × 0.1² = 0.001`입니다. 실제 출력은 부동소수점 오차 때문에 `0.0010000000000000002`처럼 보일 수 있지만 값은 `0.001`입니다."
+      "**코드 읽기**\n1. `StepLR(optimizer, step_size=10, gamma=0.1)`은 학습률 스케줄러(학습 도중 학습률을 정해 둔 규칙대로 바꿔 주는 도구)를 만듭니다. `optimizer`는 학습률을 바꿀 대상이고, `step_size=10`은 몇 번 호출할 때마다 줄일지, `gamma=0.1`은 줄일 때 곱할 값입니다.\n2. `scheduler.step()`은 호출 횟수를 1 올리고, 횟수가 10의 배수가 되면 학습률에 `gamma`를 곱합니다. 값을 돌려주지 않고 학습률만 바꿉니다. 실제 학습에서는 `optimizer.step()` 다음에 부릅니다.",
+      "**원리** `StepLR`은 계단처럼 학습률을 줄입니다. 호출 횟수가 10이 되기 전까지는 그대로이고, 10번째에 한 번 줄고, 다시 20번째에 한 번 줄고, 30번째에 또 줄어듭니다. 그래서 학습률은 `처음 값 × gamma^(호출 횟수 ÷ 10의 몫)`이 됩니다.",
+      "**단계별 풀이**\n1. 처음 학습률은 `0.1`입니다.\n2. 1번째부터 9번째 호출까지는 10의 배수가 아니므로 `0.1`입니다.\n3. 10번째 호출: `0.1 × 0.1 = 0.01`이 됩니다. 11번째부터 19번째까지는 `0.01`입니다.\n4. 20번째 호출: `0.01 × 0.1 = 0.001`이 됩니다.\n5. 21번째부터 25번째까지는 10의 배수가 아니고 30번째는 아직 오지 않았으므로 `0.001` 그대로입니다.\n6. 식으로 확인하면 `25 ÷ 10`은 몫 `2`(10이 두 번 들어감), 나머지 `5`이므로 `0.1 × 0.1² = 0.1 × 0.01 = 0.001`입니다.",
+      "**기억할 점** 나머지 `5`는 무시하고 몫(`2`)만큼 `gamma`를 곱합니다. 실제로 찍어 보면 부동소수점(컴퓨터가 소수를 근사해 저장하는 방식) 오차 때문에 `0.0010000000000000002`로 나오지만 같은 값입니다."
     ]
   },
   "options": [],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "학습률(learning rate)",
+      "description": "파라미터를 한 번 갱신할 때 기울기의 몇 배만큼 움직일지 정하는 수입니다.",
+      "relation": "`StepLR`이 이 값을 `0.1`에서 `0.01`, `0.001`로 줄여 갑니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q62",
-      "PyTorch 실행 확인: answer-verification.json q062 (torch 2.15.0+cpu): `0.001`, 정답과 일치. 같은 환경에서 직접 재실행해 확인",
-      "PyTorch 문서 torch.optim.lr_scheduler.StepLR (https://docs.pytorch.org/docs/2.15/generated/torch.optim.lr_scheduler.StepLR.html): step_size 에폭마다 gamma를 곱함 확인"
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q62 (24쪽)",
+      "PyTorch 실행 확인: answer-verification.json q062 (torch 2.15.0+cpu): 정답 `0.001`과 일치. 같은 환경에서 직접 재실행(opt.step(); sch.step() 25번): 1~9번째 0.1, 10~19번째 0.010000000000000002, 20~25번째 0.0010000000000000002",
+      "PyTorch 문서 torch.optim.lr_scheduler.StepLR (https://docs.pytorch.org/docs/2.15/generated/torch.optim.lr_scheduler.StepLR.html) 직접 열람: step_size는 감소 주기, gamma는 감소 배율(기본 0.1), 예시(학습률 0.05, step_size=30)에서 0.05, 0.005, 0.0005로 계단식 감소, step()은 optimizer.step() 뒤에 호출한다는 안내 확인",
+      "정답 키 의심 없음"
     ],
     "checkedOccurrences": [
       "q062"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

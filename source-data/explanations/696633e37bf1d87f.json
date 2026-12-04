@@ -3,13 +3,15 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 `False`입니다. `net.eval()`은 모델을 평가 모드로 바꾸고, 모듈의 `training` 속성을 `False`로 만듭니다."
+    "정답은 `False`입니다. `net.eval()`은 모델을 평가 모드로 바꾸고, 모드를 알려 주는 `net.training`이 `False`가 됩니다."
   ],
   "core": {
     "paragraphs": [
-      "모든 `nn.Module`은 지금 학습 모드인지 알려 주는 `training` 속성(참/거짓)을 가집니다. 새로 만든 모델은 학습 모드라 `True`이고, `eval()`은 `train(False)`와 같아서 `False`로 바꿉니다. 다시 `train()`을 호출하면 `True`로 돌아옵니다.",
-      "```\nnet.eval()\nprint(net.training)\nFalse\n```",
-      "모드는 드롭아웃이나 배치 정규화처럼 학습과 평가 때 동작이 다른 층에만 영향을 줍니다. 이 `NeuralNet`에는 그런 층이 없지만 `training` 값은 그대로 바뀝니다."
+      "**코드 읽기**\n1. `net`은 앞 문제의 `NeuralNet()`으로 만든 모델입니다. 만든 직후에는 학습 모드라서 `net.training`이 `True`입니다.\n2. `net.eval()`은 모델과 그 안의 모든 층을 평가 모드로 바꾸며, `train(False)`와 같은 동작입니다. 바뀐 모델 자신(`net`)을 돌려주지만 이 문제는 반환값이 아니라 바뀐 상태를 묻습니다.\n3. `net.training`은 모델이 학습 모드이면 `True`, 평가 모드이면 `False`를 담은 속성입니다.\n4. `print(net.training)`은 그 값을 화면에 찍습니다.",
+      "**원리** 모드는 스위치와 같아서, 학습 때와 예측 때 계산이 다른 일부 층에 지금이 어느 쪽인지 알려 줍니다. 예를 들어 드롭아웃 층은 학습 때 값 일부를 무작위로 `0`으로 만들고, 평가 때는 입력을 그대로 통과시킵니다. `NeuralNet`에는 그런 층이 없어 계산 결과는 달라지지 않지만, `training`의 값은 똑같이 바뀝니다.",
+      "**단계별 풀이**\n1. 모델을 만든 직후 `net.training`과 `net.conv1.training`은 모두 `True`입니다.\n2. `net.eval()`을 부르면 둘 다 `False`가 됩니다.\n3. 다시 `net.train()`을 부르면 `True`로 돌아옵니다.",
+      "**출력** `net.eval()` 뒤에 `print(net.training)`을 실행하면 `False`가 찍힙니다.",
+      "**기억할 점** `training`이 `True`이면 학습 모드이고 `False`이면 평가 모드입니다. 이름이 `eval`이라고 해서 `True`가 되는 것이 아닙니다."
     ]
   },
   "options": [],
@@ -18,15 +20,17 @@
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q75",
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q75 (29쪽), 평가 모드 설명 (28쪽)",
       "PyTorch 실행 확인: answer-verification.json q075 (torch 2.15.0+cpu)",
-      "교재 PDF 본문 코드 NeuralNet(question-bank.json contexts `neuralnet`, 교재 27쪽, 코드 정의만 사용) 확인",
-      "PyTorch 문서 torch.nn.Module (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html): eval()은 train(False)와 같고 평가 모드로 바꾸며, training 속성이 현재 모드를 나타낸다고 확인",
-      "독립 재실행(.venv, torch 2.15.0+cpu): 새 모델 training=True, eval() 후 net.training=False(하위 conv1.training도 False), train() 후 True"
+      "본문 코드 NeuralNet 직접 확인 (public/data/question-bank.json contexts neuralnet, 교재 27쪽) (코드 정의만 사용)",
+      "PyTorch 문서 torch.nn.Module (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html) 직접 열람: eval()은 train(False)와 같고 self를 돌려줌, training은 학습/평가 모드를 나타내는 bool 속성, 평가 모드는 Dropout·BatchNorm 같은 일부 모듈에만 영향 확인",
+      "PyTorch 문서 torch.nn.Dropout (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Dropout.html) 직접 열람: 학습 중에는 입력 원소를 확률 p로 0으로 만들고, 평가 중에는 입력을 그대로 돌려줌 확인",
+      "직접 실행 (.venv, torch 2.15.0+cpu, tmp/r2/v5/run.py): 생성 직후 net.training=True, conv1.training=True, eval() 후 False, False, print(net.training)는 False, train() 후 True, eval()의 반환값은 net 자신(is 비교 True) 확인",
+      "정답 키 의심 없음"
     ],
     "checkedOccurrences": [
       "q075"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

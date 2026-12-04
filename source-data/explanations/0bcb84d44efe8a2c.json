@@ -3,44 +3,55 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 ②입니다. `loss.backward()`는 손실에 대한 파라미터별 기울기를 계산해 각 파라미터의 `.grad`에 저장합니다."
+    "정답은 ② 파라미터별 기울기를 계산한다입니다. `loss.backward()`는 기울기를 `.grad`에 채울 뿐 파라미터 값은 바꾸지 않습니다."
   ],
   "core": {
     "paragraphs": [
-      "**기울기(gradient)**는 파라미터를 조금 바꿀 때 손실이 얼마나 변하는지를 나타내는 값입니다. `loss.backward()`는 이 값을 역전파로 계산하기만 합니다.",
-      "예를 들어 `nn.Linear(1, 1)`에서 `loss.backward()`를 부르면 `weight.grad`에 값이 생기지만 `weight` 자체는 그대로입니다. 파라미터를 바꾸는 일은 `optimizer.step()`이 합니다."
+      "**원리** 기울기는 \"파라미터를 조금 올렸을 때 손실이 몇 배로 변하는가\"입니다. `loss.backward()`는 역전파(손실에서 거꾸로 거슬러 가며 기울기를 구하는 계산)로 모든 파라미터의 기울기를 구해 각 파라미터의 `.grad`에 저장합니다. 이 값을 쓰는 일은 다른 도구의 몫입니다.",
+      "**숫자로 확인**\n1. `nn.Linear(1, 1)`은 입력 값 하나로 `w × x + b`를 계산하는 층입니다. 가중치 `w`를 `2`, 편향 `b`를 `0`으로 놓고 입력 `x = 1`, 정답 `y = 0`이라 하겠습니다.\n2. 예측은 `2 × 1 + 0 = 2`입니다. `nn.MSELoss()`는 `(예측 − 정답)²`의 평균을 내므로 손실은 `(2 − 0)² = 4`입니다.\n3. 이 경우 손실은 `w²`와 같아서, `w`에 대한 기울기는 `2w = 2 × 2 = 4`입니다. `loss.backward()` 뒤 `w.grad`는 `[[4.]]`이고 `w`는 그대로 `[[2.]]`입니다.\n4. `optimizer.step()`은 `SGD`(기울기의 반대 방향으로 파라미터를 옮기는 옵티마이저)의 규칙 `w = w − 학습률 × 기울기`로 파라미터를 갱신합니다. 학습률(한 번에 얼마나 움직일지 정하는 수)을 `0.1`로 두면 `w = 2 − 0.1 × 4 = 1.6`이 되고, 값이 바뀐 것은 `step()` 때문입니다.",
+      "**기억할 점** `backward()`는 계산만 하고, 갱신은 `optimizer.step()`, 지우기는 `optimizer.zero_grad()`입니다. 학습률은 `lr=0.001`처럼 사람이 정하는 값입니다."
     ]
   },
   "options": [
     {
       "verdict": "X",
-      "text": "파라미터 갱신은 `optimizer.step()`의 일입니다. `backward()`는 갱신하지 않습니다."
+      "text": "파라미터를 고치는 일은 `optimizer.step()`이 합니다. `backward()` 뒤에도 파라미터 값은 그대로입니다."
     },
     {
       "verdict": "O",
-      "text": "`backward()`는 파라미터별 기울기를 계산해 `.grad`에 저장합니다."
+      "text": "손실에 대한 각 파라미터의 기울기를 계산해 `.grad`에 저장합니다. 이것이 `backward()`의 일입니다."
     },
     {
       "verdict": "X",
-      "text": "기울기를 0으로 만드는 것은 `optimizer.zero_grad()`입니다."
+      "text": "기울기를 `0`으로 만드는 것은 `optimizer.zero_grad()`입니다. `backward()`는 오히려 기울기를 `.grad`에 더합니다."
     },
     {
       "verdict": "X",
-      "text": "학습률은 `optim.SGD(..., lr=0.001)`처럼 사람이 정하며, `backward()`가 조정하지 않습니다."
+      "text": "학습률은 `optim.SGD(..., lr=0.001)`처럼 사람이 정해 넣는 값입니다. `backward()`는 학습률을 건드리지 않으며, 학습률을 바꾸는 일은 `StepLR` 같은 스케줄러가 합니다."
     }
   ],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "기울기(gradient)",
+      "description": "파라미터를 조금 바꿀 때 손실이 얼마나 변하는지를 나타내는 값입니다.",
+      "relation": "`backward()`가 계산하는 대상이고, 위 예에서는 `4`입니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q65",
-      "PyTorch 실행 확인: answer-verification.json q065 (torch 2.15.0+cpu): 출력 일치 (weight 불변, grad 생성)",
-      "PyTorch 문서 torch.Tensor.backward (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.backward.html): \"Computes the gradient of current tensor wrt graph leaves.\" 확인"
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q65 (25쪽), 핵심 정리(24쪽)",
+      "PyTorch 실행 확인: answer-verification.json q065 (torch 2.15.0+cpu): 정답 ②와 일치(backward 뒤 weight 그대로, grad 생성). 같은 환경에서 직접 재실행(w=2, b=0, x=1, y=0): 손실 4.0, weight.grad [[4.]], backward 뒤 weight [[2.]], step(lr=0.1) 뒤 [[1.6]]",
+      "PyTorch 문서 torch.Tensor.backward (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.backward.html) 직접 열람: \"This function accumulates gradients in the leaves.\" 확인",
+      "PyTorch 문서 torch.optim.SGD (https://docs.pytorch.org/docs/2.15/generated/torch.optim.SGD.html) 직접 열람: 갱신식 θt = θt−1 − γ·gt(모멘텀·가중치 감쇠 없을 때), lr은 학습률 확인",
+      "PyTorch 문서 torch.optim.lr_scheduler.StepLR (https://docs.pytorch.org/docs/2.15/generated/torch.optim.lr_scheduler.StepLR.html) 직접 열람: 스케줄러가 학습률을 주기마다 감소시킴 확인",
+      "PyTorch 튜토리얼 Optimizing Model Parameters (https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html) 직접 열람: backward가 파라미터별 손실 기울기를 계산, step이 그 기울기로 파라미터 조정 확인",
+      "정답 키 의심 없음"
     ],
     "checkedOccurrences": [
       "q065"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

@@ -3,12 +3,14 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 `(100, 1)` / `2개`입니다. 입력 100개마다 예측값 1개가 나오고, `nn.Linear(1, 1)`은 가중치 1개와 편향 1개를 가집니다."
+    "정답은 `(100, 1)` / `2개`입니다. `nn.Linear(1, 1)`은 마지막 차원만 `1`에서 `1`로 바꾸므로 입력 `(100, 1)`이 그대로 `(100, 1)`이 되고, 파라미터는 가중치 1개와 편향 1개입니다."
   ],
   "core": {
     "paragraphs": [
-      "본문 코드에서 `X`는 `torch.randn(100, 1)`이라 shape가 `(100, 1)`(입력 100개, 각 입력의 값 1개)이고, 모델은 `nn.Linear(1, 1)`입니다. 이 레이어는 `y = wx + b`를 계산합니다.",
-      "1. `Linear(1, 1)`은 입력의 마지막 차원(값의 개수 `1`)을 출력 값의 개수 `1`로 바꾸고 앞쪽 `100`은 그대로 둡니다. 그래서 `model(X)`의 shape는 `(100, 1)`입니다.\n2. 가중치 `w`의 shape는 `(1, 1)`이라 값이 1개입니다.\n3. 편향 `b`의 shape는 `(1,)`이라 값이 1개입니다.\n4. 전체 파라미터 수는 `1 + 1 = 2`입니다."
+      "**코드 읽기**\n1. `X = torch.randn(100, 1) * 10`에서 `torch.randn(100, 1)`은 모양을 받아 그 모양의 난수 텐서(평균 0인 정규분포에서 뽑은 숫자 격자)를 돌려줍니다. 100행 1열이고, `* 10`은 모든 칸에 10을 곱할 뿐 모양을 바꾸지 않으므로 `X`는 `(100, 1)`입니다. 난수라 값은 실행마다 다르며 이 문제는 모양만 봅니다.\n2. `class LinearRegressionModel(nn.Module)`은 모델을 만드는 설계도입니다. `nn.Module`은 PyTorch 모델의 부모 클래스로, 모델 안의 파라미터를 추적해 줍니다. 그 아래 `super(LinearRegressionModel, self).__init__()`은 부모 클래스의 준비 작업을 먼저 실행하는 줄입니다.\n3. `self.linear = nn.Linear(1, 1)`에서 `nn.Linear(입력 수, 출력 수)`는 `y = w·x + b`를 계산하는 층을 만듭니다. 여기서는 입력 값 1개를 받아 출력 값 1개를 내고, 파라미터(학습으로 바뀌는 숫자)로 가중치 `w`와 편향 `b`를 갖습니다.\n4. `forward(self, x)`는 모델에 입력을 넣었을 때 실행되는 계산입니다. `return self.linear(x)`는 입력을 `linear` 층에 통과시킨 결과를 돌려줍니다.\n5. `model = LinearRegressionModel()`은 설계도로 모델을 하나 만듭니다. `model(X)`처럼 부르면 `forward(X)`가 실행되어 예측 텐서가 나옵니다.\n6. `y = X + 3 * torch.randn(100, 1)`은 정답 데이터를 만드는 줄이고, `criterion`, `optimizer` 줄과 학습 루프는 이 문제의 shape나 파라미터 수와 관계없습니다.",
+      "**원리** `nn.Linear`는 입력의 마지막 차원만 바꾸고 앞쪽 차원은 그대로 둡니다. 가중치의 shape는 `(출력 수, 입력 수)`, 편향의 shape는 `(출력 수,)`입니다. 파라미터 수는 두 텐서의 칸 수를 더한 값입니다.",
+      "**단계별 풀이**\n1. 입력 `X`의 shape는 `(100, 1)`입니다. 앞의 `100`은 입력 개수, 뒤의 `1`은 입력 하나가 가진 값의 개수입니다.\n2. `nn.Linear(1, 1)`은 마지막 차원 `1`을 `1`로 바꾸고 앞의 `100`은 그대로 두므로 `model(X)`의 shape는 `(100, 1)`입니다.\n3. 가중치 `w`의 shape는 `(1, 1)`이라 칸이 `1 × 1 = 1`개입니다.\n4. 편향 `b`의 shape는 `(1,)`이라 칸이 `1`개입니다.\n5. 전체 파라미터 수는 `1 + 1 = 2`입니다. `sum(p.numel() for p in model.parameters())`(`parameters()`는 모든 파라미터를 차례로 주고 `numel()`은 텐서의 칸 수를 셉니다)로 세어도 `2`입니다.",
+      "**기억할 점** 입력 개수(`100`)는 파라미터 수에 영향을 주지 않습니다. 파라미터 수는 층의 입력 수와 출력 수로만 정해집니다."
     ]
   },
   "options": [],
@@ -17,14 +19,15 @@
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q67",
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q67 (26쪽), 본문 코드(25쪽)",
       "본문 코드 context linear-regression (public/data/question-bank.json contexts)",
-      "PyTorch 실행 확인: answer-verification.json q067 (torch 2.15.0+cpu): 출력 일치",
-      "PyTorch 문서 torch.nn.Linear (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html): 입력 (*, H_in), 출력 (*, H_out), 가중치 (out_features, in_features), 편향 (out_features) 확인"
+      "PyTorch 실행 확인: answer-verification.json q067 (torch 2.15.0+cpu): 정답 `(100, 1) / 2개`와 일치. 같은 환경에서 직접 재실행: model(X).shape torch.Size([100, 1]), weight torch.Size([1, 1]), bias torch.Size([1]), 파라미터 합 2",
+      "PyTorch 문서 torch.nn.Linear (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html) 직접 열람: 입력 (*, H_in)·출력 (*, H_out)으로 마지막 차원만 바뀜, 가중치 (out_features, in_features), 편향 (out_features), 식 y = xAᵀ + b 확인",
+      "정답 키 의심 없음"
     ],
     "checkedOccurrences": [
       "q067"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

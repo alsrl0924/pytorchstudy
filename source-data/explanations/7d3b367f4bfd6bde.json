@@ -3,13 +3,15 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 `10`과 `torch.Size([6, 1, 3, 3])`입니다. 레이어 5개가 각각 가중치와 편향을 가져 10개이고, 첫 번째는 `conv1`의 가중치입니다."
+    "정답은 `10`과 `torch.Size([6, 1, 3, 3])`입니다. 층 5개가 가중치 텐서 하나와 편향 텐서 하나씩을 가져 모두 10개이고, 맨 앞은 `conv1`의 가중치입니다."
   ],
   "core": {
     "paragraphs": [
-      "`net.parameters()`는 모델 안의 모든 **학습 대상 텐서**를 하나씩 꺼내 주는 반복자이고, `list(...)`로 감싸면 리스트가 됩니다. 이 모델의 레이어 5개는 모두 가중치(`weight`)와 편향(`bias`) 텐서를 하나씩 가지므로 `len(params)`는 `5 × 2 = 10`입니다.",
-      "`conv1 = Conv2d(1, 6, 3)`의 가중치 모양은 `(출력 채널, 입력 채널, 커널, 커널)`이므로 `(6, 1, 3, 3)`입니다. `conv1`이 코드에서 가장 먼저 정의되므로 `params[0]`은 `conv1`의 가중치입니다(실제 실행에서도 정의한 순서대로 나옵니다).",
-      "```\nprint(len(params), params[0].size())\n10 torch.Size([6, 1, 3, 3])\n```"
+      "**코드 읽기**\n1. `net = NeuralNet()`은 본문 클래스로 모델을 만듭니다. 이때 `__init__`이 실행되어 층 5개(`conv1`, `conv2`, `fc1`, `fc2`, `fc3`)가 생깁니다.\n2. `nn.Conv2d(입력 채널, 출력 채널, 커널 크기)`는 커널(훑는 창)을 이미지 위에서 옮겨 가며 계산하는 합성곱 층입니다. 채널은 이미지의 겹 수(흑백 1, 컬러 3)입니다. `nn.Linear(입력 수, 출력 수)`는 숫자 묶음을 다른 개수의 숫자 묶음으로 바꾸는 층입니다.\n3. `net.parameters()`는 모델이 가진 학습 텐서(가중치와 편향)를 하나씩 내주는 반복자입니다. 문서는 순서를 약속으로 적지 않지만, 이 모델을 실행하면 층을 만든 순서대로 나오고 한 층 안에서는 가중치가 먼저, 편향이 다음입니다.\n4. `list(...)`는 반복자가 내주는 텐서를 모두 모아 리스트로 만듭니다. 그래서 `params`는 텐서 10개가 든 리스트입니다.\n5. `len(params)`는 리스트의 원소 수를 정수로 돌려줍니다. 여기서는 `10`입니다.\n6. `params[0].size()`는 첫 번째 텐서의 shape를 `torch.Size`(각 축 길이를 담은 목록)로 돌려줍니다. 첫 번째는 `conv1`의 가중치라서 `torch.Size([6, 1, 3, 3])`입니다.",
+      "**원리** 층 하나가 가중치(입력에 곱하는 수)와 편향(곱한 결과에 더하는 수)이라는 학습 텐서를 하나씩 가지므로 `층 수 × 2`개가 나옵니다. 가중치 shape는 합성곱 층이 `(출력 채널, 입력 채널, 커널 세로, 커널 가로)`, `Linear` 층이 `(출력 수, 입력 수)`이고, 편향 shape는 `(출력 수,)`입니다.",
+      "**단계별 풀이**\n1. 층은 `conv1`, `conv2`, `fc1`, `fc2`, `fc3` 다섯 개이고, 층마다 텐서가 둘이므로 `5 × 2 = 10`입니다.\n2. `__init__`에서 `conv1`을 가장 먼저 만들므로 `params[0]`은 `conv1`의 가중치입니다.\n3. `conv1 = nn.Conv2d(1, 6, 3)`의 가중치 shape는 `(출력 채널 6, 입력 채널 1, 커널 3, 커널 3)`이라서 `(6, 1, 3, 3)`입니다.\n4. 열 개의 shape를 순서대로 쓰면 `(6, 1, 3, 3)`, `(6,)`, `(16, 6, 3, 3)`, `(16,)`, `(120, 400)`, `(120,)`, `(84, 120)`, `(84,)`, `(10, 84)`, `(10,)`입니다.",
+      "**출력** `print(len(params), params[0].size())`를 실행하면 `10 torch.Size([6, 1, 3, 3])`가 한 줄로 찍힙니다.",
+      "**기억할 점** `10`은 층 수 `5`가 아니라 텐서 수입니다. 편향은 `(6,)`처럼 축이 하나뿐인 텐서이며, 가중치 바로 다음(`params[1]`)에 나옵니다."
     ]
   },
   "options": [],
@@ -18,15 +20,18 @@
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q71",
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q71 (29쪽), 해설 (27쪽)",
       "PyTorch 실행 확인: answer-verification.json q071 (torch 2.15.0+cpu)",
-      "교재 PDF 본문 코드 NeuralNet(question-bank.json contexts `neuralnet`, 교재 27쪽) 확인",
-      "PyTorch 문서 torch.nn.Module (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html): parameters()가 하위 모듈까지 포함한 Parameter 반복자를 돌려주며, 같은 모듈에서는 호출마다 순서가 같다고 확인(순서 자체는 문서가 규정하지 않으므로 이 답은 실행 결과 기준)",
-      "독립 재실행(.venv, torch 2.15.0+cpu): len(params)=10, 모양 순서 (6,1,3,3),(6,),(16,6,3,3),(16,),(120,400),(120,),(84,120),(84,),(10,84),(10,)"
+      "본문 코드 NeuralNet 직접 확인 (public/data/question-bank.json contexts neuralnet, 교재 27쪽)",
+      "PyTorch 문서 torch.nn.Module (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html) 직접 열람: parameters()는 파라미터 반복자를 돌려주며 순서는 명시되지 않지만 변하지 않는다고 확인 (그래서 본문에 순서는 실행 결과임을 밝힘)",
+      "PyTorch 문서 torch.nn.Conv2d (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html) 직접 열람: 인자 순서, 가중치·편향 shape 확인",
+      "PyTorch 문서 torch.nn.Linear (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html) 직접 열람: 가중치 (out_features, in_features), 편향 (out_features) 확인",
+      "직접 실행 (.venv, torch 2.15.0+cpu, tmp/r2/v5/run.py): len(params)=10, 열 텐서 shape (6,1,3,3), (6,), (16,6,3,3), (16,), (120,400), (120,), (84,120), (84,), (10,84), (10,)와 print 출력 `10 torch.Size([6, 1, 3, 3])`, parameters()는 generator 확인",
+      "정답 키 의심 없음"
     ],
     "checkedOccurrences": [
       "q071"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

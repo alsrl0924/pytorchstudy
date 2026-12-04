@@ -3,31 +3,33 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 ② `Dress`입니다. 출력에서 가장 큰 값 `5.2`의 위치(인덱스)가 3이고, 라벨 3번이 `Dress`입니다."
+    "정답은 ② `Dress`입니다. `out`에서 가장 큰 값 `5.2`의 위치(번호)가 `3`이고, 레이블 표에서 3번이 `Dress`입니다."
   ],
   "core": {
     "paragraphs": [
-      "`torch.argmax(out, dim=1)`은 각 행에서 **가장 큰 값이 있는 위치**를 돌려주고, `.item()`은 그 값을 파이썬 숫자로 꺼냅니다. 위치는 0부터 셉니다.",
-      "1. `out`의 값은 `0.1, 2.3, -1.0, 5.2, ...`이고 가장 큰 값은 `5.2`입니다.\n2. `5.2`는 앞에서 네 번째 값이므로 0부터 세는 위치로는 3번입니다. 그래서 `argmax`는 `3`입니다.\n3. `labels_map[3]`은 교재의 라벨 표에서 `Dress`입니다.",
-      "```\nprint(torch.argmax(out, dim=1))\ntensor([3])\nprint(torch.argmax(out, dim=1).item())\n3\n```"
+      "**코드 읽기**\n1. `out`은 모델이 낸 점수 텐서로 shape가 `(1, 10)`입니다. 이미지 한 장의 클래스 10개 점수가 칸 번호 `0`부터 `9`까지 놓여 있습니다.\n2. `torch.argmax(out, dim=1)`은 가장 큰 값 자체가 아니라 그 값의 위치 번호를 돌려줍니다. `dim=1`은 10칸이 놓인 두 번째 축을 따라 비교하라는 뜻이고, 행마다 번호 하나가 나와 결과는 `tensor([3])`입니다.\n3. `.item()`은 원소가 하나인 텐서를 파이썬 숫자로 바꿔 `3`을 돌려줍니다.\n4. `labels_map[3]`은 번호에서 이름을 찾는 사전(교재의 레이블 표)에서 3번 항목을 꺼냅니다.",
+      "**원리** `argmax`는 \"가장 큰 값이 몇 번째 칸에 있는가\"를 답합니다. 번호는 `0`부터 세므로 첫 칸이 `0`번입니다. 분류 모델은 점수가 가장 큰 클래스를 예측으로 보기 때문에 이 번호가 곧 예측한 클래스의 번호입니다.",
+      "**단계별 풀이**\n1. 칸 번호와 값을 나란히 쓰면 `0번 0.1`, `1번 2.3`, `2번 -1.0`, `3번 5.2`, `4번 0.4`, `5번 0.0`, `6번 1.1`, `7번 3.3`, `8번 -0.5`, `9번 0.9`입니다.\n2. 가장 큰 값은 `5.2`이고 그다음은 `3.3`입니다. `5.2`는 `3`번 칸에 있습니다.\n3. 그래서 `torch.argmax(out, dim=1)`은 `tensor([3])`이고, `.item()`은 `3`입니다.\n4. 레이블 표에서 `3`번은 `Dress`입니다.",
+      "**출력** `torch.argmax(out, dim=1)`은 `tensor([3])`, `.item()`을 붙이면 `3`이며, `labels_map[3]`은 `Dress`입니다.",
+      "**기억할 점** `argmax`가 돌려주는 것은 값 `5.2`가 아니라 위치 `3`입니다. 위치는 0부터 세므로 네 번째 칸이 `3`입니다."
     ]
   },
   "options": [
     {
       "verdict": "X",
-      "text": "`Trouser`는 라벨 1번입니다. 1번 자리의 값은 `2.3`으로 최댓값이 아닙니다."
+      "text": "`Trouser`는 레이블 표의 1번이고, 1번 칸의 값은 `2.3`으로 가장 큰 값이 아닙니다."
     },
     {
       "verdict": "O",
-      "text": "최댓값 `5.2`가 3번 자리에 있고, 라벨 표에서 3번이 `Dress`이므로 맞습니다."
+      "text": "가장 큰 값 `5.2`가 3번 칸에 있고, 표에서 3번이 `Dress`이므로 맞습니다."
     },
     {
       "verdict": "X",
-      "text": "`Sneaker`는 라벨 7번입니다. 7번 자리의 값은 `3.3`으로 `5.2`보다 작습니다."
+      "text": "`Sneaker`는 레이블 표의 7번이고, 7번 칸의 값 `3.3`은 `5.2`보다 작습니다."
     },
     {
       "verdict": "X",
-      "text": "`Ankle Boot`는 라벨 9번입니다. 9번 자리의 값은 `0.9`로 작습니다."
+      "text": "`Ankle Boot`는 9번이고, 9번 칸의 값 `0.9`는 `5.2`보다 훨씬 작습니다."
     }
   ],
   "negativeQuestion": false,
@@ -35,15 +37,16 @@
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q76",
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q76 (29쪽)",
       "PyTorch 실행 확인: answer-verification.json q076 (torch 2.15.0+cpu)",
-      "교재 PDF 본문 코드 FashionMNIST 라벨 표(question-bank.json contexts `fashion-labels`, 교재 26쪽) 확인",
-      "PyTorch 문서 torch.argmax (https://docs.pytorch.org/docs/2.15/generated/torch.argmax.html): dim을 주면 그 차원에서 최댓값의 인덱스를 돌려준다고 확인",
-      "독립 재실행(.venv, torch 2.15.0+cpu): argmax -> tensor([3]), item() -> 3"
+      "본문 표 FashionMNIST 레이블 번호 확인 (public/data/question-bank.json contexts fashion-labels, 교재 26쪽): 3번 Dress, 1번 Trouser, 7번 Sneaker, 9번 Ankle Boot",
+      "PyTorch 문서 torch.argmax (https://docs.pytorch.org/docs/2.15/generated/torch.argmax.html) 직접 열람: 지정한 차원을 따라 최댓값의 인덱스를 LongTensor로 돌려줌, 예시 반환값이 행마다 0부터 센 위치임을 확인",
+      "직접 실행 (.venv, torch 2.15.0+cpu, tmp/r2/v5/run.py): out.shape torch.Size([1, 10]), torch.argmax(out, dim=1) -> tensor([3]), .item() -> 3, labels_map[3] -> Dress, 상위 두 값 (3번 5.2, 7번 3.3) 확인",
+      "정답 키 의심 없음"
     ],
     "checkedOccurrences": [
       "q076"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

@@ -3,29 +3,40 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 `None`입니다. `b`는 `a + 2`의 결과인 중간 텐서라서, `backward()`를 해도 기울기가 `b.grad`에 저장되지 않습니다."
+    "정답은 `None`입니다. `b`는 `a + 2`의 계산 결과(중간 텐서)라서, `backward()`를 해도 기울기가 `b.grad`에 저장되지 않습니다."
   ],
   "core": {
     "paragraphs": [
-      "기울기는 직접 만든 텐서(리프 텐서, 여기서는 `a`)의 `.grad`에만 저장됩니다. `b`처럼 연산으로 만들어진 중간 텐서는 기울기를 계산하더라도 기본적으로 저장하지 않으므로 `.grad`는 `None`으로 남습니다.",
-      "```\nout.backward()\nprint(b.grad)\nNone\n```",
-      "참고: PyTorch 2.15(CPU) 실행에서는 `b.grad`를 읽을 때 중간 텐서의 `.grad`는 채워지지 않는다는 `UserWarning`이 함께 출력되며 결과는 교재 답과 같은 `None`이고, 값을 저장하려면 `backward()` 전에 `b.retain_grad()`를 호출합니다."
+      "**코드 읽기**\n1. 앞 문제 Q35의 코드를 이어서 씁니다. `a = torch.ones(2, 2, requires_grad=True)`는 1로 채운 `2×2` 텐서이고, 직접 만든 텐서입니다.\n2. `b = a + 2`는 `a`에 계산을 해서 얻은 중간 텐서 `[[3, 3], [3, 3]]`입니다. `c = b ** 2`는 칸마다 제곱한 텐서이고, `out = c.mean()`은 모든 칸의 평균(숫자 하나짜리 텐서)입니다.\n3. `out.backward()`는 `out`에서 거꾸로 거슬러 가며 기울기를 계산하고, 그 결과를 `a.grad`에 저장합니다.\n4. `b.grad`는 `b`의 기울기를 담는 속성입니다. 저장된 적이 없으면 `None`(없음)입니다.",
+      "**원리** 기울기는 계산 도중에 `b`, `c`에도 구해지지만, PyTorch는 기본적으로 직접 만든 텐서(리프 텐서)의 `.grad`에만 저장합니다. `b`처럼 계산으로 만들어진 중간 텐서의 기울기는 다음 계산에 쓰고 나면 저장하지 않습니다. 그래서 `b.grad`는 처음 값 그대로 `None`입니다.",
+      "**단계별 풀이**\n1. `out.backward()`가 끝난 뒤 저장 장소를 확인합니다. `a.grad`는 `[[1.5, 1.5], [1.5, 1.5]]`로 채워집니다.\n2. `b`는 `a + 2`로 계산한 텐서라 리프가 아닙니다. 그래서 `b.grad`는 채워지지 않습니다.\n3. 그래서 `print(b.grad)`는 `None`을 찍습니다.",
+      "**출력**\n```\nNone\n```",
+      "**기억할 점** `.grad`는 직접 만든 텐서에만 채워집니다. 중간 텐서의 기울기도 보고 싶으면 `backward()` 전에 `b.retain_grad()`를 부르면 됩니다. 이 메서드는 값을 돌려주지 않고, `b`의 기울기를 `b.grad`에도 남기라는 표시를 합니다.",
+      "참고: PyTorch 2.15(CPU) 실행에서는 `b.grad`를 읽을 때 \"리프가 아닌 텐서의 `.grad`는 채워지지 않는다\"는 뜻의 `UserWarning`이 함께 출력되며, 결과는 교재 답과 같은 `None`입니다. `backward()` 전에 `b.retain_grad()`를 불러 두면 `b.grad`는 `[[1.5, 1.5], [1.5, 1.5]]`로 채워집니다."
     ]
   },
   "options": [],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "리프 텐서",
+      "description": "직접 만든 텐서로, 다른 텐서의 계산 결과가 아닌 텐서입니다.",
+      "relation": "`a`는 직접 만든 리프 텐서이고 `b`는 `a + 2`의 계산 결과라서 리프가 아닙니다. 이 구분이 `.grad`가 채워지는 텐서를 정합니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
       "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q36",
       "PyTorch 실행 확인: answer-verification.json q036 (torch 2.15.0+cpu): 결과 None 일치, .grad 접근 UserWarning 출력 확인",
-      "PyTorch 공식 문서 Autograd mechanics (https://docs.pytorch.org/docs/2.15/notes/autograd.html): backward() 때 requires_grad=True인 리프 텐서만 .grad에 기울기가 쌓인다는 점 확인",
-      "PyTorch 공식 문서 torch.Tensor.retain_grad (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.retain_grad.html): 비리프 텐서가 backward() 중에 grad를 채우도록 하는 메서드임을 확인"
+      "PyTorch 공식 문서 Autograd mechanics (https://docs.pytorch.org/docs/2.15/notes/autograd.html) 직접 열람(앞 100000자): backward() 때 requires_grad=True인 리프 텐서만 .grad에 기울기가 쌓인다는 점 확인",
+      "PyTorch 문서 torch.Tensor.retain_grad (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.retain_grad.html) 직접 열람: 비리프 텐서의 grad를 backward() 동안 채우게 하는 메서드임을 확인",
+      "PyTorch 실행 확인: .venv 직접 실행 (torch 2.15.0+cpu): retain_grad() 후 b.grad = [[1.5,1.5],[1.5,1.5]], 호출하지 않으면 None과 UserWarning 1건",
+      "검토: .venv 재실행으로 b.grad None + UserWarning 1건('The .grad attribute of a Tensor that is not a leaf Tensor is being accessed...'), retain_grad 후 1.5 확인. 근거 없는 '메모리 절약' 이유 문장 제거, prerequisites relation이 문제에 없는 변수(x)를 가리키던 것을 수정"
     ],
     "checkedOccurrences": [
       "q036"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

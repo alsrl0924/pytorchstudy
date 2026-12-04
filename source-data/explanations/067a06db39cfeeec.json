@@ -3,29 +3,39 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 `tensor([ 1, -1], dtype=torch.int32)`입니다. `.int()`는 소수점 아래를 버려 32비트 정수로 바꾸며, 반올림하지 않습니다."
+    "정답은 `tensor([ 1, -1], dtype=torch.int32)`입니다. `.int()`는 소수점 아래를 버리고 32비트 정수로 바꾸며, 반올림하지 않습니다."
   ],
   "core": {
     "paragraphs": [
-      "`torch.FloatTensor([1.7, -1.7])`는 32비트 실수 텐서를 만들고, `.int()`는 이 텐서를 32비트 정수(`torch.int32`) 텐서로 바꿔 새로 돌려줍니다. 실수를 정수로 바꿀 때는 소수점 아래를 그냥 버리므로 `1.7`은 `1`, `-1.7`은 `-2`가 아니라 `-1`이 됩니다.",
-      "```\nprint(torch.FloatTensor([1.7, -1.7]).int())\ntensor([ 1, -1], dtype=torch.int32)\n```",
-      "출력에 `dtype=torch.int32`가 붙는 것은 `int32`가 정수 텐서의 기본 자료형(`torch.int64`)이 아니기 때문입니다. 또 `[ 1, -1]`에서 `1` 앞의 공백은 `-1`과 자릿수를 맞추려고 PyTorch가 넣은 것입니다."
+      "**코드 읽기**\n1. `torch.FloatTensor([1.7, -1.7])`은 파이썬 리스트를 받아 32비트 실수(소수) 텐서를 만듭니다. 값은 `[1.7, -1.7]`이고 자료형은 `torch.float32`입니다.\n2. `.int()`는 텐서의 자료형을 32비트 정수(`torch.int32`)로 바꾼 새 텐서를 돌려줍니다. 원래 텐서는 그대로이고, 결과는 `[1, -1]`입니다.\n3. `print(...)`는 그 새 텐서를 화면에 보여 줍니다.",
+      "**원리** 실수를 정수로 바꿀 때는 소수점 아래를 그냥 잘라 버립니다. 0을 향해 잘라 내므로 `1.7`은 `1`이 되고 `-1.7`은 `-2`가 아니라 `-1`이 됩니다. 반올림이었다면 `[2, -2]`, 내림이었다면 `[1, -2]`가 되었을 것입니다.",
+      "**단계별 풀이**\n1. `[1.7, -1.7]`의 첫 값 `1.7`에서 소수 부분 `0.7`을 버리면 `1`입니다.\n2. 둘째 값 `-1.7`에서 소수 부분 `-0.7`을 버리면 `-1`입니다.\n3. 결과는 `[1, -1]`이고 자료형은 `int32`입니다.",
+      "**출력**\n```\ntensor([ 1, -1], dtype=torch.int32)\n```\n`1` 앞의 빈칸은 `-1`과 자릿수를 맞추려고 PyTorch가 넣은 공백입니다. `dtype=torch.int32`가 붙은 것은 정수 텐서의 기본 자료형이 `torch.int64`라서, 기본이 아닌 자료형일 때 표시하기 때문입니다.",
+      "**기억할 점** 자료형은 `int64`가 아니라 `int32`이므로 출력에 `dtype=torch.int32`가 붙습니다. `1` 앞의 공백까지 그대로 써야 합니다."
     ]
   },
   "options": [],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "자료형(dtype)",
+      "description": "텐서의 숫자가 소수인지 정수인지, 몇 비트로 저장되는지를 나타내는 이름입니다.",
+      "relation": "`.int()`가 `float32`를 `int32`로 바꾸고, 출력에 `dtype=torch.int32`가 붙는 이유를 읽는 데 씁니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
       "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q10",
-      "PyTorch 실행 확인: answer-verification.json q010 (torch 2.15.0+cpu): 출력 일치. 같은 환경에서 직접 재실행해 `tensor([ 1, -1], dtype=torch.int32)`, 기본 정수 텐서 `torch.tensor([1, -1])`는 dtype이 출력되지 않음 확인",
-      "PyTorch 문서 torch.Tensor.int (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.int.html): \"self.int() is equivalent to self.to(torch.int32)\" 확인",
+      "PyTorch 실행 확인: answer-verification.json q010 (torch 2.15.0+cpu): 출력 일치. 직접 재실행: `.int()` 결과 `tensor([ 1, -1], dtype=torch.int32)`, `.round()`는 `[2., -2.]`, `.floor()`는 `[1., -2.]`, `.trunc()`는 `[1., -1.]`, 기본 정수 텐서 `torch.tensor([1, -1])`는 dtype 없이 `tensor([ 1, -1])`로 출력",
+      "PyTorch 문서 torch.Tensor.int (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.int.html) 직접 열람: \"self.int() is equivalent to self.to(torch.int32)\" 확인",
+      "PyTorch 문서 tensor_attributes (https://docs.pytorch.org/docs/2.15/tensor_attributes.html) 직접 열람: torch.int32=torch.int, 32비트 정수 확인",
+      "검토 재확인 2026-12-04: .venv에서 `.int()` 출력 `tensor([ 1, -1], dtype=torch.int32)` 재실행, `torch.tensor([1, -1])`은 dtype 없이 출력됨 재확인",
       "정답 키 의심 없음: 교재 정답과 실행 결과가 일치"
     ],
     "checkedOccurrences": [
       "q010"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

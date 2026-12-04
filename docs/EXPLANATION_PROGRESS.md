@@ -44,3 +44,15 @@
 - Length (visible characters): Q34 433 → 1,526; Q60 751 → 1,770; Q69 673 → 2,041 (about 3×).
 - Checks: build 110/110 published; `npm run check:round` all 7 OK (validator pass 110/fail 0, unit tests 11, template sync 4/4).
 - Tokens (`subagent_tokens`): writer 120,871; reviewer 121,367. Total 242,238.
+
+## Rewrite round: Chapter Ⅰ (`--part 1 --rewrite`, 38 clusters) — 2026-12-04
+
+- Scope: 38 clusters (Q1–Q33, Q35–Q39; Q34 was rewritten in the pilot), all rewritten to beginner depth (`docs/EXAM_PROFILE.md`), all `reviewed` (checkedAt 2026-12-04). Published: 110 of 110.
+- Agents: `general-purpose` with `docs/agents/` role files as instructions (project agent types `explanation-writer`/`explanation-reviewer` not registered in this session). Writers Sonnet 5.5 medium (5: 8/8/8/7/7 IDs); reviewers Sonnet 5.5 high (5, same ID batches, complete first review). Never more than 3 agents at a time. Shared scratchpad name collision risk (`gen.py`) noticed after batches 1–4 started; no file mix-up found (answers, verdicts, IDs identical to HEAD for all 38 files).
+- Review findings (first review, per reviewer): Q1–8 High 0 / Medium 3 / Low 8; Q9–16 High 0 / Medium 4 / Low 7; Q17–24 High 0 / Medium 5 / Low 11 (major 0); Q25–31 High 0 / Medium 3 / Low 6; Q32–39 High 0 / Medium 6 / Low 4. Total: High 0, Medium 21, Low 36. Typical fixes: unexplained names at first use (`mean()`, `zero_()`, `retain_grad()`, `x.device`, NumPy), a skipped step (Q16 `64-3+1=62`, Q35 chain rule), scope statements (Q13 CPU/GPU mixing, Q5 uninitialized memory, Q39 `zero_grad()` sets grads to `None` by default), missing printed-output blocks (Q18, Q19, Q23, Q24).
+- Answer-key doubts: 0. `참고:` notes: Q18/Q19 (output spacing), Q25 (`(20)` vs `torch.Size([20])`), Q31 (NumPy memory sharing scope), Q36 (UserWarning on `b.grad`).
+- Evidence limits: Q13 cannot run on CUDA here (meta-device analogy for the 0-dim CPU exception); Q3 THNN rests on the textbook (no official page found); Q1–Q5 concept items have no `answer-verification.json` run (reviewer reruns cover them).
+- Format note: short-answer items with numbered steps keep the printed output in a separate labelled paragraph (`**출력**`, `**실제 출력**`, `**출력 결과**`, `**오류 메시지**`) because a code fence inside a numbered list made the validator count lines as sentences.
+- Length (visible characters of summary + core + options + prerequisites): average 452 → 1,111 per explanation (2.5×).
+- Checks: validator 0 errors on all 38 (concise-length/option warnings allowed); `node scripts/build-explanations.mjs` OK (110/110); `npm run check:round` passed all 7 (validator pass 110/fail 0, unit tests 11, question bank build, lint, type check, site build, template sync 4/4). `question-bank.json` changed only in `generatedAt`; restored.
+- Tokens (`subagent_tokens`): writers 120,299 / 135,567 / 128,541 / 120,054 / 128,421 (sum 632,882); reviewers 128,013 / 138,702 / 153,120 / 132,275 / 122,504 (sum 674,614). Total 1,307,496.

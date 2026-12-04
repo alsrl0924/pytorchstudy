@@ -2,45 +2,46 @@
   "clusterId": "c21d205072a44043",
   "format": 2,
   "textFormat": "markdown",
-  "negativeQuestion": false,
   "summary": [
-    "정답은 ① ATen입니다. ATen(A Tensor Library)이 텐서 연산의 실제 구현을 맡는 C++ 라이브러리입니다."
+    "정답은 ① `ATen`입니다. PyTorch 텐서와 그 위의 수많은 연산을 C++로 실제 구현한 라이브러리입니다."
   ],
   "core": {
     "paragraphs": [
-      "**ATen**(A Tensor Library)은 PyTorch의 `Tensor`와 그 위의 수백 가지 연산을 C++로 구현한 텐서 라이브러리입니다. 파이썬과 C++ 인터페이스 대부분이 ATen 위에 만들어져 있어, 텐서 연산의 실제 계산은 ATen이 맡습니다."
+      "**원리** PyTorch는 파이썬으로 쓰지만, 속도가 필요한 실제 계산은 C++ 코드가 합니다. 예를 들어 `torch.add(a, b)`(두 텐서를 더하는 함수)를 파이썬에서 부르면, 그 아래의 C++ 텐서 라이브러리가 덧셈을 계산합니다. 이 라이브러리가 **ATen**(A Tensor Library)입니다.",
+      "**기억할 점** ATen은 핵심 `Tensor` 클래스와 수백 가지 연산을 담고 있고, 대부분 CPU와 GPU 구현이 둘 다 있습니다. \"텐서 연산을 실제로 구현하는 C++ 라이브러리\"는 이름에 Tensor가 들어 있는 `ATen`입니다. 나머지 세 이름은 모델 최적화, 옛 연산 라이브러리, 파일 형식으로 역할이 다릅니다."
     ]
   },
   "options": [
     {
       "verdict": "O",
-      "text": "ATen은 텐서와 그 연산을 구현하는 C++ 텐서 라이브러리이므로 정답입니다."
+      "text": "`ATen`은 텐서와 그 연산을 구현한 C++ 텐서 라이브러리입니다. 문제의 \"텐서 연산의 실제 구현을 맡는 C++ 라이브러리\"와 같은 말입니다."
     },
     {
       "verdict": "X",
-      "text": "JIT(Just-In-Time)는 모델을 최적화해 배포 환경에서 빠르게 실행하는 컴파일러입니다. 텐서 연산을 구현하는 라이브러리가 아닙니다."
+      "text": "`JIT`(Just-In-Time)는 만든 모델을 실행 직전에 변환하고 최적화하는 컴파일러 쪽 기능입니다. 텐서 연산을 구현해 둔 라이브러리가 아니라, 모델 실행을 빠르게 하는 도구입니다."
     },
     {
       "verdict": "X",
-      "text": "THNN은 초기 PyTorch가 쓰던 CPU용 신경망 연산 라이브러리입니다. 교재는 현재 버전에서 ATen으로 통합되었다고 설명합니다."
+      "text": "`THNN`은 초기 PyTorch가 쓰던 CPU용 신경망 연산 라이브러리의 옛 이름입니다. 신경망 층 계산용이었고, 모든 텐서 연산의 구현을 맡는 라이브러리는 아닙니다."
     },
     {
       "verdict": "X",
-      "text": "ONNX는 모델을 프레임워크 사이에서 주고받는 형식으로, 연산을 구현하는 라이브러리가 아닙니다."
+      "text": "`ONNX`는 모델을 다른 도구와 주고받는 공통 파일 형식입니다. 연산을 계산해 주는 라이브러리가 아닙니다."
     }
   ],
+  "negativeQuestion": false,
   "prerequisites": [],
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q3 (p.3 엔진 표와 TH·THNN 주석 포함)",
-      "공식 문서 docs.pytorch.org/cppdocs/: ATen이 텐서 라이브러리이며 핵심 Tensor 클래스에 수백 개 연산(대부분 CPU·GPU 구현)을 제공하고, PyTorch의 파이썬·C++ 인터페이스 대부분이 그 위에 만들어짐을 확인. 이 페이지는 TH·THNN·THC를 언급하지 않아 THNN이 ATen으로 통합되었다는 교재 설명은 공식 문서로 확인하지 못했으므로 참고 문장을 달지 않고 교재 설명으로만 서술함",
-      "공식 문서 docs.pytorch.org/docs/2.15/onnx.html: ONNX가 모델 표현을 위한 개방형 표준 형식임을 확인",
-      "정답 키 의심 없음: 교재 부록 2 정답 ①과 공식 문서가 일치"
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q3",
+      "공식 문서 docs.pytorch.org/cppdocs/ 직접 열람: ATen이 거의 모든 파이썬·C++ 인터페이스의 바탕이 되는 텐서 라이브러리이고 핵심 Tensor 클래스와 수백 가지 연산(대부분 CPU·GPU 구현)을 가짐을 확인. 이 페이지에는 THNN 언급이 없어 THNN의 현재 상태는 확인하지 못했고 본문은 교재 설명으로만 서술함. JIT은 TorchScript 컴파일러 인터페이스로 언급됨 (재확인: 같은 페이지에서 ATen은 핵심 Tensor 클래스와 수백 가지 연산, 대부분 CPU·GPU 구현을 가진 기반 라이브러리로 설명됨, THNN 언급 없음). THNN 선택지는 교재 설명(초기 CPU 신경망 라이브러리)에 따라 서술했고 공식 문서로는 확인하지 못함",
+      "공식 문서 docs.pytorch.org/docs/2.15/onnx.html 직접 열람: ONNX가 모델 표현의 표준 형식임을 확인",
+      "정답 키 의심 없음: 교재 답과 공식 문서 내용이 일치"
     ],
     "checkedOccurrences": [
       "q003"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

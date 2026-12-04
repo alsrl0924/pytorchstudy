@@ -3,28 +3,39 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 `(20)` / `(5, 4)` / `(2, 10)`입니다. `view`는 원소 20개를 새 shape로 다시 나누고, `-1`은 나머지 크기를 20에 맞게 자동 계산합니다."
+    "정답은 `(20)` / `(5, 4)` / `(2, 10)`입니다. `view`는 원소 20개를 그대로 두고 모양만 바꾸며, `-1` 자리는 곱이 20이 되도록 자동으로 채워집니다."
   ],
   "core": {
     "paragraphs": [
-      "`view`는 원소 개수를 바꾸지 않고 shape만 바꿉니다. `(4, 5)` 텐서는 원소가 4×5=20개이므로 새 shape의 곱도 20이어야 합니다. `-1` 자리는 곱이 20이 되도록 PyTorch가 계산합니다.",
-      "1. `x.view(20)`: 1차원 20개이므로 `(20)`입니다.\n2. `x.view(5, -1)`: 20 ÷ 5 = 4이므로 `(5, 4)`입니다.\n3. `x.view(-1, 10)`: 20 ÷ 10 = 2이므로 `(2, 10)`입니다.",
-      "참고: 실제 PyTorch에서 1차원 shape는 `torch.Size([20])`로 출력되고 파이썬 튜플로는 `(20,)`입니다. 교재는 이를 `(20)`으로 적었습니다."
+      "**코드 읽기**\n1. `x = torch.randn(4, 5)`에서 `torch.randn(4, 5)`는 모양을 받아 난수로 채운 4행 5열 텐서를 돌려줍니다. 원소는 `4 × 5 = 20`개이고 shape는 `torch.Size([4, 5])`입니다.\n2. `x.view(20)`에서 `view`는 새 모양을 받아 같은 데이터를 그 모양으로 다시 읽은 텐서를 돌려줍니다. 값을 바꾸거나 버리지 않고 모양만 바꿉니다. 여기서는 길이 20인 1차원 텐서가 됩니다.\n3. `x.view(5, -1)`은 \"행 5개로 나누고, `-1` 자리는 알아서 계산하라\"는 뜻입니다. `-1`은 한 자리에만 쓸 수 있습니다.\n4. `x.view(-1, 10)`은 열 10개로 나누고 행 수를 알아서 계산하라는 뜻입니다.",
+      "**원리** 구슬 20개를 어떻게 줄 세워도 구슬 수는 그대로 20개입니다. `view`도 같아서 새 shape의 숫자를 모두 곱하면 항상 원소 수 20이 되어야 합니다. `-1`이 있으면 PyTorch가 `20 ÷ (나머지 숫자의 곱)`을 계산해 그 자리를 채웁니다.",
+      "**단계별 풀이**\n1. 원소 수는 `4 × 5 = 20`입니다.\n2. `x.view(20)`은 `torch.Size([20])`입니다. 교재는 이를 `(20)`으로 적었습니다.\n3. `x.view(5, -1)`은 `20 ÷ 5 = 4`이므로 `(5, 4)`입니다. 확인하면 `5 × 4 = 20`입니다.\n4. `x.view(-1, 10)`은 `20 ÷ 10 = 2`이므로 `(2, 10)`입니다. 확인하면 `2 × 10 = 20`입니다.",
+      "**기억할 점** `-1`은 \"원소 수 ÷ 나머지 숫자의 곱\"입니다. 곱이 20이 되는 shape만 만들 수 있습니다.",
+      "참고: 실제 PyTorch는 1차원 shape를 `torch.Size([20])`로 출력하고, 파이썬 튜플로는 `(20,)`입니다. 교재의 `(20)`은 이를 줄여 적은 표기입니다."
     ]
   },
   "options": [],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "텐서와 shape(모양)",
+      "description": "텐서는 숫자를 줄이나 표 모양으로 담는 PyTorch의 기본 자료형입니다. shape는 각 차원(축)의 크기를 차례로 적은 값이며, 4행 5열 표는 `(4, 5)`이고 차원 번호는 0번부터 셉니다.",
+      "relation": "이 문제의 답은 모두 결과 텐서의 shape를 묻고 있습니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
       "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q25",
-      "PyTorch 실행 확인: answer-verification.json q025 (torch 2.15.0+cpu)",
-      "PyTorch 문서 torch.Tensor.view (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.view.html, 직접 열람): 새 shape의 원소 수가 같아야 하고 `-1`은 다른 차원에서 추정됨(예시 `x.view(-1, 8)` → `torch.Size([2, 8])`)을 확인"
+      "PyTorch 실행 확인: answer-verification.json q025 (torch 2.15.0+cpu) 일치",
+      "직접 실행 확인(.venv, torch 2.15.0+cpu): 이 설명의 모든 shape·출력 값을 같은 코드로 재현",
+      "PyTorch 공식 문서 torch.Tensor.view (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.view.html) 열람: 새 shape의 원소 수가 같아야 하고 `-1`은 다른 차원에서 추론되며 같은 데이터를 공유하는 텐서를 돌려줌(예 4×4에서 `x.view(-1, 8)`은 `[2, 8]`)",
+      "검수자 재확인(2026-12-04): 교재 PDF 12~13쪽 원문과 문제 은행 대조, 같은 코드를 .venv(torch 2.15.0+cpu)에서 재실행해 모든 shape·출력 일치, 아래 공식 문서 페이지(docs.pytorch.org/docs/2.15)를 다시 열어 확인: torch.Tensor.view: 새 shape의 원소 수가 같아야 하고 `-1`은 다른 차원에서 추론됨",
+      "정답 키 의심 없음"
     ],
     "checkedOccurrences": [
       "q025"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

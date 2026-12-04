@@ -3,46 +3,55 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 ④ `RuntimeError`가 발생한다입니다. `item()`은 원소가 정확히 1개인 텐서에서만 쓸 수 있는데, `torch.randn(2)`는 원소가 2개입니다."
+    "정답은 ④ `RuntimeError`가 발생한다입니다. `item()`은 원소가 1개뿐인 텐서에서만 쓸 수 있는데, `torch.randn(2)`는 원소가 2개입니다."
   ],
   "core": {
     "paragraphs": [
-      "`item()`은 원소가 1개뿐인 텐서에서 그 값을 파이썬 숫자(`int`, `float`)로 꺼냅니다. 원소가 여러 개면 어느 값을 꺼낼지 정할 수 없어 오류가 납니다.",
-      "```\nx = torch.randn(2)\nx.item()\nRuntimeError: a Tensor with 2 elements cannot be converted to Scalar\n```",
-      "`randn`의 값은 실행할 때마다 달라지지만, 원소 개수가 2개라는 점은 같아 결과는 항상 오류입니다."
+      "**코드 읽기**\n1. `torch.randn(2)`는 \"원소 2개\"라는 모양을 받아, 정규분포(0 근처 값이 가장 흔한 난수 분포)에서 뽑은 난수로 채운 텐서를 돌려줍니다. 예를 들어 `tensor([0.3367, 0.1288])`처럼 숫자 2개가 든 텐서이고, 값은 실행할 때마다 달라집니다.\n2. `x.item()`은 텐서에서 값을 꺼내 파이썬 숫자 하나(`int` 또는 `float`)로 돌려주는 메서드입니다. 예를 들어 `torch.tensor([3.5]).item()`은 `3.5`입니다.",
+      "**원리** `item()`은 \"이 텐서에 든 그 하나의 값을 줘\"라는 뜻이라서, 원소가 정확히 1개일 때만 동작합니다. 원소가 2개면 첫 번째를 줄지 합을 줄지 알 수 없으므로, PyTorch는 추측하지 않고 오류를 냅니다. 이 문제의 `x`는 원소가 2개이므로 값에 상관없이 항상 오류입니다.",
+      "**단계별 풀이**\n1. `x = torch.randn(2)`로 원소 2개짜리 텐서가 만들어집니다.\n2. `x.item()`은 원소가 1개가 아니므로 숫자 하나로 바꿀 수 없습니다.\n3. 그래서 `RuntimeError`가 납니다. 이것은 실행 중에 계산할 수 없을 때 파이썬이 내는 오류의 종류입니다.",
+      "**오류 메시지**\n```\nRuntimeError: a Tensor with 2 elements cannot be converted to Scalar\n```\n원소 2개짜리 텐서는 스칼라(숫자 하나)로 바꿀 수 없다는 뜻입니다.",
+      "**기억할 점** `item()`은 원소 1개짜리 텐서 전용입니다. 여러 원소를 파이썬 리스트로 바꾸려면 `tolist()`를 씁니다."
     ]
   },
   "options": [
     {
       "verdict": "X",
-      "text": "`item()`은 첫 번째 원소를 고르는 메서드가 아닙니다. 원소가 1개일 때만 그 값을 꺼냅니다."
+      "text": "`item()`은 첫 번째 원소를 골라 주지 않고, 원소가 2개이면 오류를 냅니다. 첫 번째 값이 필요하면 `x[0]`처럼 위치를 지정합니다."
     },
     {
       "verdict": "X",
-      "text": "`item()`은 원소를 더하지 않습니다. 두 원소의 합이 필요하면 `x.sum()`을 써야 합니다."
+      "text": "`item()`은 원소를 더하지 않고 숫자 하나로 꺼내기만 합니다. 합이 필요하면 `x.sum()`을 씁니다."
     },
     {
       "verdict": "X",
-      "text": "파이썬 리스트로 바꾸는 것은 `tolist()`의 일입니다. `item()`은 숫자 하나를 돌려줍니다."
+      "text": "파이썬 리스트로 바꿔 주는 것은 `tolist()`입니다. `item()`은 숫자 하나만 돌려줍니다."
     },
     {
       "verdict": "O",
-      "text": "원소가 2개이므로 `item()`이 `RuntimeError`를 일으킵니다."
+      "text": "원소가 2개라서 `item()`이 숫자 하나를 만들 수 없고, `RuntimeError`가 납니다."
     }
   ],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "텐서의 원소",
+      "description": "텐서 안에 든 숫자 하나하나입니다.",
+      "relation": "`torch.randn(2)`는 원소가 2개이고, `item()`은 1개일 때만 쓸 수 있다는 비교에 씁니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
       "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q12",
-      "PyTorch 실행 확인: answer-verification.json q012 (torch 2.15.0+cpu): RuntimeError: a Tensor with 2 elements cannot be converted to Scalar. 같은 환경에서 직접 재실행해 확인",
-      "PyTorch 문서 torch.Tensor.item (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.item.html): \"This only works for tensors with one element. For other cases, see tolist()\" 확인",
+      "PyTorch 실행 확인: answer-verification.json q012 (torch 2.15.0+cpu): RuntimeError: a Tensor with 2 elements cannot be converted to Scalar. 직접 재실행해 같은 메시지 확인, `torch.tensor([3.5]).item()`은 파이썬 `float` 3.5, `tolist()`는 `list` 반환 확인",
+      "PyTorch 문서 torch.Tensor.item (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.item.html) 직접 열람: \"This only works for tensors with one element\", 다른 경우는 tolist() 참조 확인",
+      "검토 재확인 2026-12-04: .venv에서 `torch.randn(2).item()`의 RuntimeError 메시지 재실행, PyTorch 문서 torch.Tensor.item 2.15 직접 열람: \"only works for tensors with one element\" 확인",
       "정답 키 의심 없음: 교재 정답 ④와 공식 문서·실행 결과가 일치"
     ],
     "checkedOccurrences": [
       "q012"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

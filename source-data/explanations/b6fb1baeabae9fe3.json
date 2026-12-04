@@ -3,44 +3,55 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 ④ `RuntimeError가 난다`입니다. 원소 20개는 3으로 나누어떨어지지 않아 `(3, -1)`로 만들 수 없습니다."
+    "정답은 ④ `RuntimeError가 난다`입니다. 원소 20개는 3으로 나누어떨어지지 않아 `(3, -1)` 모양을 만들 수 없습니다."
   ],
   "core": {
     "paragraphs": [
-      "`view(3, -1)`에서 `-1`은 \"전체 원소 수 ÷ 3\"으로 계산됩니다. `(4, 5)` 텐서는 원소가 20개이고 20 ÷ 3은 정수가 아니므로 shape를 만들 수 없습니다. `view`는 원소를 버리거나 채우지 않고 오류를 냅니다.",
-      "```\nx = torch.randn(4, 5)\nx.view(3, -1)\nRuntimeError: shape '[3, -1]' is invalid for input of size 20\n```"
+      "**코드 읽기**\n1. `x = torch.randn(4, 5)`는 난수로 채운 4행 5열 텐서를 돌려줍니다. 원소는 `4 × 5 = 20`개입니다.\n2. `x.view(3, -1)`에서 `view`는 같은 데이터를 새 모양으로 다시 읽은 텐서를 돌려줍니다. 행 3개로 나누고 `-1` 자리(열 수)는 알아서 계산하라는 뜻입니다.",
+      "**원리** `view`는 원소를 하나도 버리거나 채우지 않고 모양만 바꿉니다. 그래서 새 shape의 숫자를 곱한 값이 원소 수 20과 정확히 같아야 합니다. `-1` 자리는 `20 ÷ 3`으로 계산되는데, 정수가 아니면 만들 수 없어 오류를 냅니다.",
+      "**단계별 풀이**\n1. `-1` 자리는 `20 ÷ 3`이고, `3 × 6 = 18`, `3 × 7 = 21`이라 20은 3의 배수가 아닙니다.\n2. 정수 열 수가 없으므로 `(3, -1)`은 만들 수 없고, 실행하면 `RuntimeError: shape '[3, -1]' is invalid for input of size 20`이 납니다.",
+      "**기억할 점** `view`는 남는 원소를 버리지 않고 모자란 칸을 채우지도 않습니다. `-1`로 정해지려면 원소 수가 나머지 숫자의 곱으로 나누어떨어져야 합니다."
     ]
   },
   "options": [
     {
       "verdict": "X",
-      "text": "`(3, 6)`은 원소가 3×6=18개인 shape입니다. 입력은 20개라 원소 2개가 남으므로 `-1`이 6으로 계산될 수 없습니다."
+      "text": "`(3, 6)`은 원소가 `3 × 6 = 18`개인 모양입니다. 입력은 20개라서 2개가 남으므로 `-1`이 6이 될 수 없습니다."
     },
     {
       "verdict": "X",
-      "text": "`(3, 7)`은 원소가 3×7=21개인 shape입니다. 입력은 20개라 1개가 모자라므로 만들 수 없습니다."
+      "text": "`(3, 7)`은 원소가 `3 × 7 = 21`개인 모양입니다. 입력은 20개라서 1개가 모자라 만들 수 없습니다."
     },
     {
       "verdict": "X",
-      "text": "`view`는 원소를 자동으로 버리지 않습니다. 원소 수가 맞지 않으면 오류가 납니다."
+      "text": "`view`는 원소 수를 바꾸지 않는 함수라서 남는 원소를 알아서 버리지 않습니다. 원소 수가 맞지 않으면 오류로 멈춥니다."
     },
     {
       "verdict": "O",
-      "text": "20은 3으로 나누어떨어지지 않아 `RuntimeError`가 납니다."
+      "text": "20은 3으로 나누어떨어지지 않아 `-1`을 정할 수 없고, 그래서 `RuntimeError`가 납니다."
     }
   ],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "텐서와 shape(모양)",
+      "description": "텐서는 숫자를 줄이나 표 모양으로 담는 PyTorch의 기본 자료형입니다. shape는 각 차원(축)의 크기를 차례로 적은 값이며, 4행 5열 표는 `(4, 5)`이고 차원 번호는 0번부터 셉니다.",
+      "relation": "이 문제의 답은 모두 결과 텐서의 shape를 묻고 있습니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
       "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q26",
-      "PyTorch 실행 확인: answer-verification.json q026 (torch 2.15.0+cpu)",
-      "PyTorch 문서 torch.Tensor.view (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.view.html, 직접 열람): 새 shape는 같은 수의 원소를 가져야 함, `-1`은 추정됨을 확인(오류 메시지 자체는 문서에 없고 answer-verification.json의 실행 결과로 확인)"
+      "PyTorch 실행 확인: answer-verification.json q026 (torch 2.15.0+cpu) 일치",
+      "직접 실행 확인(.venv, torch 2.15.0+cpu): 이 설명의 모든 shape·출력 값을 같은 코드로 재현",
+      "PyTorch 공식 문서 torch.Tensor.view (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.view.html) 열람: 새 shape는 원소 수가 같아야 하고 `-1`은 다른 차원에서 추론됨. 오류 메시지 원문은 직접 실행으로 확인",
+      "검수자 재확인(2026-12-04): 교재 PDF 12~13쪽 원문과 문제 은행 대조, 같은 코드를 .venv(torch 2.15.0+cpu)에서 재실행해 모든 shape·출력 일치, 아래 공식 문서 페이지(docs.pytorch.org/docs/2.15)를 다시 열어 확인: torch.Tensor.view: 원소 수가 같아야 함, 오류 메시지 `shape '[3, -1]' is invalid for input of size 20`는 실행으로 확인",
+      "정답 키 의심 없음"
     ],
     "checkedOccurrences": [
       "q026"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

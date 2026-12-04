@@ -3,44 +3,53 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 ② “기록에서 분리된 텐서를 만든다”입니다. `detach()`는 같은 값을 가지되 기울기 계산 기록에서 떼어 낸 새 텐서를 돌려줍니다."
+    "정답은 ② \"기록에서 분리된 텐서를 만든다\"입니다. `detach()`는 값은 같고 기울기 계산 기록에서 떼어 낸 텐서를 돌려줍니다."
   ],
   "core": {
     "paragraphs": [
-      "PyTorch는 연산 기록을 따라 기울기를 계산하는데, `detach()`로 만든 텐서는 이 기록에서 끊겨 있어서 `requires_grad=False`이고 이후 기울기가 흐르지 않습니다. 값 자체는 원본과 같으며 저장 공간도 공유합니다.",
-      "```\nx = torch.randn(3, requires_grad=True)\ny = x.detach()\nprint(y.requires_grad)\nFalse\n```"
+      "**원리** PyTorch는 계산마다 기록을 남겨 두었다가, 그 기록을 따라 거꾸로 가며 기울기를 구합니다. `x.detach()`는 `x`와 같은 숫자를 가지지만 이 기록과 이어지지 않은 텐서를 돌려줍니다. 그래서 결과의 `requires_grad`는 `False`이고, 이 텐서를 거쳐서는 기울기가 흐르지 않습니다.",
+      "**숫자로 확인**\n1. `x = torch.randn(3, requires_grad=True)`는 무작위 숫자 3개짜리 추적 텐서입니다.\n2. `y = x.detach()`는 `x`와 같은 숫자의 텐서 `y`를 만듭니다. 새로 복사하지 않고 같은 저장 공간을 함께 씁니다.\n3. `x.requires_grad`는 `True`이고 `y.requires_grad`는 `False`이며, 두 텐서의 값은 같습니다.",
+      "**기억할 점** `detach()`는 값은 그대로 두고 기록만 끊습니다. 값을 0으로 만들거나, 기울기를 비우거나, 장치를 옮기지 않습니다."
     ]
   },
   "options": [
     {
       "verdict": "X",
-      "text": "`detach()`는 값을 그대로 둔 채 기록만 분리합니다. 값을 `0`으로 채운 텐서는 `torch.zeros_like(x)`로 만듭니다."
+      "text": "`detach()`는 값을 그대로 둡니다. 값을 0으로 채운 텐서가 필요하면 `torch.zeros_like(x)`를 쓰는데, 이 함수는 `x`를 받아 같은 모양의 0 텐서를 돌려줍니다."
     },
     {
       "verdict": "O",
-      "text": "`detach()`는 값은 같고 계산 기록에서 분리된 텐서를 만듭니다. 이 설명이 맞습니다."
+      "text": "`detach()`는 같은 값을 가진, 계산 기록에서 분리된 텐서를 돌려줍니다. 위 숫자 확인에서 `y.requires_grad`가 `False`인 것이 그 증거입니다."
     },
     {
       "verdict": "X",
-      "text": "`detach()`는 기울기 값을 건드리지 않습니다. 기울기를 `0`으로 비우는 일은 `optimizer.zero_grad()` 같은 호출이 합니다."
+      "text": "`detach()`는 기울기 값에 손대지 않습니다. 기울기를 지우는 일은 옵티마이저(파라미터를 갱신하는 도구)의 `optimizer.zero_grad()`가 하며, 현재 PyTorch는 기본으로 기울기를 `None`으로 되돌립니다."
     },
     {
       "verdict": "X",
-      "text": "`detach()`는 텐서의 장치(CPU/GPU)를 바꾸지 않습니다. GPU로 옮기는 일은 `.to(\"cuda\")`나 `.cuda()`가 합니다."
+      "text": "`detach()`는 텐서가 놓인 장치(CPU나 GPU)를 바꾸지 않습니다. `x.to(\"cuda\")`나 `x.cuda()`는 텐서를 GPU에 올린 복사본을 돌려주는데, 이것이 장치를 옮기는 일입니다."
     }
   ],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "계산 기록(계산 그래프)",
+      "description": "PyTorch가 계산을 하면서 \"어떤 값에서 어떤 연산으로 이 값이 나왔는지\"를 이어 적어 둔 기록입니다.",
+      "relation": "`detach()`는 이 기록에서 텐서를 떼어 내는 함수이고, 정답 ②의 \"기록\"이 이것입니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
       "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q39",
       "PyTorch 실행 확인: answer-verification.json q039 (torch 2.15.0+cpu): requires_grad=False, 값 동일",
-      "PyTorch 공식 문서 torch.Tensor.detach (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.detach.html): 계산 그래프에서 분리된 새 텐서를 반환하고 기울기를 요구하지 않으며 원본과 저장 공간을 공유한다는 점 확인"
+      "PyTorch 공식 문서 torch.Tensor.detach (https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.detach.html) 직접 열람: 그래프에서 분리된 새 텐서를 반환하고 기울기를 요구하지 않으며 원본과 저장 공간을 공유함을 확인",
+      "PyTorch 실행 확인: .venv 직접 실행 (torch 2.15.0+cpu): y.requires_grad False, x와 y 값 동일, data_ptr 동일, torch.zeros_like(x)는 0 텐서",
+      "검토: .venv 재실행으로 y.requires_grad False, x.requires_grad True, 값·저장 공간 동일, optimizer.zero_grad() 뒤 grad None(기본 set_to_none) 확인"
     ],
     "checkedOccurrences": [
       "q039"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

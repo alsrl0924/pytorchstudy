@@ -7,23 +7,34 @@
   ],
   "core": {
     "paragraphs": [
-      "`torch.cat`은 이미 있는 차원 하나를 따라 텐서를 이어 붙입니다. 이어 붙이는 차원의 크기는 합쳐지고, 다른 차원의 크기는 두 텐서가 같아야 합니다. 차원 번호는 0부터 셉니다.",
-      "1. `dim=1`: 두 번째 자리 3 + 3 = 6이므로 `(1, 6, 3)`입니다.\n2. `dim=2`: 세 번째 자리 3 + 3 = 6이므로 `(1, 3, 6)`입니다."
+      "**코드 읽기**\n1. `a`와 `b`는 모두 shape `(1, 3, 3)`인 텐서입니다. 차원은 0번, 1번, 2번 순서로 크기가 1, 3, 3입니다.\n2. `torch.cat((a, b), dim=1)`에서 `cat`은 텐서 묶음과 차원 번호 `dim`을 받아, 그 차원을 따라 이어 붙인 텐서를 돌려줍니다. `(a, b)`처럼 텐서를 괄호로 묶어 넘기며, 새 차원은 만들지 않습니다.\n3. `torch.cat((a, b), dim=2)`는 같은 방법으로 2번 차원을 따라 이어 붙입니다.",
+      "**원리** `cat`은 이미 있는 차원 하나를 따라 텐서를 이어 붙입니다. 이어 붙이는 차원의 크기는 합쳐지고, 나머지 차원의 크기는 두 텐서가 같아야 하며 그대로 남습니다. 두 텐서가 `(1, 3, 3)`으로 같으므로 어느 차원으로 붙여도 됩니다.",
+      "**단계별 풀이**\n1. `dim=1`이면 1번 자리만 `3 + 3 = 6`이 됩니다. 나머지는 그대로이므로 `(1, 6, 3)`입니다.\n2. `dim=2`이면 2번 자리만 `3 + 3 = 6`이 됩니다. 나머지는 그대로이므로 `(1, 3, 6)`입니다.",
+      "**기억할 점** 차원 번호는 0부터 세고, 바뀌는 자리는 `dim`이 가리키는 한 곳뿐입니다. 같은 입력에 `dim=0`을 주면 `1 + 1 = 2`가 되어 `(2, 3, 3)`입니다."
     ]
   },
   "options": [],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "텐서와 shape(모양)",
+      "description": "텐서는 숫자를 줄이나 표 모양으로 담는 PyTorch의 기본 자료형입니다. shape는 각 차원(축)의 크기를 차례로 적은 값이며, 4행 5열 표는 `(4, 5)`이고 차원 번호는 0번부터 셉니다.",
+      "relation": "이 문제의 답은 모두 결과 텐서의 shape를 묻고 있습니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
       "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q29",
-      "PyTorch 실행 확인: answer-verification.json q029 (torch 2.15.0+cpu)",
-      "PyTorch 문서 torch.cat (https://docs.pytorch.org/docs/2.15/generated/torch.cat.html, 직접 열람): 주어진 기존 차원을 따라 이어 붙이며 그 차원 외 shape가 같아야 함을 확인"
+      "PyTorch 실행 확인: answer-verification.json q029 (torch 2.15.0+cpu) 일치",
+      "직접 실행 확인(.venv, torch 2.15.0+cpu): 이 설명의 모든 shape·출력 값을 같은 코드로 재현",
+      "PyTorch 공식 문서 torch.cat (https://docs.pytorch.org/docs/2.15/generated/torch.cat.html) 열람: `dim` 기본값 0, 이어 붙이는 차원을 뺀 나머지 차원의 크기가 모두 같아야 함",
+      "검수자 재확인(2026-12-04): 교재 PDF 12~13쪽 원문과 문제 은행 대조, 같은 코드를 .venv(torch 2.15.0+cpu)에서 재실행해 모든 shape·출력 일치, 아래 공식 문서 페이지(docs.pytorch.org/docs/2.15)를 다시 열어 확인: torch.cat: 기존 차원을 따라 이어 붙이고 `dim` 기본값 0, 이어 붙이는 차원 외에는 shape가 같아야 함",
+      "정답 키 의심 없음"
     ],
     "checkedOccurrences": [
       "q029"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

@@ -3,13 +3,15 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 `False`입니다. 새로 만든 텐서의 `requires_grad`는 기본 `False`이고, 연산 결과는 입력 중 하나라도 추적할 때만 `True`가 됩니다."
+    "정답은 `False`입니다. 새로 만든 텐서는 기울기 추적을 켜지 않으면 `requires_grad`가 `False`이고, 이런 텐서끼리 계산한 결과도 `False`입니다."
   ],
   "core": {
     "paragraphs": [
-      "`requires_grad`는 이 텐서에 대한 기울기(gradient)를 계산할지 나타내는 표시입니다. `torch.randn`으로 만든 텐서는 `False`가 기본값입니다. 연산 결과는 입력 텐서 중 하나라도 `True`일 때만 기울기 추적 대상이 됩니다.",
-      "1. `a = torch.randn(3, 3)`은 `requires_grad=False`입니다.\n2. `a * 3`의 입력은 `a`와 숫자 3이고 둘 다 추적하지 않습니다.\n3. 그래서 결과를 다시 `a`에 넣어도 `False`입니다.",
-      "출력은 다음과 같습니다.\n\n```\nFalse\n```"
+      "**코드 읽기**\n1. `a = torch.randn(3, 3)`에서 `torch.randn(3, 3)`은 모양 `3×3`을 받아 평균 0, 퍼짐 정도 1인 정규분포에서 뽑은 무작위 숫자로 채운 텐서(숫자 격자)를 돌려줍니다. 추적 표시를 주지 않았으므로 `a.requires_grad`는 `False`입니다.\n2. `a = a * 3`은 `a`의 모든 칸에 3을 곱한 새 텐서를 만들어 다시 이름 `a`에 붙입니다. 모양은 그대로 `3×3`이고 숫자만 달라집니다.\n3. `a.requires_grad`는 \"이 텐서의 계산을 기록하고 있는가\"를 `True` 또는 `False`로 알려 주는 속성입니다. `print(...)`가 그 값을 화면에 찍습니다.",
+      "**원리** `requires_grad=True`는 \"이 텐서가 들어간 계산을 기록해 두었다가 나중에 기울기를 구하라\"는 표시입니다. 새로 만든 텐서는 이 표시가 기본으로 꺼져 있습니다(`False`). 계산 결과는 입력 중 하나라도 표시가 켜져 있을 때만 기록 대상이 됩니다.",
+      "**단계별 풀이**\n1. `randn`으로 만든 `a`는 표시를 켜지 않았으므로 `requires_grad`가 `False`입니다.\n2. `a * 3`의 입력은 `a`와 숫자 `3`입니다. 둘 다 추적 표시가 없습니다.\n3. 추적하는 입력이 하나도 없으니 결과도 `False`입니다. 새 `a`에도 `False`가 붙습니다.\n4. 새 `a`의 `requires_grad`를 찍으면 `False`입니다.",
+      "**출력**\n```\nFalse\n```",
+      "**기억할 점** 결과의 `requires_grad`는 입력 중 하나라도 `True`일 때만 `True`입니다. 예를 들어 `w = torch.randn(3, 3, requires_grad=True)`라면 `(w * 3).requires_grad`는 `True`로 나옵니다."
     ]
   },
   "options": [],
@@ -20,11 +22,13 @@
     "sources": [
       "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q32",
       "PyTorch 실행 확인: answer-verification.json q032 (torch 2.15.0+cpu)",
-      "PyTorch 문서 autograd notes (https://docs.pytorch.org/docs/2.15/notes/autograd.html, 직접 열람, 앞 100000자): requires_grad 기본값은 `nn.Parameter`가 아니면 False이고, 입력 중 하나라도 requires grad일 때만 연산이 역전파 그래프에 기록됨을 확인"
+      "PyTorch 공식 문서 Autograd mechanics (https://docs.pytorch.org/docs/2.15/notes/autograd.html) 직접 열람(앞 100000자): requires_grad 기본값은 `nn.Parameter`가 아니면 False이고, 입력 중 하나라도 기울기를 요구할 때만 연산이 역전파 기록에 남는다는 점 확인",
+      "PyTorch 실행 확인: .venv 직접 실행 (torch 2.15.0+cpu): `a*3`은 False, `requires_grad=True`인 `w`의 `w*3`은 True",
+      "검토: 코드 읽기·단계·기억할 점의 모든 값을 .venv에서 다시 실행해 일치 확인 (a*3 False, w*3 True)"
     ],
     "checkedOccurrences": [
       "q032"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

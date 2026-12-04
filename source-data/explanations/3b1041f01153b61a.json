@@ -3,29 +3,40 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 `torch.Size([1, 3, 3])` / `torch.Size([3, 3, 1])` / `torch.Size([2, 3])`입니다. `unsqueeze`는 크기 1인 차원을 끼워 넣고, `squeeze()`는 크기 1인 차원을 모두 지웁니다."
+    "정답은 `torch.Size([1, 3, 3])` / `torch.Size([3, 3, 1])` / `torch.Size([2, 3])`입니다. `unsqueeze`는 크기 1인 차원을 원하는 자리에 끼워 넣고, `squeeze()`는 크기 1인 차원을 모두 지웁니다."
   ],
   "core": {
     "paragraphs": [
-      "`unsqueeze(dim=n)`은 n번 자리에 크기 1인 차원을 새로 넣습니다. `squeeze()`는 인자가 없으면 크기가 1인 차원을 전부 제거합니다. 원소 수는 변하지 않습니다.",
-      "1. `(3, 3)`에서 `dim=0`에 1을 넣으면 `(1, 3, 3)`입니다.\n2. `(3, 3)`에서 `dim=2`(맨 끝)에 1을 넣으면 `(3, 3, 1)`입니다.\n3. `(2, 1, 3, 1)`에서 크기 1인 두 자리를 지우면 `(2, 3)`입니다.",
-      "출력은 다음과 같습니다.\n\n```\ntorch.Size([1, 3, 3])\ntorch.Size([3, 3, 1])\ntorch.Size([2, 3])\n```"
+      "**코드 읽기**\n1. `t = torch.rand(3, 3)`에서 `torch.rand(3, 3)`은 0 이상 1 미만의 난수로 채운 3행 3열 텐서를 돌려줍니다. shape는 `(3, 3)`입니다.\n2. `t.unsqueeze(dim=0)`에서 `unsqueeze`는 `dim` 자리에 크기 1인 차원을 새로 끼운 텐서를 돌려줍니다. 원소 수와 값은 그대로이고 `.shape`는 텐서의 shape를 `torch.Size`(튜플과 비슷한 자료형)로 알려 주는 속성입니다.\n3. `t.unsqueeze(dim=2)`는 같은 방식으로 2번 자리(맨 끝)에 1을 끼웁니다.\n4. `torch.rand(2, 1, 3, 1)`은 shape `(2, 1, 3, 1)`인 난수 텐서이고, `.squeeze()`는 인자가 없으면 크기가 1인 차원을 모두 지운 텐서를 돌려줍니다.\n5. `print(...)`는 각 shape를 한 줄씩 출력하므로 줄이 세 개 나옵니다.",
+      "**원리** 차원 번호는 0부터 셉니다. shape `(3, 3)`은 0번 자리가 3, 1번 자리가 3입니다. `unsqueeze`는 크기 1짜리 빈 칸을 끼워 넣을 뿐이어서 원소는 늘지 않습니다.",
+      "**단계별 풀이**\n1. `(3, 3)`의 0번 자리에 1을 끼우면 `(1, 3, 3)`입니다.\n2. `(3, 3)`의 2번 자리, 즉 맨 끝에 1을 끼우면 `(3, 3, 1)`입니다.\n3. `(2, 1, 3, 1)`에서 크기 1인 자리는 1번과 3번입니다. 둘을 지우면 `(2, 3)`이 남습니다.",
+      "**출력 결과**\n```\ntorch.Size([1, 3, 3])\ntorch.Size([3, 3, 1])\ntorch.Size([2, 3])\n```",
+      "**기억할 점** `unsqueeze`는 `dim`이 가리키는 자리에 1을 넣고, `squeeze()`는 1인 자리를 전부 지웁니다. `(2, 1, 3, 1)`에서 3은 크기가 1이 아니므로 남습니다."
     ]
   },
   "options": [],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "텐서와 shape(모양)",
+      "description": "텐서는 숫자를 줄이나 표 모양으로 담는 PyTorch의 기본 자료형입니다. shape는 각 차원(축)의 크기를 차례로 적은 값이며, 4행 5열 표는 `(4, 5)`이고 차원 번호는 0번부터 셉니다.",
+      "relation": "이 문제의 답은 모두 결과 텐서의 shape를 묻고 있습니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
       "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q27",
-      "PyTorch 실행 확인: answer-verification.json q027 (torch 2.15.0+cpu)",
-      "PyTorch 문서 torch.unsqueeze (https://docs.pytorch.org/docs/2.15/generated/torch.unsqueeze.html, 직접 열람): dim 위치에 크기 1 차원 삽입, 예시 (4)→(1, 4)/(4, 1) 확인",
-      "PyTorch 문서 torch.squeeze (https://docs.pytorch.org/docs/2.15/generated/torch.squeeze.html, 직접 열람): dim 없이 호출하면 크기 1인 모든 차원 제거, 예시 (2,1,2,1,2)→(2,2,2) 확인"
+      "PyTorch 실행 확인: answer-verification.json q027 (torch 2.15.0+cpu) 일치",
+      "직접 실행 확인(.venv, torch 2.15.0+cpu): 이 설명의 모든 shape·출력 값을 같은 코드로 재현",
+      "PyTorch 공식 문서 torch.unsqueeze (https://docs.pytorch.org/docs/2.15/generated/torch.unsqueeze.html) 열람: `dim` 자리에 크기 1 차원을 추가함(예 `(4)`는 `(1, 4)`·`(4, 1)`)",
+      "PyTorch 공식 문서 torch.squeeze (https://docs.pytorch.org/docs/2.15/generated/torch.squeeze.html) 열람: `dim` 없이 부르면 크기 1인 차원을 모두 제거함(예 `(2,1,2,1,2)`는 `(2,2,2)`)",
+      "검수자 재확인(2026-12-04): 교재 PDF 12~13쪽 원문과 문제 은행 대조, 같은 코드를 .venv(torch 2.15.0+cpu)에서 재실행해 모든 shape·출력 일치, 아래 공식 문서 페이지(docs.pytorch.org/docs/2.15)를 다시 열어 확인: torch.unsqueeze(`dim` 자리에 크기 1 차원 삽입, 유효 범위 [-입력 차원 수-1, 입력 차원 수]), torch.squeeze(`dim` 없이는 크기 1 차원 모두 제거)",
+      "정답 키 의심 없음"
     ],
     "checkedOccurrences": [
       "q027"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

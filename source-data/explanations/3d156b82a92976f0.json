@@ -3,13 +3,15 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 `False`입니다. `torch.no_grad()` 블록 안에서는 연산 기록을 만들지 않으므로, `x`가 `requires_grad=True`여도 `x ** 2`의 결과는 `requires_grad=False`입니다."
+    "정답은 `False`입니다. `torch.no_grad()` 블록 안에서는 계산을 기록하지 않으므로, `x`가 `requires_grad=True`여도 `x ** 2`의 결과는 `False`입니다."
   ],
   "core": {
     "paragraphs": [
-      "`torch.no_grad()`는 그 블록 안의 계산을 기울기 추적 대상에서 빼는 도구입니다. 블록 안에서 연산으로 만든 텐서는 입력이 기울기를 요구하더라도 `requires_grad`가 `False`가 되고, 역전파용 기록도 남지 않습니다.",
-      "```\nwith torch.no_grad():\n    print((x ** 2).requires_grad)\nFalse\n```",
-      "블록 밖에서 같은 `x ** 2`를 계산하면 결과는 `True`입니다. `randn`이 만든 값은 실행마다 달라도 이 결과는 달라지지 않습니다."
+      "**코드 읽기**\n1. 문제에서 `x = torch.randn(3, requires_grad=True)`는 무작위 숫자 3개짜리 텐서이고, 계산을 기록하라는 표시가 켜져 있습니다.\n2. `with torch.no_grad():`는 \"이 들여쓴 블록 안의 계산은 기록하지 말라\"는 뜻입니다. 블록이 끝나면 원래대로 돌아옵니다.\n3. `x ** 2`는 `x`의 모든 칸을 제곱한 새 텐서를 만듭니다.\n4. `.requires_grad`는 그 텐서가 기록 대상인지 알려 주는 속성이고, `print(...)`가 `True` 또는 `False`를 찍습니다.",
+      "**원리** 보통은 입력 중 하나라도 `requires_grad=True`이면 결과도 기록 대상이 됩니다. 그런데 `no_grad()` 블록 안에서는 입력의 표시와 상관없이 계산이 기록되지 않습니다. 기울기가 필요 없는 평가나 예측 단계에서 메모리를 아끼려고 씁니다.",
+      "**단계별 풀이**\n1. `x`는 추적이 켜진 텐서입니다.\n2. 블록 안에서 `x ** 2`를 계산하지만 `no_grad()` 때문에 기록은 만들어지지 않습니다.\n3. 결과는 `requires_grad=False`입니다.\n4. `randn` 값은 실행마다 달라도 이 결과는 같습니다.",
+      "**출력**\n```\nFalse\n```",
+      "**기억할 점** `no_grad()` 안의 계산 결과는 항상 `False`입니다. 블록 밖에서 같은 `x ** 2`를 계산하면 `True`입니다."
     ]
   },
   "options": [],
@@ -20,12 +22,14 @@
     "sources": [
       "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q38",
       "PyTorch 실행 확인: answer-verification.json q038 (torch 2.15.0+cpu)",
-      "PyTorch 공식 문서 torch.no_grad (https://docs.pytorch.org/docs/2.15/generated/torch.no_grad.html): 블록 안 연산 결과는 입력이 기울기를 요구해도 requires_grad=False이고, 새 텐서를 만드는 함수(factory)는 영향받지 않는다는 점 확인",
-      "PyTorch 공식 문서 Autograd mechanics (https://docs.pytorch.org/docs/2.15/notes/autograd.html): no-grad 모드의 계산은 입력이 requires_grad=True여도 역전파 그래프에 기록되지 않는다는 점 확인"
+      "PyTorch 공식 문서 torch.no_grad (https://docs.pytorch.org/docs/2.15/generated/torch.no_grad.html) 직접 열람: 블록 안 연산 결과는 입력이 기울기를 요구해도 requires_grad=False임을 확인",
+      "PyTorch 공식 문서 Autograd mechanics (https://docs.pytorch.org/docs/2.15/notes/autograd.html) 직접 열람(앞 100000자): no-grad 모드의 연산은 입력이 requires_grad=True여도 역전파 기록에 남지 않는다는 점 확인",
+      "PyTorch 실행 확인: .venv 직접 실행 (torch 2.15.0+cpu): 블록 안 False(grad_fn None), 블록 밖 True",
+      "검토: .venv 재실행으로 블록 안 False(grad_fn None), 블록 밖 True 확인. 코드·단계 변경 없음"
     ],
     "checkedOccurrences": [
       "q038"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

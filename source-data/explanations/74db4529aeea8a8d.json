@@ -7,25 +7,34 @@
   ],
   "core": {
     "paragraphs": [
-      "`FloatTensor`로 만든 텐서는 32비트 실수입니다. 각 메서드는 원래 텐서는 그대로 두고 자료형을 바꾼 새 텐서를 돌려주며, 이름과 비트 수를 짝지어 외우면 됩니다. `half`는 32비트의 절반인 16비트 실수입니다.",
-      "1. `ft.half().dtype`는 16비트 실수이므로 `torch.float16`입니다.\n2. `ft.short().dtype`는 16비트 정수이므로 `torch.int16`입니다.\n3. `ft.long().dtype`는 64비트 정수이므로 `torch.int64`입니다.",
-      "```\ntorch.float16\ntorch.int16\ntorch.int64\n```"
+      "**코드 읽기**\n1. `torch.FloatTensor([1, 2, 3])`은 32비트 실수 텐서를 만듭니다. 값은 `[1., 2., 3.]`이고 자료형은 `torch.float32`이며, 이 텐서를 `ft`라는 이름에 담습니다.\n2. `ft.half()`는 `ft`를 16비트 실수로 바꾼 새 텐서를 돌려주고, 뒤의 `.dtype`은 그 텐서의 자료형 이름을 알려 주는 속성입니다. `print`는 이름만 `torch.float16`처럼 출력합니다.\n3. `ft.short()`는 16비트 정수 텐서 `[1, 2, 3]`을 돌려주므로 `.dtype`은 `torch.int16`입니다.\n4. `ft.long()`은 64비트 정수 텐서 `[1, 2, 3]`을 돌려주므로 `.dtype`은 `torch.int64`입니다. 세 메서드 모두 `ft` 자체는 바꾸지 않고 새 텐서를 만듭니다.",
+      "**원리** 텐서의 숫자는 정해진 비트(0과 1 한 칸) 수로 저장되고, 비트가 많을수록 더 큰 수와 더 정밀한 수를 담을 수 있습니다. 변환 메서드는 이름과 자료형이 짝을 이룹니다. `half`는 32비트의 절반인 16비트 실수, `short`는 짧은(16비트) 정수, `long`은 긴(64비트) 정수입니다.",
+      "**단계별 풀이**\n1. `ft.half()`는 `tensor([1., 2., 3.], dtype=torch.float16)`을 돌려주므로 `.dtype`은 `torch.float16`입니다.\n2. `ft.short()`는 `tensor([1, 2, 3], dtype=torch.int16)`을 돌려주므로 `.dtype`은 `torch.int16`입니다.\n3. `ft.long()`은 `tensor([1, 2, 3])`을 돌려주고, 이 텐서는 기본 정수형이라 `.dtype`이 `torch.int64`입니다.",
+      "**출력**\n```\ntorch.float16\ntorch.int16\ntorch.int64\n```\n`print`가 자료형 이름을 한 줄에 하나씩 차례로 출력합니다.",
+      "**기억할 점** 이름과 비트 수를 짝지어 외웁니다: `half`=실수 16, `short`=정수 16, `long`=정수 64입니다. 함정은 `int()`로, `int64`가 아니라 32비트(`int32`)입니다."
     ]
   },
   "options": [],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "자료형(dtype)",
+      "description": "텐서의 숫자가 소수인지 정수인지, 몇 비트로 저장되는지를 나타내는 이름입니다.",
+      "relation": "세 변환 메서드가 각각 어떤 자료형을 만드는지 비교하는 것이 이 문제의 전부입니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
       "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q11",
-      "PyTorch 실행 확인: answer-verification.json q011 (torch 2.15.0+cpu): torch.float16 / torch.int16 / torch.int64 일치",
-      "PyTorch 문서 tensor_attributes (https://docs.pytorch.org/docs/2.15/tensor_attributes.html): torch.float16=torch.half(16비트 실수), torch.int16=torch.short(16비트 정수), torch.int64=torch.long(64비트 정수), torch.float32=torch.float 확인 (Tensor.half/short/long 개별 문서 페이지는 열리지 않아 확인하지 못함)",
+      "PyTorch 실행 확인: answer-verification.json q011 (torch 2.15.0+cpu): torch.float16 / torch.int16 / torch.int64 일치. 직접 재실행: `ft.half()`는 `tensor([1., 2., 3.], dtype=torch.float16)`, `ft.short()`는 `tensor([1, 2, 3], dtype=torch.int16)`, 변환 뒤에도 `ft.dtype`은 `torch.float32`",
+      "PyTorch 문서 tensor_attributes (https://docs.pytorch.org/docs/2.15/tensor_attributes.html) 직접 열람: torch.float16=torch.half(16비트 실수), torch.int16=torch.short(16비트 정수), torch.int64=torch.long(64비트 정수), torch.float32=torch.float 확인",
+      "검토 재확인 2026-12-04: .venv에서 `ft.half()`, `ft.short()`, `ft.long()` 출력과 dtype 재실행 확인(`tensor([1., 2., 3.], dtype=torch.float16)`, `tensor([1, 2, 3], dtype=torch.int16)`, `tensor([1, 2, 3])`)",
       "정답 키 의심 없음: 교재 정답과 공식 문서의 자료형 표가 일치"
     ],
     "checkedOccurrences": [
       "q011"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

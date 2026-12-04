@@ -2,44 +2,49 @@
   "clusterId": "38b413b5554b686b",
   "format": 2,
   "textFormat": "markdown",
-  "negativeQuestion": false,
   "summary": [
-    "정답은 ③ 초기화되지 않은 값이 들어 있다입니다. `torch.empty`는 메모리만 확보하고 값은 채우지 않습니다."
+    "정답은 ③ 초기화되지 않은 값이 들어 있다입니다. `torch.empty(4, 2)`는 `4×2` 크기의 메모리만 확보하고 값은 채우지 않습니다."
   ],
   "core": {
     "paragraphs": [
-      "`torch.empty(4, 2)`는 4행 2열 텐서의 메모리 공간만 잡고 값은 채우지 않아서, 그 자리에 남아 있던 **초기화되지 않은 값**이 들어 있습니다. 값을 채우는 단계를 건너뛰어 빠르지만, 어떤 값이 나올지 정해져 있지 않아 0이나 1 같은 특정 값을 기대하면 안 됩니다."
+      "**코드 읽기**\n1. `torch.empty(4, 2)`는 모양(4행 2열)을 받아 그 크기의 텐서(숫자 격자)를 돌려줍니다. 텐서에 든 값은 정해 주지 않은 채로 둡니다.\n2. 돌려받은 텐서의 모양은 `torch.Size([4, 2])`(모양을 담은 값)이고, 자료형은 기본 실수형인 `torch.float32`입니다. 이 둘은 항상 같지만 안의 숫자는 실행할 때마다 다를 수 있습니다.",
+      "**원리** 값을 채우려면 칸마다 쓰기 작업이 필요합니다. `empty`는 이 작업을 건너뛰고 빈 자리만 잡기 때문에 빠릅니다. 기본 설정에서는 그 자리에 전에 쓰던 값이 남아 있으면 그 값이 보이는데, 이것이 \"초기화되지 않은 값\"입니다.",
+      "**기억할 점** 우연히 `0`이 보여도 `empty`가 `0`을 채운다는 뜻이 아닙니다. 0으로 채우려면 `torch.zeros`, 1로 채우려면 `torch.ones`, 0 이상 1 미만의 난수로 채우려면 `torch.rand`를 씁니다."
     ]
   },
   "options": [
     {
       "verdict": "X",
-      "text": "0으로 채우는 함수는 `torch.zeros`입니다. `empty`는 값을 채우지 않으므로 우연히 0이 보여도 보장되지 않습니다."
+      "text": "모든 칸을 `0`으로 채우는 함수는 `torch.zeros`입니다. `empty`는 값을 쓰지 않으므로 `0`이 나와도 보장되지 않습니다."
     },
     {
       "verdict": "X",
-      "text": "1로 채우는 함수는 `torch.ones`입니다. `empty`는 1을 채우지 않습니다."
+      "text": "모든 칸을 `1`로 채우는 함수는 `torch.ones`입니다. `empty`는 `1`도 채우지 않습니다."
     },
     {
       "verdict": "O",
-      "text": "`empty`는 값을 초기화하지 않아 메모리에 남아 있던 임의의 값이 들어 있으므로 정답입니다."
+      "text": "`empty`는 크기만큼 메모리를 확보하고 값은 쓰지 않아서, 그 자리에 남아 있던 값이 그대로 들어 있습니다."
     },
     {
       "verdict": "X",
-      "text": "0 이상 1 미만의 난수를 채우는 함수는 `torch.rand`입니다. `empty`의 값은 난수로 만든 것이 아니라 메모리에 남은 값입니다."
+      "text": "0 이상 1 미만의 난수를 채우는 함수는 `torch.rand`입니다. `empty`의 값은 난수 생성으로 만든 것이 아니라 메모리에 남아 있던 값이라 범위가 정해져 있지 않습니다."
     }
   ],
+  "negativeQuestion": false,
   "prerequisites": [],
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q5 (p.5 생성 함수 표 포함)",
-      "공식 문서 docs.pytorch.org/docs/2.15/generated/torch.empty.html: torch.empty가 초기화되지 않은 데이터로 채운 텐서를 반환함을 확인 (결정적 알고리즘 설정과 fill_uninitialized_memory를 모두 켠 경우만 NaN 등으로 채움; 초보자용 설명에서는 생략). answer-verification.json은 초기화되지 않은 메모리라 q005를 실행하지 않음",
-      "교재 p.5 표의 'empty는 0이 아님' 표현은 공식 문서의 '초기화되지 않은 데이터'보다 강한 말이라 본문에서는 '0이 보장되지 않는다'로 서술함. 정답 ③ 자체는 공식 문서와 일치하므로 정답 키 의심 없음"
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q5",
+      "PyTorch 실행 확인: .venv 직접 실행 (torch 2.15.0+cpu): `torch.empty(4,2)`의 shape `torch.Size([4, 2])`, dtype `torch.float32` 확인(값은 실행마다 달라 설명하지 않음)",
+      "공식 문서 docs.pytorch.org/docs/2.15/generated/torch.empty.html 직접 열람: torch.empty가 초기화되지 않은 데이터로 채워진 텐서를 돌려줌을 확인(결정적 알고리즘과 fill_uninitialized_memory를 함께 켠 경우만 NaN으로 채움; 이 설명에서는 기본 동작만 다룸)",
+      "공식 문서 docs.pytorch.org/docs/2.15/generated/torch.zeros.html 직접 열람: torch.zeros가 모양을 받아 0으로 채운 텐서를 돌려주고 dtype 기본값이 전역 기본 실수형임을 확인",
+      "answer-verification.json은 q005를 실행 대상에서 제외(초기화되지 않은 메모리)",
+      "정답 키 의심 없음: 교재 답과 공식 문서 내용이 일치"
     ],
     "checkedOccurrences": [
       "q005"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

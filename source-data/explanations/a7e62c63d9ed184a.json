@@ -2,77 +2,49 @@
   "clusterId": "a7e62c63d9ed184a",
   "format": 2,
   "textFormat": "markdown",
-  "negativeQuestion": true,
   "summary": [
-    "정답은 ③ `torch.onnx : 자동 미분 계산`입니다. 자동 미분은 `torch.autograd`의 역할이고, `torch.onnx`는 모델을 ONNX 형식으로 내보냅니다."
+    "정답은 ③ `torch.onnx : 자동 미분 계산`입니다. 자동 미분은 `torch.autograd`가 하고, `torch.onnx`는 모델을 ONNX 형식으로 내보내는 모듈입니다."
   ],
   "core": {
     "paragraphs": [
-      "이 문제는 **옳지 않은** 연결을 찾는 문제이므로, 모듈의 실제 역할과 다른 보기를 골라야 합니다. 기울기를 자동으로 계산하는 모듈은 `torch.autograd`이고, `torch.onnx`는 모델을 다른 프레임워크와 주고받는 ONNX 형식으로 바꿉니다."
-    ],
-    "table": {
-      "caption": "모듈과 역할",
-      "columns": [
-        "모듈",
-        "역할"
-      ],
-      "rows": [
-        [
-          "`torch`",
-          "텐서와 수학 함수"
-        ],
-        [
-          "`torch.nn`",
-          "신경망 레이어"
-        ],
-        [
-          "`torch.optim`",
-          "파라미터 최적화"
-        ],
-        [
-          "`torch.autograd`",
-          "자동 미분"
-        ],
-        [
-          "`torch.onnx`",
-          "ONNX 형식으로 모델 내보내기"
-        ]
-      ]
-    }
+      "**원리**\n1. `torch`: 텐서(숫자 격자)와 그 위의 수학 함수(합, 평균 등)를 제공합니다.\n2. `torch.nn`: 신경망의 층과 손실 함수를 제공합니다.\n3. `torch.optim`: 옵티마이저, 즉 파라미터(모델이 학습으로 고치는 값)를 갱신하는 알고리즘을 제공합니다.\n4. `torch.autograd`: 기울기를 자동으로 계산합니다.\n5. `torch.onnx`: 모델을 ONNX 공통 형식으로 내보냅니다.",
+      "**기억할 점** 이 문제는 \"옳지 않은 것\"을 고르므로, 모듈 이름 뒤의 역할이 위 표와 어긋난 보기가 답입니다. 자동 미분은 `torch.autograd`이고, \"자동 미분 계산\"이 `onnx`나 `optim`에 붙어 있으면 어긋난 연결입니다."
+    ]
   },
   "options": [
     {
       "verdict": "O",
-      "text": "`torch.nn`은 신경망 레이어를 제공하므로 옳은 연결이며, 따라서 답이 아닙니다."
+      "text": "`torch.nn`은 `Linear`(입력 숫자들을 곱하고 더해 새 숫자들로 바꾸는 층), `Conv2d`(이미지용 합성곱 층) 같은 층을 제공하므로 옳은 연결입니다. 옳은 연결이라서 문제가 찾는 \"옳지 않은 것\"이 아닙니다."
     },
     {
       "verdict": "O",
-      "text": "`torch.optim`은 최적화 알고리즘으로 파라미터를 갱신하므로 옳은 연결입니다."
+      "text": "`torch.optim`은 `SGD`, `Adam`(둘 다 기울기로 파라미터를 고치는 방법의 이름) 같은 알고리즘으로 파라미터를 갱신(최적화)하므로 옳은 연결입니다."
     },
     {
       "verdict": "X",
-      "text": "자동 미분은 `torch.autograd`가 담당하므로, 이를 `torch.onnx`와 연결한 이 보기가 옳지 않습니다."
+      "text": "`torch.onnx`는 모델을 ONNX 형식으로 바꿔 내보내는 모듈이고, 기울기를 계산하지 않습니다. 자동 미분 계산은 `torch.autograd`의 역할이므로 이 연결이 옳지 않습니다."
     },
     {
       "verdict": "O",
       "text": "`torch` 패키지는 다차원 텐서 자료구조와 그 위의 수학 연산을 제공하므로 옳은 연결입니다."
     }
   ],
+  "negativeQuestion": true,
   "prerequisites": [],
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q4 (p.3 모듈 표 포함)",
-      "공식 문서 docs.pytorch.org/docs/2.15/torch.html: torch 패키지가 다차원 텐서 자료구조와 그 위의 수학 연산을 제공함을 확인",
-      "공식 문서 docs.pytorch.org/docs/2.15/nn.html: torch.nn이 레이어 등을 제공함을 확인",
-      "공식 문서 docs.pytorch.org/docs/2.15/optim.html: torch.optim이 최적화 알고리즘 패키지임을 확인",
-      "공식 문서 docs.pytorch.org/docs/2.15/autograd.html: 자동 미분은 torch.autograd임을 확인",
-      "공식 문서 docs.pytorch.org/docs/2.15/onnx.html: torch.onnx가 ONNX 형식 변환 모듈임을 확인",
-      "정답 키 의심 없음: 교재 부록 2 정답 ③과 공식 문서가 일치"
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q4",
+      "공식 문서 docs.pytorch.org/docs/2.15/torch.html 직접 열람: torch 패키지가 다차원 텐서 자료구조와 수학 연산(합·평균 같은 reduction 포함)을 제공함을 확인",
+      "공식 문서 docs.pytorch.org/docs/2.15/nn.html 직접 열람: torch.nn이 층, 손실 함수를 제공함을 확인",
+      "공식 문서 docs.pytorch.org/docs/2.15/optim.html 직접 열람: torch.optim이 최적화 알고리즘 패키지임을 확인",
+      "공식 문서 docs.pytorch.org/docs/2.15/autograd.html 직접 열람: 자동 미분은 torch.autograd임을 확인",
+      "공식 문서 docs.pytorch.org/docs/2.15/onnx.html 직접 열람: torch.onnx가 ONNX 변환 모듈임을 확인",
+      "정답 키 의심 없음: 교재 답과 공식 문서 내용이 일치"
     ],
     "checkedOccurrences": [
       "q004"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

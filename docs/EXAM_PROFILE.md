@@ -32,6 +32,7 @@ The user could not follow the concise explanations. For this exam the guide's le
 - Choice `options`: say in plain words what each option's function or term really does, 1–3 sentences each.
 - `prerequisites`: at most 3, only background ideas the reader needs but `core` cannot carry (텐서, 기울기, 배치, …); never repeat `core`.
 - Reviewers also check: every PyTorch name is explained at first use, no calculation step is skipped, and every numeric try-out matches the real arithmetic.
+- Reference examples (reviewed pilot; the user approved this depth on 2026-12-04 and asked to keep it, not go simpler): `source-data/explanations/79eccd1916855085.json` (Q34, calculation), `dbdb9e2bc90d656f.json` (Q69, shape tracing with 본문 code), `7384feebfb384feb.json` (Q60, choice).
 
 ## Evidence
 

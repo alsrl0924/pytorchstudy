@@ -3,29 +3,38 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 shape `(1, 16, 5, 5)`, `in_features`는 400입니다. 합성곱(커널 5, 패딩 0)은 크기를 4 줄이고, `MaxPool2d(2)`는 크기를 절반으로 줄입니다."
+    "정답은 shape `(1, 16, 5, 5)`, `in_features`는 `400`입니다. 커널 5 합성곱은 한 변을 4 줄이고 `MaxPool2d(2)`는 절반으로 줄이며, `Linear`에는 `16 × 5 × 5`를 한 줄로 펴서 넣기 때문입니다."
   ],
   "core": {
     "paragraphs": [
-      "풀링의 stride 기본값은 커널 크기와 같으므로 `MaxPool2d(2)`는 2×2 구간마다 가장 큰 값 하나만 남겨 크기를 절반으로 내립니다. `Linear`에 넣으려면 마지막 (C, H, W)를 한 줄로 펴므로 `in_features = C × H × W`입니다.",
-      "1. `Conv2d(3, 6, 5)`: 32 − 5 + 1 = 28, `(1, 6, 28, 28)`\n2. `MaxPool2d(2)`: 28 ÷ 2 = 14, `(1, 6, 14, 14)`\n3. `Conv2d(6, 16, 5)`: 14 − 5 + 1 = 10, `(1, 16, 10, 10)`\n4. `MaxPool2d(2)`: 10 ÷ 2 = 5, `(1, 16, 5, 5)`\n5. `in_features` = 16 × 5 × 5 = `400`"
+      "**코드 읽기**\n1. 입력 `(1, 3, 32, 32)`는 `(N, C, H, W)` 순서로 이미지 1장, 채널 3개(컬러), 높이 32, 너비 32입니다.\n2. `Conv2d(3, 6, 5)`는 이미지 위에서 작은 창(커널)을 옮겨 가며 새 이미지를 만드는 합성곱 층입니다(코드에서는 `nn.Conv2d`로 씁니다. `nn`은 `torch.nn` 모듈의 줄임 이름입니다.). 인자는 순서대로 입력 채널 `3`, 출력 채널 `6`, 커널 `5`(5×5)입니다.\n3. 스트라이드(창을 옮기는 칸 수)는 기본값 `1`, 패딩(덧대는 칸)은 기본값 `0`입니다.\n4. `MaxPool2d(2)`는 2×2 칸 묶음마다 가장 큰 값 하나만 남겨 새 이미지를 만드는 풀링 층입니다. 스트라이드 기본값이 커널 크기 `2`와 같아 묶음이 겹치지 않습니다.\n5. `Conv2d(6, 16, 5)`는 입력 채널 `6`, 출력 채널 `16`, 커널 5×5인 두 번째 합성곱 층이고, 뒤의 `MaxPool2d(2)`는 위와 같습니다.\n6. `Linear(in_features, out_features)`는 숫자 한 줄(벡터)을 받아 계산하는 완전연결 층입니다. 이미지 모양 `(C, H, W)`의 모든 칸을 한 줄로 펴서 넣으므로 `in_features = C × H × W`입니다.",
+      "**원리**\n1. 합성곱은 채널 수를 둘째 인자로 바꾸고, 풀링은 채널 수를 바꾸지 않습니다.\n2. 기호는 `I` 입력 한 변의 크기, `K` 커널(이미지 위를 훑는 작은 창) 크기, `P` 패딩, `S` 스트라이드, `D` 확장입니다. 패딩은 가장자리 한쪽에 덧대는 칸 수, 스트라이드는 창을 한 번에 옮기는 칸 수, 확장은 커널 칸 사이를 벌리는 정도(기본값 `1`)입니다.\n3. 한 변의 출력 크기는 네 단계로 구합니다. 확장된 커널 크기 `K_eff = K + (D − 1) × (K − 1)`(`D = 1`이면 `K_eff = K`), 패딩 후 크기 `I_pad = I + 2P`, 커널이 움직일 수 있는 거리 `V = I_pad − K_eff`를 차례로 구합니다. 마지막은 `O = ⌊V ÷ S⌋ + 1`이고 `⌊ ⌋`는 소수점 아래를 버리는 내림입니다.\n4. 풀링도 같은 공식을 쓰며 `MaxPool2d(2)`는 `K = 2, P = 0`이고, `S`의 기본값이 `K`와 같아 `S = 2`입니다. 풀링은 채널 수를 바꾸지 않습니다.",
+      "**단계별 풀이**\n1. 시작은 `(1, 3, 32, 32)`입니다. 확장은 기본값 `D = 1`이므로 모든 층에서 `K_eff = K`입니다.\n2. `Conv2d(3, 6, 5)`는 `K = 5, P = 0, S = 1`입니다. 패딩 후 `32 + 2 × 0 = 32`, 거리 `32 − 5 = 27`, `27 ÷ 1 = 27`에 1을 더해 `28`이고, 채널이 `6`이므로 `(1, 6, 28, 28)`입니다.\n3. `MaxPool2d(2)`는 `K = 2, P = 0, S = 2`입니다. 패딩 후 `28 + 2 × 0 = 28`, 거리 `28 − 2 = 26`, `26 ÷ 2 = 13`에 1을 더해 `14`이고, 채널은 그대로 `6`이므로 `(1, 6, 14, 14)`입니다.\n4. `Conv2d(6, 16, 5)`는 `K = 5, P = 0, S = 1`입니다. 패딩 후 `14 + 2 × 0 = 14`, 거리 `14 − 5 = 9`, `9 ÷ 1 = 9`에 1을 더해 `10`이고, 채널이 `16`이므로 `(1, 16, 10, 10)`입니다.\n5. `MaxPool2d(2)`는 `K = 2, P = 0, S = 2`입니다. 패딩 후 `10 + 2 × 0 = 10`, 거리 `10 − 2 = 8`, `8 ÷ 2 = 4`에 1을 더해 `5`이고, 채널은 그대로 `16`이므로 `(1, 16, 5, 5)`입니다.\n6. `Linear`의 `in_features`는 `16 × 5 × 5 = 16 × 25 = 400`입니다.",
+      "**PyTorch 확인** 아래 코드를 실제 PyTorch로 실행했습니다. `torch.zeros(1, 3, 32, 32)`는 0으로 채운 텐서, `.shape`는 텐서의 모양, `x.flatten(1)`은 둘째 축부터 끝까지를 한 줄로 펴 `(배치, 펼친 길이)` 모양으로 만든 텐서입니다.\n```python\nimport torch\nimport torch.nn as nn\nx = torch.zeros(1, 3, 32, 32)\nlayers = [nn.Conv2d(3, 6, 5), nn.MaxPool2d(2), nn.Conv2d(6, 16, 5), nn.MaxPool2d(2)]\nfor layer in layers:\n    x = layer(x)\n    print(x.shape)\nprint(x.flatten(1).shape)\n```",
+      "**출력**\n```\ntorch.Size([1, 6, 28, 28])\ntorch.Size([1, 6, 14, 14])\ntorch.Size([1, 16, 10, 10])\ntorch.Size([1, 16, 5, 5])\ntorch.Size([1, 400])\n```\n앞의 네 줄은 층을 하나 지날 때마다의 shape이고, 마지막 줄 `[1, 400]`이 `Linear`에 넣을 `(배치, in_features)`입니다. 손 계산과 같습니다.",
+      "**기억할 점** `Linear`에 들어가는 숫자는 `C × H × W`이며 배치 `1`은 곱하지 않습니다. 풀링 뒤에는 채널이 변하지 않으므로 `16`이 그대로 곱해집니다."
     ]
   },
   "options": [],
   "negativeQuestion": false,
-  "prerequisites": [],
+  "prerequisites": [
+    {
+      "term": "합성곱·풀링 층",
+      "description": "합성곱은 작은 창으로 이미지의 특징을 뽑는 층이고, 풀링은 칸 묶음을 하나로 줄여 크기를 줄이는 층입니다.",
+      "relation": "이 문제는 두 층이 번갈아 한 변의 크기를 어떻게 바꾸는지 따라가며 마지막 크기를 구합니다."
+    }
+  ],
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q101",
-      "PyTorch 실행 확인: answer-verification.json q101 (torch 2.15.0+cpu): 교재 답 (1, 16, 5, 5) / 400과 일치",
-      "Conv2d 문서 (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html, 검토 단계에서 직접 열람): 출력 크기 = ⌊(입력 + 2×padding − dilation×(kernel − 1) − 1) ÷ stride + 1⌋, stride 1·padding 0·dilation 1이 기본값이고 kernel_size·stride·padding·dilation은 튜플(세로, 가로)로 줄 수 있음을 확인",
-      "MaxPool2d 문서 (https://docs.pytorch.org/docs/2.15/generated/torch.nn.MaxPool2d.html, 검토 단계에서 직접 열람): stride 기본값은 kernel_size, 창마다 최댓값 하나를 남기며 기본은 내림(floor)임을 확인",
-      "정답 키 의심 없음: 교재 정답, 실행 결과, 문서 공식이 일치"
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q101 (38쪽), 출력 크기 4단계 공식과 Linear in_features 설명 (36–37쪽)",
+      "PyTorch 실행 확인: answer-verification.json q101 (torch 2.15.0+cpu): 교재 답과 일치. 같은 계산을 .venv(Windows, CPU, torch 2.15.0+cpu)에서 리뷰어가 다시 실행해 (1, 6, 28, 28), (1, 6, 14, 14), (1, 16, 10, 10), (1, 16, 5, 5), flatten (1, 400) 확인",
+      "PyTorch 문서 torch.nn.Conv2d (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html) 직접 열람: 인자 순서 in_channels, out_channels, kernel_size, stride=1, padding=0, dilation=1, H_out = floor((H_in + 2×padding − dilation×(kernel_size − 1) − 1) ÷ stride + 1)로 교재의 4단계 공식(K_eff = D(K − 1) + 1)과 같은 식임, 정수 하나 또는 (높이, 너비) 튜플 허용 확인",
+      "PyTorch 문서 torch.nn.MaxPool2d (https://docs.pytorch.org/docs/2.15/generated/torch.nn.MaxPool2d.html) 직접 열람: stride 기본값은 kernel_size, padding 기본값 0, ceil_mode 기본값 False(내림), 창마다 최댓값 출력, H_out 공식이 Conv2d와 같은 형태임 확인"
     ],
     "checkedOccurrences": [
       "q101"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

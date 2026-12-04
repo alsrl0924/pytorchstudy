@@ -3,13 +3,14 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 (가) `32`, (나) `6`입니다. `⌊(I + 2P − K) ÷ S⌋ + 1`에 값을 넣고, 나누어떨어지지 않으면 소수점 아래를 버립니다."
+    "정답은 (가) `32`, (나) `6`입니다. `⌊(I + 2P − K) ÷ S⌋ + 1`에 숫자를 넣고, (가)는 `31.5`의 소수점 아래를 버립니다."
   ],
   "core": {
     "paragraphs": [
-      "출력 크기는 `⌊(I + 2P − K) ÷ S⌋ + 1`입니다. 기호는 다음과 같습니다.\n\n- `I`: 입력 크기(한 변)\n- `K`: 커널 크기\n- `P`: 패딩(입력 양쪽에 `P`칸씩 덧붙이는 칸 수)\n- `S`: 스트라이드(커널이 한 번에 움직이는 칸 수)\n- `⌊ ⌋`: 소수점 아래를 버린다는 기호",
-      "스트라이드가 2이면 커널이 두 칸씩 움직이므로 출력이 대략 절반이 됩니다.",
-      "1. (가) `⌊(64 + 2 − 3) ÷ 2⌋ + 1 = ⌊31.5⌋ + 1 = 31 + 1 = 32`\n2. (나) `⌊(13 + 0 − 3) ÷ 2⌋ + 1 = 5 + 1 = 6`\n\n(가)는 `63 ÷ 2 = 31.5`라서 버림이 필요하고, (나)는 `10 ÷ 2 = 5`로 딱 나누어떨어집니다."
+      "**원리** 합성곱 출력 크기는 아래 식으로 구합니다. `I`는 입력 크기(한 변), `K`는 커널 크기, `P`는 패딩(입력 둘레에 덧붙이는 칸 수, 양쪽이라 `2P`), `S`는 스트라이드(커널이 한 번에 움직이는 칸 수), `⌊ ⌋`는 소수점 아래를 버린다는 기호입니다.\n\n출력 크기 = ⌊(I + 2P − K) ÷ S⌋ + 1\n\n이 식은 확장(dilation)이 없는 기본 설정(`D = 1`)일 때의 식입니다.",
+      "**단계별 풀이**\n1. (가) 패딩한 입력 크기는 `64 + 2 × 1 = 66`입니다. 확장이 없어 실제 커널 크기는 `3`이고, 커널이 움직일 수 있는 거리는 `66 − 3 = 63`입니다.\n2. (가) 스트라이드 `2`로 나누면 `63 ÷ 2 = 31.5`이고, 소수점 아래를 버리면 `⌊31.5⌋ = 31`입니다. 커널이 첫 자리에서 시작하므로 처음 위치 `1`을 더해 `31 + 1 = 32`입니다.\n3. (나) 패딩한 입력 크기는 `13 + 2 × 0 = 13`입니다. 확장이 없어 실제 커널 크기는 `3`이고, 커널이 움직일 수 있는 거리는 `13 − 3 = 10`입니다.\n4. (나) 스트라이드 `2`로 나누면 `10 ÷ 2 = 5`라서 나누어떨어지므로 `⌊5⌋ = 5`입니다. 커널이 첫 자리에서 시작하므로 처음 위치 `1`을 더해 `5 + 1 = 6`입니다.",
+      "**출력** `nn.Conv2d(1, 1, K, stride=S, padding=P)`(`nn`은 `torch.nn`의 줄임말)로 입력 채널 1, 출력 채널 1, 커널 `K`, 스트라이드 `S`, 패딩 `P`인 합성곱 층을 만들고 `torch.zeros(1, 1, I, I)`(`I × I` 크기의 0 입력)를 넣었습니다. 실제 실행에서 출력의 `.shape`(텐서의 모양을 알려 주는 속성)는 (가) `torch.Size([1, 1, 32, 32])`, (나) `torch.Size([1, 1, 6, 6])`였습니다. 높이·너비가 계산한 `32`, `6`과 같습니다.",
+      "**기억할 점** 스트라이드가 `2`이면 출력이 대략 절반이 됩니다. (가)처럼 `31.5`가 나오면 `32`로 올리지 않고 `31`로 버린 뒤 `1`을 더합니다."
     ]
   },
   "options": [],
@@ -18,16 +19,17 @@
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q97",
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q97, 정답 (가) 32 (나) 6",
       "PyTorch 실행 확인: answer-verification.json q097 (torch 2.15.0+cpu): 교재 정답과 출력 일치",
-      "PyTorch 문서 torch.nn.Conv2d (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html): dilation은 커널 점 사이의 간격을 조절한다는 설명, 가중치 shape (out_channels, in_channels/groups, kernel_size[0], kernel_size[1]), 편향 shape (out_channels)와 bias 기본값 True, 출력 크기 식 ⌊(H_in + 2 × padding − dilation × (kernel_size − 1) − 1) ÷ stride + 1⌋ 확인 (dilation=1일 때 위 식과 동일)",
       "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf p.36~37 본문 텍스트: 출력 크기 공식과 기호 표 확인",
-      "정답 키 의심 없음: 교재 정답과 실행 결과가 일치",
-      "독립 재검토 재실행 (.venv, torch 2.15.0+cpu, Windows): (가) 32, (나) 6 재확인"
+      "PyTorch 공식 문서 torch.nn.Conv2d (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html) 직접 열람: 인자 순서 in_channels, out_channels, kernel_size, 기본값 stride 1, padding 0, dilation 1, bias True, dilation은 커널 점 사이의 간격, weight shape (out_channels, in_channels/groups, kernel_size[0], kernel_size[1]), bias shape (out_channels), H_out 공식 확인",
+      "PyTorch 실행 확인(.venv, torch 2.15.0+cpu, Windows): (64,3,1,2)→32, (13,3,0,2)→6 (Conv2d 출력 shape)",
+      "검수 재실행: .venv(torch 2.15.0+cpu, Windows)에서 해설의 모든 수치·출력이 일치함을 직접 확인",
+      "정답 키 의심 없음"
     ],
     "checkedOccurrences": [
       "q097"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

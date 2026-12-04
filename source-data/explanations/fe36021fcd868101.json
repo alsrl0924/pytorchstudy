@@ -3,30 +3,33 @@
   "format": 2,
   "textFormat": "markdown",
   "summary": [
-    "정답은 ③ \"커널이 커서 오류가 난다\"입니다. 패딩이 없으면 5×5 입력에는 7×7 커널을 놓을 자리가 없어 `RuntimeError`가 납니다."
+    "정답은 ③ \"커널이 커서 오류가 난다\"입니다. 패딩이 없으면 5×5 입력 안에 7×7 커널을 놓을 자리가 없어서 PyTorch가 `RuntimeError`를 냅니다."
   ],
   "core": {
     "paragraphs": [
-      "합성곱 출력 한 변의 크기는 (입력 − 커널) ÷ 스트라이드 + 1입니다(패딩 없음, 기본 설정 기준). 여기서는 (5 − 7) ÷ 1 + 1 = **−1**입니다.",
-      "크기가 0 이하이면 커널을 한 번도 올려 놓을 수 없어 PyTorch는 음수 크기의 텐서를 만들지 않고 `RuntimeError`를 냅니다. 실제로 실행하면 다음과 같습니다.\n\n```\nnn.Conv2d(1, 1, 7)(torch.zeros(1, 1, 5, 5))\nRuntimeError: Calculated padded input size per channel: (5 x 5). Kernel size: (7 x 7). Kernel size can't be greater than actual input size\n```"
+      "**코드 읽기**\n1. `nn.Conv2d(1, 1, 7)`에서 `nn`은 신경망 층 모음인 `torch.nn`의 줄임말이고, `Conv2d`는 합성곱 층(입력 이미지 위에서 작은 창을 옮겨 가며 계산해 새 이미지를 만드는 층)을 만듭니다. 인자는 차례로 입력 채널 수 `1`, 출력 채널 수 `1`, 커널(그 작은 창) 한 변 `7`이라서 커널은 7×7입니다.\n2. 스트라이드(창을 한 번에 옮기는 칸 수), 패딩(가장자리에 덧붙이는 0 칸 수), 확장(dilation, 창 원소 사이의 간격)은 쓰지 않았으므로 기본값 `stride=1`, `padding=0`, `dilation=1`입니다.\n3. 입력은 `torch.zeros(1, 1, 5, 5)`로 만들 수 있습니다. `torch.zeros`는 모양을 받아 0으로 채운 텐서(숫자 격자)를 돌려주며, 여기서는 `(N, C, H, W)` 순서로 이미지 1장, 채널 1개, 높이 5, 너비 5입니다.\n4. `nn.Conv2d(1, 1, 7)(torch.zeros(1, 1, 5, 5))`처럼 층 뒤에 입력을 괄호로 붙이면 그 입력으로 합성곱을 계산합니다.",
+      "**원리** 합성곱은 커널을 입력 위에 올려 놓고 한 칸씩 옮기며 계산하고, 교재는 한 변의 출력 크기를 네 단계로 구합니다. `K_eff = K + (D − 1) × (K − 1)`(확장된 커널 크기), `I_pad = I + 2P`(패딩 후 입력 크기), `V = I_pad − K_eff`(커널이 움직일 수 있는 거리), `O = ⌊V ÷ S⌋ + 1`입니다. 기호는 `K` 커널, `D` 확장, `I` 입력 한 변, `P` 패딩, `S` 스트라이드이고, `⌊ ⌋`는 소수점 아래를 버리는 내림입니다.",
+      "**단계별 풀이**\n1. 확장된 커널 크기: `K_eff = 7 + (1 − 1) × (7 − 1) = 7 + 0 = 7`입니다. 확장 `D`가 기본값 1이므로 커널 크기와 같습니다.\n2. 패딩을 더한 입력: `I_pad = 5 + 2 × 0 = 5`입니다.\n3. 커널이 움직일 수 있는 거리: `V = 5 − 7 = −2`입니다. 음수이므로 커널이 입력보다 큽니다.\n4. 스트라이드 1로 나누고 내림합니다: `⌊−2 ÷ 1⌋ = −2`이고, 1을 더하면 `O = −2 + 1 = −1`입니다.\n5. 길이가 −1인 텐서는 만들 수 없으므로 PyTorch는 `RuntimeError`(실행 중 오류)를 냅니다.",
+      "**출력** 실제로 실행하면 다음 오류가 나옵니다(`torch 2.15.0+cpu`, Windows CPU).\n\n```\nRuntimeError: Calculated padded input size per channel: (5 x 5). Kernel size: (7 x 7). Kernel size can't be greater than actual input size\n```\n\n`padded input size`는 패딩을 더한 입력 크기이고, 마지막 문장은 \"커널이 실제 입력보다 클 수 없다\"는 뜻입니다.",
+      "**기억할 점** 패딩 없이 `V`가 음수이면 커널이 입력보다 큰 것이며 오류입니다. 식에서 −1이 나와도 −1 크기의 결과가 출력되는 것이 아니라 오류가 납니다."
     ]
   },
   "options": [
     {
       "verdict": "X",
-      "text": "출력 크기가 1이 되려면 입력이 커널과 같은 7이어야 합니다. 입력 5는 커널 7보다 작아서 해당하지 않습니다."
+      "text": "출력 크기가 1이 되려면 `V`가 0이어야 합니다. 예를 들어 입력이 7이면 `V = 7 − 7 = 0`, `O = 0 ÷ 1 + 1 = 1`입니다. 이 문제의 5×5 입력은 패딩이 없으면 `V = −2`이므로 해당하지 않습니다(`padding=1`을 주면 `I_pad = 7`, `V = 0`, `O = 1`이라 출력 모양이 `[1, 1, 1, 1]`이 되지만 이 문제에는 패딩이 없습니다)."
     },
     {
       "verdict": "X",
-      "text": "식에 넣으면 −1이 나오지만 길이가 −1인 텐서는 없으므로 결과로 출력되지 않고 오류가 납니다."
+      "text": "식에 넣으면 −1이 나오는 것은 맞지만, 그것은 결과 크기로 출력되지 않습니다. 크기가 음수인 텐서는 만들 수 없어서 PyTorch가 오류를 냅니다."
     },
     {
       "verdict": "O",
-      "text": "입력(5)이 커널(7)보다 작아 (5 − 7) ÷ 1 + 1 = −1이 되므로 `RuntimeError`가 납니다."
+      "text": "5×5 입력이 7×7 커널보다 작으므로 커널을 놓을 수 없어 `RuntimeError`가 납니다."
     },
     {
       "verdict": "X",
-      "text": "`padding` 기본값은 0이며 PyTorch가 커널에 맞춰 패딩을 자동으로 붙이지 않습니다. 패딩은 직접 지정해야 합니다."
+      "text": "`padding`의 기본값은 0이고 PyTorch는 커널에 맞춰 패딩을 대신 붙이지 않습니다. 패딩은 직접 정해야 하며, 예를 들어 `padding=3`을 주면 `I_pad = 5 + 6 = 11`, `V = 11 − 7 = 4`, `O = 4 ÷ 1 + 1 = 5`가 되어 출력 모양이 `[1, 1, 5, 5]`입니다."
     }
   ],
   "negativeQuestion": false,
@@ -34,15 +37,16 @@
   "review": {
     "status": "reviewed",
     "sources": [
-      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q105",
-      "PyTorch 실행 확인: answer-verification.json q105 (torch 2.15.0+cpu): 교재 답과 일치 (RuntimeError 확인)",
-      "Conv2d 문서 (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html, 이번 검토에서 직접 열람): 출력 크기 식 ⌊(H_in + 2·padding − dilation·(kernel_size − 1) − 1) ÷ stride + 1⌋ 확인",
-      "정답 키 의심 없음: 교재 정답·실행 결과 일치",
-      "검토 재실행 (.venv, torch 2.15.0+cpu, Windows): 위 코드가 RuntimeError와 위 메시지를 그대로 출력함"
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf Q105 (38쪽), 부록 해설 47쪽",
+      "교재 PDF 원문: PyTorch_CNN_핵심정리.pdf 36~37쪽 출력 크기 공식 네 단계 (K_eff, I_pad, V, O), 전 문제 쪽수는 위 항목 참조",
+      "PyTorch 실행 확인: answer-verification.json q105 (torch 2.15.0+cpu): 교재 답 ③과 일치, RuntimeError 확인",
+      "Conv2d 문서 (https://docs.pytorch.org/docs/2.15/generated/torch.nn.Conv2d.html, 검토자가 직접 열람): 인자 순서 in_channels, out_channels, kernel_size, 기본값 stride 1, padding 0, dilation 1, 출력 크기 식 ⌊(H_in + 2·padding − dilation·(kernel_size − 1) − 1) ÷ stride + 1⌋ 확인. 커널이 입력보다 클 때의 동작은 문서에 없음(실행으로 RuntimeError 확인)",
+      "검토자 재실행 (.venv, torch 2.15.0+cpu, Windows CPU): padding 0은 RuntimeError(해설에 인용한 문구와 일치), padding=1은 [1, 1, 1, 1], padding=3은 [1, 1, 5, 5], 입력 7은 [1, 1, 1, 1] 확인",
+      "정답 키 의심 없음 (0건)"
     ],
     "checkedOccurrences": [
       "q105"
     ],
-    "checkedAt": "2026-12-01"
+    "checkedAt": "2026-12-04"
   }
 }

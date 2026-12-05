@@ -22,6 +22,16 @@ export type Question = {
   sourceExplanation: string;
   sourceFile: string;
   page: number;
+  /** 1 기초 · 2 표준 · 3 응용 · 4 고난도, from public/data/difficulty.json */
+  difficulty?: Difficulty;
+};
+
+export type Difficulty = 1 | 2 | 3 | 4;
+
+export type DifficultyData = {
+  labels: Record<string, string>;
+  criteria: Record<string, string>;
+  levels: Record<string, Difficulty>;
 };
 
 export type Context = { id: string; label: string; page: number; kind: "code" | "table"; text: string };

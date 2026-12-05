@@ -6,7 +6,7 @@ import { Check, ChevronDown, FileCode2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { CodeBlock } from "@/components/code-block";
-import { CIRCLED } from "@/lib/data";
+import { CIRCLED, DIFFICULTY_LABEL } from "@/lib/data";
 import type { Question, QuestionBank } from "@/lib/types";
 
 export function kindBadgeClass(kind: Question["kind"]) {
@@ -32,6 +32,12 @@ export function QuestionHead({
         <Badge variant="secondary" className="rounded-lg">
           {["Ⅰ", "Ⅱ", "Ⅲ"][question.part - 1]}. {section?.title.replace(/^\d+\.\s*/, "")}
         </Badge>
+        {question.difficulty && (
+          <Badge variant="outline" className="rounded-lg" title="AI가 매긴 참고용 난이도">
+            <span aria-hidden className="text-amber-500">{"★".repeat(question.difficulty)}</span>
+            {DIFFICULTY_LABEL[question.difficulty]}
+          </Badge>
+        )}
         {wrongCount > 0 && (
           <Badge variant="destructive" className="rounded-lg">
             누적 오답 {wrongCount}회

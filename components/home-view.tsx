@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { buildSessionIds, defaultPoolOptions, filterPool, type KindFilter, type PoolOptions } from "@/lib/data";
+import { buildSessionIds, defaultPoolOptions, DIFFICULTY_LABEL, filterPool, type KindFilter, type LevelFilter, type PoolOptions } from "@/lib/data";
 import { accuracy, type ProgressStore } from "@/lib/progress";
 import type { QuestionBank } from "@/lib/types";
 import type { SessionSpec } from "@/components/session-view";
@@ -65,8 +65,9 @@ export function HomeView({
       return;
     }
     const kindLabel = chosen.kind === "all" ? "" : chosen.kind === "choice" ? " · 선다형" : ` · ${chosen.kind}`;
+    const levelLabel = chosen.level === "all" ? "" : ` · ${DIFFICULTY_LABEL[chosen.level]}`;
     const extra = chosen.onlyWrong ? " · 오답" : chosen.unsolvedOnly ? " · 안 푼 문제" : "";
-    onStart({ ids, mode: overrideMode ?? mode, title: `${scopeTitle(chosen.scope)}${kindLabel}${extra}` });
+    onStart({ ids, mode: overrideMode ?? mode, title: `${scopeTitle(chosen.scope)}${kindLabel}${levelLabel}${extra}` });
   }
 
   const kinds: { id: KindFilter; label: string; icon: typeof Code2 }[] = [
@@ -75,6 +76,10 @@ export function HomeView({
     { id: "출력 예측", label: "출력 예측", icon: Code2 },
     { id: "계산", label: "계산", icon: Calculator },
   ];
+
+  const levels: LevelFilter[] = ["all", 1, 2, 3, 4];
+  const levelCount = (level: LevelFilter) =>
+    level === "all" ? bank.questions.length : bank.questions.filter((question) => question.difficulty === level).length;
 
   return (
     <div className="mx-auto grid max-w-[1480px] gap-7 px-4 py-6 sm:px-7 lg:grid-cols-[300px_minmax(0,1fr)] lg:py-8">
@@ -120,7 +125,7 @@ export function HomeView({
               <button
                 key={part.id}
                 type="button"
-                onClick={() => start({ scope: `part:${part.id}`, kind: "all", onlyWrong: false, unsolvedOnly: false })}
+                onClick={() => start({ scope: `part:${part.id}`, kind: "all", level: "all", onlyWrong: false, unsolvedOnly: false })}
                 className="group flex items-center gap-3 rounded-2xl border border-transparent bg-card p-3.5 text-left transition-all hover:border-border hover:bg-accent"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-sm font-black text-primary">
@@ -219,6 +224,33 @@ export function HomeView({
               </div>
             </fieldset>
 
+            <fieldset>
+              <legend className="mb-3 text-sm font-extrabold">난이도</legend>
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                {levels.map((level) => {
+                  const active = options.level === level;
+                  return (
+                    <button
+                      key={level}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => update("level", level)}
+                      className={`flex flex-col items-center justify-center rounded-xl border px-2 py-2 text-sm font-bold transition ${
+                        active ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-accent"
+                      }`}
+                    >
+                      <span className="whitespace-nowrap">{level === "all" ? "전체" : DIFFICULTY_LABEL[level]}</span>
+                      <span className={`whitespace-nowrap text-xs font-semibold ${active ? "opacity-80" : "text-muted-foreground"}`}>
+                        {level !== "all" && <span aria-hidden className={active ? "" : "text-amber-500"}>{"★".repeat(level)} </span>}
+                        {levelCount(level)}문제
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">난이도는 문제 내용을 보고 AI가 매긴 참고용 등급입니다.</p>
+            </fieldset>
+
             <div className="grid gap-6 sm:grid-cols-2">
               <fieldset>
                 <legend className="mb-3 text-sm font-extrabold">순서</legend>
@@ -310,7 +342,7 @@ export function HomeView({
                 <button
                   key={section.id}
                   type="button"
-                  onClick={() => start({ scope: `section:${section.id}`, kind: "all", onlyWrong: false, unsolvedOnly: false, order: "number", count: "all" })}
+                  onClick={() => start({ scope: `section:${section.id}`, kind: "all", level: "all", onlyWrong: false, unsolvedOnly: false, order: "number", count: "all" })}
                   className="rounded-2xl border border-border bg-card p-4 text-left transition hover:border-primary/40 hover:bg-accent/50"
                 >
                   <p className="text-xs font-bold text-primary">{PART_NAMES[section.part - 1]}장</p>

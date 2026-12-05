@@ -57,3 +57,27 @@ test("different answers are not auto-graded as correct", () => {
   assert.equal(partMatches("13", answer(91)), false);
   assert.equal(partMatches("True", answer(32)), false);
 });
+
+test("separators, outer brackets and bare tensor wrappers are optional", () => {
+  assert.ok(partMatches("2 4", answer(8, 0)));
+  assert.ok(partMatches("2, 4", answer(8, 0)));
+  assert.ok(partMatches("20", answer(25, 0)));
+  assert.ok(partMatches("[2, 2, 2]", answer(31)));
+  assert.ok(partMatches("[-1, 0]", answer(19)));
+  assert.ok(partMatches("[[-0.5, 0.3]]", answer(18)));
+  assert.ok(partMatches("100 200 300 400", answer(73)));
+  assert.ok(partMatches("100,200,300,400", answer(73)));
+  assert.ok(partMatches("28 14 10 5 1", answer(108)));
+  assert.ok(partMatches("(1,6,26,26) (1,6,13,13) (1,16,11,11) (1,16,5,5)", answer(69)));
+  assert.ok(partMatches("101770", answer(54)));
+});
+
+test("structure and order still matter", () => {
+  assert.equal(partMatches("(4, 2)", answer(8, 0)), false);
+  assert.equal(partMatches("[0, 2, 3, 0]", answer(22, 0)), false);
+  assert.equal(partMatches("[-0.5, 0.3]", answer(18)), false);
+  assert.equal(partMatches("[1, -1]", answer(10)), false);
+  assert.equal(partMatches("(2, 10)", answer(25, 0)), false);
+  assert.equal(partMatches("28 14 10 5", answer(108)), false);
+  assert.equal(partMatches("1", answer(14, 1)), false);
+});

@@ -1,4 +1,4 @@
-import type { ExplanationMap, Question, QuestionBank } from "./types";
+import type { Difficulty, DifficultyData, ExplanationMap, Question, QuestionBank } from "./types";
 import { isInWrongNote, type ProgressStore } from "./progress";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -14,18 +14,27 @@ async function fetchJson<T>(path: string, fallback?: T): Promise<T> {
 
 /** Explanations come from the template build (scripts/build-explanations.mjs), keyed by clusterId. */
 export async function loadData(): Promise<{ bank: QuestionBank; explanations: ExplanationMap }> {
-  const [bank, explanations] = await Promise.all([
+  const [bank, explanations, difficulty] = await Promise.all([
     fetchJson<QuestionBank>("/data/question-bank.json"),
     fetchJson<ExplanationMap>("/data/explanations.json", {}),
+    fetchJson<DifficultyData | null>("/data/difficulty.json", null),
   ]);
+  if (difficulty) {
+    for (const question of bank.questions) question.difficulty = difficulty.levels[question.id];
+  }
   return { bank, explanations };
 }
 
 export type KindFilter = "all" | "choice" | "출력 예측" | "계산";
 
+export type LevelFilter = "all" | Difficulty;
+
+export const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: "기초", 2: "표준", 3: "응용", 4: "고난도" };
+
 export type PoolOptions = {
   scope: "all" | `part:${number}` | `section:${string}`;
   kind: KindFilter;
+  level: LevelFilter;
   onlyWrong: boolean;
   unsolvedOnly: boolean;
   order: "number" | "random";
@@ -35,6 +44,7 @@ export type PoolOptions = {
 export const defaultPoolOptions: PoolOptions = {
   scope: "all",
   kind: "all",
+  level: "all",
   onlyWrong: false,
   unsolvedOnly: false,
   order: "number",
@@ -56,6 +66,7 @@ export function filterPool(bank: QuestionBank, store: ProgressStore, options: Po
     if (options.scope.startsWith("section:") && question.section !== options.scope.slice(8)) return false;
     if (options.kind === "choice" && question.type !== "choice") return false;
     if ((options.kind === "출력 예측" || options.kind === "계산") && question.kind !== options.kind) return false;
+    if (options.level !== "all" && question.difficulty !== options.level) return false;
     const progress = store.questions[question.clusterId];
     if (options.onlyWrong && !isInWrongNote(progress)) return false;
     if (options.unsolvedOnly && progress && progress.history.length > 0) return false;

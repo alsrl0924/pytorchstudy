@@ -20,6 +20,7 @@ import {
   type ProgressStore,
 } from "@/lib/progress";
 import type { ExplanationMap, QuestionBank } from "@/lib/types";
+import { StudyAppSwitcher } from "@/components/study-app-switcher";
 
 type View = "home" | "session" | "wrong-notes" | "profile";
 
@@ -128,6 +129,7 @@ export function StudyApp() {
             })}
           </nav>
           <div className="ml-auto flex items-center gap-1">
+            <StudyAppSwitcher />
             <Button
               variant="ghost"
               size="icon"

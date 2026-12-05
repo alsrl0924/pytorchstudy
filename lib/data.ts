@@ -27,7 +27,8 @@ export async function loadData(): Promise<{ bank: QuestionBank; explanations: Ex
 
 export type KindFilter = "all" | "choice" | "출력 예측" | "계산";
 
-export type LevelFilter = "all" | Difficulty;
+/** Chosen difficulty levels; an empty list means every level. */
+export type LevelFilter = Difficulty[];
 
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = { 1: "기초", 2: "표준", 3: "응용", 4: "고난도" };
 
@@ -44,7 +45,7 @@ export type PoolOptions = {
 export const defaultPoolOptions: PoolOptions = {
   scope: "all",
   kind: "all",
-  level: "all",
+  level: [],
   onlyWrong: false,
   unsolvedOnly: false,
   order: "number",
@@ -66,7 +67,7 @@ export function filterPool(bank: QuestionBank, store: ProgressStore, options: Po
     if (options.scope.startsWith("section:") && question.section !== options.scope.slice(8)) return false;
     if (options.kind === "choice" && question.type !== "choice") return false;
     if ((options.kind === "출력 예측" || options.kind === "계산") && question.kind !== options.kind) return false;
-    if (options.level !== "all" && question.difficulty !== options.level) return false;
+    if (options.level.length && !(question.difficulty && options.level.includes(question.difficulty))) return false;
     const progress = store.questions[question.clusterId];
     if (options.onlyWrong && !isInWrongNote(progress)) return false;
     if (options.unsolvedOnly && progress && progress.history.length > 0) return false;

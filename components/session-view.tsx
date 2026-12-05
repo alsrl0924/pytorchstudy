@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ExplanationPanel, type PanelResult } from "@/components/explanation-panel";
 import { ChoiceOptions, QuestionHead, ShortAnswerInputs } from "@/components/question-view";
+import { StemText } from "@/components/stem-text";
 import { gradeShort } from "@/lib/grade-short";
 import type { ExplanationMap, Question, QuestionBank } from "@/lib/types";
 import type { Attempt, ProgressStore } from "@/lib/progress";
@@ -412,7 +413,7 @@ function ResultView({
                   {label[outcome]}
                 </span>
                 <span className="min-w-0 flex-1 text-sm leading-6">
-                  <strong className="text-primary">Q{question.number}.</strong> {question.stem}
+                  <strong className="text-primary">Q{question.number}.</strong> <StemText stem={question.stem} />
                 </span>
               </button>
               {expanded && (

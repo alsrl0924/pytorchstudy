@@ -6,6 +6,7 @@ import { Check, ChevronDown, FileCode2, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { CodeBlock } from "@/components/code-block";
+import { StemText } from "@/components/stem-text";
 import { CIRCLED, DIFFICULTY_LABEL } from "@/lib/data";
 import type { Question, QuestionBank } from "@/lib/types";
 
@@ -47,7 +48,7 @@ export function QuestionHead({
       <div className="mb-5 flex min-w-0 items-start gap-3">
         <span className="shrink-0 text-lg font-black text-primary">Q{question.number}.</span>
         <h2 className="min-w-0 flex-1 break-keep text-lg leading-[1.7] font-bold tracking-[-0.018em] [overflow-wrap:anywhere] sm:text-xl">
-          {question.stem}
+          <StemText stem={question.stem} />
         </h2>
       </div>
       {question.code && <CodeBlock code={question.code} className="mb-5" />}
@@ -90,7 +91,7 @@ function QuestionReference({ question, bank }: { question: Question; bank: Quest
           )}
           {previous && (
             <>
-              <p className="text-sm leading-6">{previous.stem}</p>
+              <p className="text-sm leading-6"><StemText stem={previous.stem} /></p>
               {previous.code && <CodeBlock code={previous.code} />}
             </>
           )}

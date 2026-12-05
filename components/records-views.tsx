@@ -12,6 +12,7 @@ import { kindBadgeClass } from "@/components/question-view";
 import { accuracy, isInWrongNote, type ProgressStore } from "@/lib/progress";
 import type { QuestionBank } from "@/lib/types";
 import type { SessionSpec } from "@/components/session-view";
+import { StemText } from "@/components/stem-text";
 
 const PART_NAMES = ["Ⅰ", "Ⅱ", "Ⅲ"];
 
@@ -61,7 +62,7 @@ export function WrongNotesView({
                 >
                   <span className={`mt-0.5 shrink-0 rounded-lg px-2 py-0.5 text-xs font-bold ${kindBadgeClass(question.kind)}`}>{question.kind}</span>
                   <span className="min-w-0 flex-1 text-sm leading-6">
-                    <strong className="text-primary">Q{question.number}.</strong> {question.stem}
+                    <strong className="text-primary">Q{question.number}.</strong> <StemText stem={question.stem} />
                     <span className="mt-1 block text-xs text-muted-foreground">
                       {record?.last === "skipped" ? "모르겠어요" : "오답"} · 누적 오답 {record?.wrong ?? 0}회 · 모르겠어요 {record?.skipped ?? 0}회
                     </span>

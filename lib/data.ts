@@ -25,7 +25,9 @@ export async function loadData(): Promise<{ bank: QuestionBank; explanations: Ex
   return { bank, explanations };
 }
 
-export type KindFilter = "all" | "choice" | "출력 예측" | "계산";
+export type KindId = "choice" | "출력 예측" | "계산";
+/** Chosen question types; an empty list means every type. */
+export type KindFilter = KindId[];
 
 /** Chosen difficulty levels; an empty list means every level. */
 export type LevelFilter = Difficulty[];
@@ -46,7 +48,7 @@ export type PoolOptions = {
 
 export const defaultPoolOptions: PoolOptions = {
   scope: "all",
-  kind: "all",
+  kind: [],
   level: [],
   onlyWrong: false,
   everWrong: false,
@@ -68,8 +70,7 @@ export function filterPool(bank: QuestionBank, store: ProgressStore, options: Po
   return bank.questions.filter((question) => {
     if (options.scope.startsWith("part:") && question.part !== Number(options.scope.slice(5))) return false;
     if (options.scope.startsWith("section:") && question.section !== options.scope.slice(8)) return false;
-    if (options.kind === "choice" && question.type !== "choice") return false;
-    if ((options.kind === "출력 예측" || options.kind === "계산") && question.kind !== options.kind) return false;
+    if (options.kind.length && !options.kind.includes(question.type === "choice" ? "choice" : (question.kind as KindId))) return false;
     if (options.level.length && !(question.difficulty && options.level.includes(question.difficulty))) return false;
     const progress = store.questions[question.clusterId];
     if (options.onlyWrong && !isInWrongNote(progress)) return false;

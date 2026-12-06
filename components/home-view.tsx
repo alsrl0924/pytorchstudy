@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { buildSessionIds, defaultPoolOptions, DIFFICULTY_LABEL, filterPool, type KindFilter, type LevelFilter, type PoolOptions } from "@/lib/data";
+import { buildSessionIds, defaultPoolOptions, DIFFICULTY_LABEL, filterPool, type KindFilter, type KindId, type LevelFilter, type PoolOptions } from "@/lib/data";
 import { accuracy, type ProgressStore } from "@/lib/progress";
 import type { Difficulty, QuestionBank } from "@/lib/types";
 import type { SessionSpec } from "@/components/session-view";
@@ -64,18 +64,24 @@ export function HomeView({
       setMessage("조건에 맞는 문제가 없습니다. 범위나 유형을 바꿔 보세요.");
       return;
     }
-    const kindLabel = chosen.kind === "all" ? "" : chosen.kind === "choice" ? " · 선다형" : ` · ${chosen.kind}`;
+    const kindLabel = chosen.kind.length ? ` · ${chosen.kind.map((kind) => (kind === "choice" ? "선다형" : kind)).join("·")}` : "";
     const levelLabel = chosen.level.length ? ` · ${[...chosen.level].sort().map((level) => DIFFICULTY_LABEL[level]).join("·")}` : "";
     const extra = chosen.everWrong ? " · 틀린 적 있는 문제" : chosen.onlyWrong ? " · 아직 못 맞힌 문제" : chosen.unsolvedOnly ? " · 안 푼 문제" : "";
     onStart({ ids, mode: overrideMode ?? mode, title: `${scopeTitle(chosen.scope)}${kindLabel}${levelLabel}${extra}` });
   }
 
-  const kinds: { id: KindFilter; label: string; icon: typeof Code2 }[] = [
+  const kinds: { id: "all" | KindId; label: string; icon: typeof Code2 }[] = [
     { id: "all", label: "전체", icon: Layers3 },
     { id: "choice", label: "선다형", icon: ClipboardList },
     { id: "출력 예측", label: "출력 예측", icon: Code2 },
     { id: "계산", label: "계산", icon: Calculator },
   ];
+
+  function toggleKind(kind: "all" | KindId) {
+    if (kind === "all") return update("kind", []);
+    const chosen: KindFilter = options.kind.includes(kind) ? options.kind.filter((item) => item !== kind) : [...options.kind, kind];
+    update("kind", chosen.length === 3 ? [] : chosen);
+  }
 
   const levels: ("all" | Difficulty)[] = ["all", 1, 2, 3, 4];
   const levelCount = (level: "all" | Difficulty) =>
@@ -132,7 +138,7 @@ export function HomeView({
               <button
                 key={part.id}
                 type="button"
-                onClick={() => start({ scope: `part:${part.id}`, kind: "all", level: [], onlyWrong: false, everWrong: false, unsolvedOnly: false })}
+                onClick={() => start({ scope: `part:${part.id}`, kind: [], level: [], onlyWrong: false, everWrong: false, unsolvedOnly: false })}
                 className="group flex items-center gap-3 rounded-2xl border border-transparent bg-card p-3.5 text-left transition-all hover:border-border hover:bg-accent"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-sm font-black text-primary">
@@ -213,13 +219,13 @@ export function HomeView({
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {kinds.map((kind) => {
                   const Icon = kind.icon;
-                  const active = options.kind === kind.id;
+                  const active = kind.id === "all" ? options.kind.length === 0 : options.kind.includes(kind.id);
                   return (
                     <button
                       key={kind.id}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => update("kind", kind.id)}
+                      onClick={() => toggleKind(kind.id)}
                       className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-bold transition ${
                         active ? "border-primary bg-primary text-primary-foreground" : "border-border hover:bg-accent"
                       }`}
@@ -229,6 +235,7 @@ export function HomeView({
                   );
                 })}
               </div>
+              <p className="mt-2 text-xs text-muted-foreground">여러 개를 함께 고를 수 있습니다. 예: 출력 예측 + 계산 = 주관식만</p>
             </fieldset>
 
             <fieldset>
@@ -349,7 +356,7 @@ export function HomeView({
                 <button
                   key={section.id}
                   type="button"
-                  onClick={() => start({ scope: `section:${section.id}`, kind: "all", level: [], onlyWrong: false, everWrong: false, unsolvedOnly: false, order: "number", count: "all" })}
+                  onClick={() => start({ scope: `section:${section.id}`, kind: [], level: [], onlyWrong: false, everWrong: false, unsolvedOnly: false, order: "number", count: "all" })}
                   className="rounded-2xl border border-border bg-card p-4 text-left transition hover:border-primary/40 hover:bg-accent/50"
                 >
                   <p className="text-xs font-bold text-primary">{PART_NAMES[section.part - 1]}장</p>

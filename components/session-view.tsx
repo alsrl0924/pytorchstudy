@@ -154,7 +154,9 @@ export function SessionView({
     );
   }
 
-  const wrongCount = store.questions[question.clusterId]?.wrong ?? 0;
+  const record = store.questions[question.clusterId];
+  // "모르겠어요" counts as a wrong answer
+  const wrongCount = (record?.wrong ?? 0) + (record?.skipped ?? 0);
   const answeredCount = questions.filter((target) => {
     const state = items[target.id];
     return state && (state.revealed || hasAnswer(target, state));
@@ -315,7 +317,9 @@ function Navigator({
               ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
               : outcome === "wrong"
                 ? "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200"
-                : outcome === "skipped" || outcome === "pending"
+                : outcome === "skipped"
+                  ? "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200"
+                  : outcome === "pending"
                   ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200"
                   : "bg-muted text-muted-foreground";
           return (
@@ -355,12 +359,12 @@ function ResultView({
   const [open, setOpen] = useState<string | null>(null);
   const outcomes = questions.map((question) => outcomeOf(question, items[question.id] ?? blank()));
   const count = (kind: string) => outcomes.filter((value) => value === kind).length;
-  const graded = count("correct") + count("wrong");
+  const graded = count("correct") + count("wrong") + count("skipped");
   const metrics = [
     { label: "정답", value: count("correct"), tone: "text-emerald-700 dark:text-emerald-300" },
     { label: "오답", value: count("wrong"), tone: "text-rose-700 dark:text-rose-300" },
     { label: "직접 채점 대기", value: count("pending"), tone: "text-amber-700 dark:text-amber-300" },
-    { label: "모르겠어요", value: count("skipped"), tone: "text-amber-700 dark:text-amber-300" },
+    { label: "모르겠어요 (오답)", value: count("skipped"), tone: "text-rose-700 dark:text-rose-300" },
     { label: "답하지 않음", value: count("unanswered"), tone: "text-muted-foreground" },
   ];
   const label = { correct: "정답", wrong: "오답", pending: "직접 채점", skipped: "모르겠어요", unanswered: "답하지 않음" } as const;
@@ -371,7 +375,7 @@ function ResultView({
           <p className="text-xs font-bold text-primary">채점 결과</p>
           <h1 className="text-2xl font-black tracking-[-0.03em] sm:text-3xl">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {graded ? `채점한 ${graded}문제 중 ${count("correct")}문제 정답 (${Math.round((count("correct") / graded) * 100)}%)` : "아직 채점한 문제가 없습니다"} · 답하지 않은 문제는 기록하지 않습니다.
+            {graded ? `채점한 ${graded}문제(모르겠어요 포함) 중 ${count("correct")}문제 정답 (${Math.round((count("correct") / graded) * 100)}%)` : "아직 채점한 문제가 없습니다"} · 답하지 않은 문제는 기록하지 않습니다.
           </p>
         </div>
         <Button className="rounded-xl" onClick={onExit}>
@@ -403,7 +407,7 @@ function ResultView({
                   className={`mt-0.5 shrink-0 rounded-lg px-2 py-0.5 text-xs font-bold ${
                     outcome === "correct"
                       ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
-                      : outcome === "wrong"
+                      : outcome === "wrong" || outcome === "skipped"
                         ? "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200"
                         : outcome === "unanswered"
                           ? "bg-muted text-muted-foreground"

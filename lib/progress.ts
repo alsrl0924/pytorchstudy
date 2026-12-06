@@ -93,11 +93,11 @@ export function regradeLatest(store: ProgressStore, clusterId: string, outcome: 
   return { ...store, questions: { ...store.questions, [clusterId]: next } };
 }
 
-/** Accuracy over graded attempts (skips excluded); null when nothing graded yet. */
+/** Accuracy over graded attempts; "모르겠어요" counts as wrong. Null when nothing graded yet. */
 export function accuracy(progress: QuestionProgress[] | QuestionProgress | undefined): number | null {
   const list = Array.isArray(progress) ? progress : progress ? [progress] : [];
   const correct = list.reduce((sum, item) => sum + item.correct, 0);
-  const graded = list.reduce((sum, item) => sum + item.correct + item.wrong, 0);
+  const graded = list.reduce((sum, item) => sum + item.correct + item.wrong + item.skipped, 0);
   return graded ? Math.round((correct / graded) * 100) : null;
 }
 

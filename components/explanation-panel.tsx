@@ -60,14 +60,14 @@ export function ExplanationPanel({
 
 function ResultHeader({ question, state }: { question: Question; state: ReturnType<typeof verdict> }) {
   const tone =
-    state === "correct" ? "bg-emerald-600" : state === "wrong" ? "bg-rose-500" : state === "skipped" ? "bg-amber-500" : "bg-slate-500";
+    state === "correct" ? "bg-emerald-600" : state === "wrong" ? "bg-rose-500" : state === "skipped" ? "bg-rose-500" : "bg-slate-500";
   const title =
     state === "correct"
       ? "정답입니다"
       : state === "wrong"
         ? "오답입니다"
         : state === "skipped"
-          ? "모르겠어요로 넘긴 문제입니다"
+          ? "모르겠어요 · 오답으로 기록했습니다"
           : state === "unanswered"
             ? "답하지 않은 문제입니다"
             : "내 답과 정답을 비교해 직접 채점하세요";

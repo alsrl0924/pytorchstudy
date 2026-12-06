@@ -64,7 +64,7 @@ export function WrongNotesView({
                   <span className="min-w-0 flex-1 text-sm leading-6">
                     <strong className="text-primary">Q{question.number}.</strong> <StemText stem={question.stem} />
                     <span className="mt-1 block text-xs text-muted-foreground">
-                      {record?.last === "skipped" ? "모르겠어요" : "오답"} · 누적 오답 {record?.wrong ?? 0}회 · 모르겠어요 {record?.skipped ?? 0}회
+                      {record?.last === "skipped" ? "모르겠어요" : "오답"} · 누적 오답 {(record?.wrong ?? 0) + (record?.skipped ?? 0)}회 (모르겠어요 {record?.skipped ?? 0}회 포함)
                     </span>
                   </span>
                   <ChevronDown className={`mt-1 size-4 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
@@ -87,7 +87,7 @@ export function WrongNotesView({
 export function ProfileView({ bank, store, onReset }: { bank: QuestionBank; store: ProgressStore; onReset: () => void }) {
   const records = Object.values(store.questions);
   const total = accuracy(records);
-  const graded = records.reduce((sum, item) => sum + item.correct + item.wrong, 0);
+  const graded = records.reduce((sum, item) => sum + item.correct + item.wrong + item.skipped, 0);
   const selfGraded = records.flatMap((item) => item.history).filter((item) => item.selfGraded).length;
   const skipped = records.reduce((sum, item) => sum + item.skipped, 0);
   const kinds = ["선다형", "출력 예측", "계산"] as const;

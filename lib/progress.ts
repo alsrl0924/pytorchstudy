@@ -105,3 +105,8 @@ export function accuracy(progress: QuestionProgress[] | QuestionProgress | undef
 export function isInWrongNote(progress?: QuestionProgress): boolean {
   return progress?.last === "wrong" || progress?.last === "skipped";
 }
+
+/** Ever answered wrong or skipped, even if a later attempt was correct. */
+export function everWrong(progress?: QuestionProgress): boolean {
+  return (progress?.wrong ?? 0) + (progress?.skipped ?? 0) > 0;
+}

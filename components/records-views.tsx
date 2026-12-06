@@ -9,7 +9,7 @@ import { SourceExplanation } from "@/components/explanation-panel";
 import { CodeBlock } from "@/components/code-block";
 import { accuracyTone } from "@/components/home-view";
 import { kindBadgeClass } from "@/components/question-view";
-import { accuracy, isInWrongNote, type ProgressStore } from "@/lib/progress";
+import { accuracy, everWrong, isInWrongNote, type ProgressStore } from "@/lib/progress";
 import type { QuestionBank } from "@/lib/types";
 import type { SessionSpec } from "@/components/session-view";
 import { StemText } from "@/components/stem-text";
@@ -26,21 +26,45 @@ export function WrongNotesView({
   onStart: (spec: SessionSpec) => void;
 }) {
   const [open, setOpen] = useState<string | null>(null);
-  const wrong = bank.questions.filter((question) => isInWrongNote(store.questions[question.clusterId]));
+  const [scope, setScope] = useState<"ever" | "now">("ever");
+  const ever = bank.questions.filter((question) => everWrong(store.questions[question.clusterId]));
+  const now = bank.questions.filter((question) => isInWrongNote(store.questions[question.clusterId]));
+  const wrong = scope === "ever" ? ever : now;
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-6 sm:px-7 sm:py-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-bold text-primary">오답 노트</p>
           <h1 className="text-2xl font-black tracking-[-0.03em] sm:text-3xl">다시 풀어 볼 문제 {wrong.length}개</h1>
-          <p className="mt-1 text-sm text-muted-foreground">마지막 풀이가 오답이거나 ‘모르겠어요’였던 문제입니다. 다시 맞히면 목록에서 빠집니다.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {scope === "ever"
+              ? "한 번이라도 틀리거나 ‘모르겠어요’를 누른 문제입니다. 다시 맞혀도 목록에 남습니다."
+              : "마지막 풀이가 오답이거나 ‘모르겠어요’였던 문제입니다. 다시 맞히면 목록에서 빠집니다."}
+          </p>
+          <div role="tablist" aria-label="오답 노트 범위" className="mt-3 inline-grid grid-cols-2 gap-1 rounded-xl bg-secondary p-1 text-sm font-bold">
+            {([
+              ["ever", `틀린 적 있는 문제 ${ever.length}`],
+              ["now", `아직 못 맞힌 문제 ${now.length}`],
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={scope === value}
+                onClick={() => setScope(value)}
+                className={`rounded-lg px-3 py-1.5 ${scope === value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
         <Button
           disabled={!wrong.length}
           className="rounded-xl font-extrabold"
-          onClick={() => onStart({ ids: wrong.map((question) => question.id), mode: "study", title: "오답 노트 다시 풀기" })}
+          onClick={() => onStart({ ids: wrong.map((question) => question.id), mode: "study", title: scope === "ever" ? "틀린 적 있는 문제 다시 풀기" : "오답 노트 다시 풀기" })}
         >
-          <RotateCcw className="size-4" /> 오답만 다시 풀기
+          <RotateCcw className="size-4" /> 이 {wrong.length}문제 다시 풀기
         </Button>
       </div>
       {!wrong.length ? (
@@ -64,7 +88,7 @@ export function WrongNotesView({
                   <span className="min-w-0 flex-1 text-sm leading-6">
                     <strong className="text-primary">Q{question.number}.</strong> <StemText stem={question.stem} />
                     <span className="mt-1 block text-xs text-muted-foreground">
-                      {record?.last === "skipped" ? "모르겠어요" : "오답"} · 누적 오답 {(record?.wrong ?? 0) + (record?.skipped ?? 0)}회 (모르겠어요 {record?.skipped ?? 0}회 포함)
+                      {record?.last === "correct" ? <strong className="text-emerald-700 dark:text-emerald-300">마지막 풀이 정답</strong> : record?.last === "skipped" ? "모르겠어요" : "오답"} · 누적 오답 {(record?.wrong ?? 0) + (record?.skipped ?? 0)}회 (모르겠어요 {record?.skipped ?? 0}회 포함)
                     </span>
                   </span>
                   <ChevronDown className={`mt-1 size-4 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />

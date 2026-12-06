@@ -41,6 +41,8 @@ export type PoolOptions = {
   onlyWrong: boolean;
   /** Ever answered wrong or skipped, even if later answered correctly. */
   everWrong: boolean;
+  /** Only questions answered wrong (skips included) at least this many times; 0 = off. */
+  minWrong: number;
   unsolvedOnly: boolean;
   order: "number" | "random";
   count: number | "all";
@@ -52,6 +54,7 @@ export const defaultPoolOptions: PoolOptions = {
   level: [],
   onlyWrong: false,
   everWrong: false,
+  minWrong: 0,
   unsolvedOnly: false,
   order: "number",
   count: "all",
@@ -75,6 +78,7 @@ export function filterPool(bank: QuestionBank, store: ProgressStore, options: Po
     const progress = store.questions[question.clusterId];
     if (options.onlyWrong && !isInWrongNote(progress)) return false;
     if (options.everWrong && !everWrong(progress)) return false;
+    if (options.minWrong && (progress?.wrong ?? 0) + (progress?.skipped ?? 0) < options.minWrong) return false;
     if (options.unsolvedOnly && progress && progress.history.length > 0) return false;
     return true;
   });

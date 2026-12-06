@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { BookOpenCheck, ChevronLeft, ChevronRight, CircleHelp, ClipboardCheck, Home, ListChecks } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { ExplanationPanel, type PanelResult } from "@/components/explanation-panel";
-import { ChoiceOptions, QuestionHead, ShortAnswerInputs } from "@/components/question-view";
+import { ChoiceOptions, QuestionHead, ReferencePeek, ShortAnswerInputs, hasReference } from "@/components/question-view";
 import { StemText } from "@/components/stem-text";
 import { gradeShort } from "@/lib/grade-short";
 import type { ExplanationMap, Question, QuestionBank } from "@/lib/types";
@@ -71,6 +71,7 @@ export function SessionView({
   const [index, setIndex] = useState(Math.min(spec.startIndex ?? 0, Math.max(questions.length - 1, 0)));
   const [items, setItems] = useState<Record<string, ItemState>>({});
   const [finished, setFinished] = useState(false);
+  const materialRef = useRef<HTMLElement>(null);
 
   const question = questions[index];
   const item = (question && items[question.id]) || blank();
@@ -164,6 +165,93 @@ export function SessionView({
   const isLast = index === questions.length - 1;
   const study = spec.mode === "study";
 
+  const answerArea = (
+    <>
+    {question.type === "choice" ? (
+      <ChoiceOptions
+        question={question}
+        selected={item.selected}
+        revealed={study && item.revealed}
+        onChoose={(value) => patch(question.id, { selected: value })}
+      />
+    ) : (
+      <ShortAnswerInputs
+        question={question}
+        values={item.inputs}
+        revealed={study && item.revealed}
+        partResults={study && item.revealed ? item.partResults : undefined}
+        onChange={(values) => patch(question.id, { inputs: values })}
+        onSubmit={() => {
+          if (study && !item.revealed && hasAnswer(question, item)) gradeCurrent();
+        }}
+      />
+    )}
+
+    <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
+      <span className="text-xs text-muted-foreground">교재 {question.page}쪽 · {question.number}번</span>
+      {study && !item.revealed ? (
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="outline" size="lg" className="gap-2 rounded-xl px-5 font-extrabold" onClick={() => skip(question)}>
+            <CircleHelp className="size-4" /> 모르겠어요
+          </Button>
+          <Button
+            size="lg"
+            disabled={!hasAnswer(question, item)}
+            className="rounded-xl px-6 font-extrabold"
+            onClick={gradeCurrent}
+          >
+            정답 확인
+          </Button>
+        </div>
+      ) : (
+        <Button
+          size="lg"
+          className="gap-2 rounded-xl px-6 font-extrabold"
+          onClick={() => (isLast ? (study ? setFinished(true) : submitExam()) : go(index + 1))}
+        >
+          {isLast ? (study ? "결과 보기" : "제출하고 채점") : "다음 문제"} <ChevronRight className="size-4" />
+        </Button>
+      )}
+    </div>
+    <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-5">
+      <Button variant="ghost" size="sm" disabled={index === 0} onClick={() => go(index - 1)}>
+        <ChevronLeft className="size-4" /> 이전 문제
+      </Button>
+      {!study && !isLast && (
+        <Button variant="ghost" size="sm" onClick={() => go(index + 1)}>
+          다음 문제 <ChevronRight className="size-4" />
+        </Button>
+      )}
+    </div>
+    </>
+  );
+  const explanationArea = (
+    <>
+    {study && item.revealed ? (
+      <ExplanationPanel
+        question={question}
+        entry={explanations[question.clusterId]}
+        result={toPanel(question, item)}
+        onSelfGrade={(value) => selfGrade(question, item, value)}
+      />
+    ) : (
+      <div className="flex min-h-[320px] flex-col items-center justify-center px-5 text-center xl:min-h-[420px]">
+        <span className="mb-5 grid size-16 place-items-center rounded-2xl bg-background shadow-sm">
+          <BookOpenCheck className="size-7 text-primary" />
+        </span>
+        <h3 className="text-lg font-extrabold">{study ? "답을 고르거나 쓴 뒤 해설을 확인하세요" : "모든 문제를 푼 뒤 한 번에 채점합니다"}</h3>
+        <p className="mt-2 max-w-xs text-sm leading-6 text-muted-foreground">
+          {question.type === "choice"
+            ? "정답의 근거, 네 선택지의 차이, 교재 해설이 여기에 표시됩니다."
+            : "주관식은 표기가 정답과 같으면 자동으로 채점하고, 다르면 정답을 보여 드린 뒤 직접 채점합니다."}
+        </p>
+      </div>
+    )}
+    </>
+  );
+  const split = hasReference(question, bank);
+  const asideClass = `relative min-w-0 p-5 transition-colors sm:p-8 ${study && item.revealed ? "bg-[#eff6ff] dark:bg-[#102a46]" : "bg-secondary/35"}`;
+
   return (
     <div className="mx-auto max-w-[1480px] px-4 py-5 sm:px-7 sm:py-7">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -190,90 +278,32 @@ export function SessionView({
         <Progress value={((index + 1) / questions.length) * 100} className="h-2 bg-primary/15" />
       </div>
 
-      <article className="grid min-w-0 overflow-hidden rounded-[26px] border border-border bg-card shadow-[0_20px_60px_rgba(16,35,58,.08)] xl:grid-cols-[minmax(0,1.08fr)_minmax(360px,.92fr)]">
-        <section className="min-w-0 p-5 sm:p-8 xl:border-r xl:border-border">
-          <QuestionHead question={question} bank={bank} wrongCount={wrongCount} />
-          {question.type === "choice" ? (
-            <ChoiceOptions
-              question={question}
-              selected={item.selected}
-              revealed={study && item.revealed}
-              onChoose={(value) => patch(question.id, { selected: value })}
-            />
-          ) : (
-            <ShortAnswerInputs
-              question={question}
-              values={item.inputs}
-              revealed={study && item.revealed}
-              partResults={study && item.revealed ? item.partResults : undefined}
-              onChange={(values) => patch(question.id, { inputs: values })}
-              onSubmit={() => {
-                if (study && !item.revealed && hasAnswer(question, item)) gradeCurrent();
-              }}
-            />
-          )}
-
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs text-muted-foreground">교재 {question.page}쪽 · {question.number}번</span>
-            {study && !item.revealed ? (
-              <div className="flex flex-wrap justify-end gap-2">
-                <Button variant="outline" size="lg" className="gap-2 rounded-xl px-5 font-extrabold" onClick={() => skip(question)}>
-                  <CircleHelp className="size-4" /> 모르겠어요
-                </Button>
-                <Button
-                  size="lg"
-                  disabled={!hasAnswer(question, item)}
-                  className="rounded-xl px-6 font-extrabold"
-                  onClick={gradeCurrent}
-                >
-                  정답 확인
-                </Button>
-              </div>
-            ) : (
-              <Button
-                size="lg"
-                className="gap-2 rounded-xl px-6 font-extrabold"
-                onClick={() => (isLast ? (study ? setFinished(true) : submitExam()) : go(index + 1))}
-              >
-                {isLast ? (study ? "결과 보기" : "제출하고 채점") : "다음 문제"} <ChevronRight className="size-4" />
-              </Button>
-            )}
+      {split ? (
+        // Long body code or a previous question: on wide screens the question and its code stay
+        // in view (sticky, scrolling on their own) while the answer and explanation scroll beside them.
+        <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(380px,.95fr)] lg:items-start">
+          <section
+            ref={materialRef}
+            className="min-w-0 rounded-[26px] border border-border bg-card p-5 shadow-[0_20px_60px_rgba(16,35,58,.08)] sm:p-8 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto lg:overscroll-contain xl:max-h-[calc(100dvh-6.5rem)]"
+          >
+            <QuestionHead question={question} bank={bank} wrongCount={wrongCount} referenceOpen />
+          </section>
+          <div className="min-w-0 overflow-hidden rounded-[26px] border border-border bg-card shadow-[0_20px_60px_rgba(16,35,58,.08)]">
+            <section className="min-w-0 p-5 sm:p-8">{answerArea}</section>
+            <aside className={`border-t border-border ${asideClass}`}>{explanationArea}</aside>
           </div>
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-5">
-            <Button variant="ghost" size="sm" disabled={index === 0} onClick={() => go(index - 1)}>
-              <ChevronLeft className="size-4" /> 이전 문제
-            </Button>
-            {!study && !isLast && (
-              <Button variant="ghost" size="sm" onClick={() => go(index + 1)}>
-                다음 문제 <ChevronRight className="size-4" />
-              </Button>
-            )}
-          </div>
-        </section>
+          <ReferencePeek key={question.id} question={question} bank={bank} target={materialRef} />
+        </div>
+      ) : (
+        <article className="grid min-w-0 overflow-hidden rounded-[26px] border border-border bg-card shadow-[0_20px_60px_rgba(16,35,58,.08)] xl:grid-cols-[minmax(0,1.08fr)_minmax(360px,.92fr)]">
+          <section className="min-w-0 p-5 sm:p-8 xl:border-r xl:border-border">
+            <QuestionHead question={question} bank={bank} wrongCount={wrongCount} />
+          {answerArea}
+          </section>
 
-        <aside className={`relative min-w-0 p-5 transition-colors sm:p-8 ${study && item.revealed ? "bg-[#eff6ff] dark:bg-[#102a46]" : "bg-secondary/35"}`}>
-          {study && item.revealed ? (
-            <ExplanationPanel
-              question={question}
-              entry={explanations[question.clusterId]}
-              result={toPanel(question, item)}
-              onSelfGrade={(value) => selfGrade(question, item, value)}
-            />
-          ) : (
-            <div className="flex min-h-[320px] flex-col items-center justify-center px-5 text-center xl:min-h-[420px]">
-              <span className="mb-5 grid size-16 place-items-center rounded-2xl bg-background shadow-sm">
-                <BookOpenCheck className="size-7 text-primary" />
-              </span>
-              <h3 className="text-lg font-extrabold">{study ? "답을 고르거나 쓴 뒤 해설을 확인하세요" : "모든 문제를 푼 뒤 한 번에 채점합니다"}</h3>
-              <p className="mt-2 max-w-xs text-sm leading-6 text-muted-foreground">
-                {question.type === "choice"
-                  ? "정답의 근거, 네 선택지의 차이, 교재 해설이 여기에 표시됩니다."
-                  : "주관식은 표기가 정답과 같으면 자동으로 채점하고, 다르면 정답을 보여 드린 뒤 직접 채점합니다."}
-              </p>
-            </div>
-          )}
-        </aside>
-      </article>
+          <aside className={asideClass}>{explanationArea}</aside>
+        </article>
+      )}
 
       <Navigator
         questions={questions}

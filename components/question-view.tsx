@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Check, ChevronDown, FileCode2, X } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -20,10 +22,13 @@ export function QuestionHead({
   question,
   bank,
   wrongCount,
+  referenceOpen = false,
 }: {
   question: Question;
   bank: QuestionBank;
   wrongCount: number;
+  /** Start with the body-code / previous-question block expanded (split layout). */
+  referenceOpen?: boolean;
 }) {
   const section = bank.sections.find((item) => item.id === question.section);
   return (
@@ -52,20 +57,53 @@ export function QuestionHead({
         </h2>
       </div>
       {question.code && <CodeBlock code={question.code} className="mb-5" />}
-      <QuestionReference question={question} bank={bank} />
+      <QuestionReference key={question.id} question={question} bank={bank} defaultOpen={referenceOpen} />
     </>
   );
 }
 
-/** 본문 코드나 앞 문제를 가리키는 문항: 원문 블록을 접어 두고 필요할 때 펼친다. */
-function QuestionReference({ question, bank }: { question: Question; bank: QuestionBank }) {
-  const [open, setOpen] = useState(false);
+function referenceOf(question: Question, bank: QuestionBank) {
   const ref = question.ref;
   if (!ref) return null;
   const context = ref.context ? bank.contexts.find((item) => item.id === ref.context) : undefined;
   const previous = ref.question ? bank.questions.find((item) => item.id === ref.question) : undefined;
   const label = context ? context.label : previous ? `앞 문제: Q${previous.number}` : "";
-  if (!label) return null;
+  return label ? { context, previous, label } : null;
+}
+
+/** Questions that lean on body code or a previous question: shown in the split layout. */
+export function hasReference(question: Question, bank: QuestionBank): boolean {
+  return referenceOf(question, bank) !== null;
+}
+
+function ReferenceBody({ reference }: { reference: NonNullable<ReturnType<typeof referenceOf>> }) {
+  const { context, previous } = reference;
+  return (
+    <div className="space-y-3">
+      {context && (
+        <>
+          <p className="text-xs leading-5 text-muted-foreground">
+            교재 {context.page}쪽 원문입니다. 주석에 풀이 힌트가 들어 있을 수 있습니다.
+          </p>
+          <CodeBlock code={context.text} />
+        </>
+      )}
+      {previous && (
+        <>
+          <p className="text-sm leading-6"><StemText stem={previous.stem} /></p>
+          {previous.code && <CodeBlock code={previous.code} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** 본문 코드나 앞 문제를 가리키는 문항: 원문 블록을 접어 두고 필요할 때 펼친다. */
+function QuestionReference({ question, bank, defaultOpen }: { question: Question; bank: QuestionBank; defaultOpen: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const reference = referenceOf(question, bank);
+  if (!reference) return null;
+  const { label } = reference;
   return (
     <div className="mb-5 rounded-2xl border border-border bg-secondary/40">
       <button
@@ -80,22 +118,86 @@ function QuestionReference({ question, bank }: { question: Question; bank: Quest
         <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div className="space-y-3 px-4 pb-4">
-          {context && (
-            <>
-              <p className="text-xs leading-5 text-muted-foreground">
-                교재 {context.page}쪽 원문입니다. 주석에 풀이 힌트가 들어 있을 수 있습니다.
-              </p>
-              <CodeBlock code={context.text} />
-            </>
-          )}
-          {previous && (
-            <>
-              <p className="text-sm leading-6"><StemText stem={previous.stem} /></p>
-              {previous.code && <CodeBlock code={previous.code} />}
-            </>
-          )}
+        <div className="px-4 pb-4">
+          <ReferenceBody reference={reference} />
         </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Narrow screens: once the question's reference block has scrolled out of view, a button
+ * opens it in a bottom sheet so the learner can read it while answering.
+ */
+export function ReferencePeek({
+  question,
+  bank,
+  target,
+}: {
+  question: Question;
+  bank: QuestionBank;
+  target: RefObject<HTMLElement | null>;
+}) {
+  const reference = referenceOf(question, bank);
+  const hasRef = reference !== null;
+  const [away, setAway] = useState(false);
+  const [open, setOpen] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const node = target.current;
+    if (!node || !hasRef) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      // only after scrolling past it (the block is above the viewport)
+      setAway(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [target, hasRef]);
+
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  if (!reference) return null;
+  return (
+    <div className="lg:hidden">
+      {away && !open && (
+        <Button
+          className="fixed right-4 bottom-24 z-30 gap-2 rounded-full px-4 font-extrabold shadow-lg"
+          onClick={() => setOpen(true)}
+        >
+          <FileCode2 className="size-4" /> 코드 보기
+        </Button>
+      )}
+      {open && (
+        <>
+          <div className="fixed inset-0 z-50 bg-black/30" aria-hidden onClick={() => setOpen(false)} />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={reference.label}
+            className="fixed inset-x-0 bottom-0 z-50 flex max-h-[62dvh] flex-col rounded-t-2xl border-t border-border bg-card shadow-2xl"
+          >
+            <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+              <FileCode2 className="size-4 text-primary" />
+              <span className="flex-1 text-sm font-bold">{reference.label}</span>
+              <Button ref={closeRef} variant="ghost" size="sm" onClick={() => setOpen(false)}>
+                <X className="size-4" /> 닫기
+              </Button>
+            </div>
+            <div className="overflow-y-auto overscroll-contain p-4">
+              <ReferenceBody reference={reference} />
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

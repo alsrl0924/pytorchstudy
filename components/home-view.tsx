@@ -66,7 +66,7 @@ export function HomeView({
     }
     const kindLabel = chosen.kind === "all" ? "" : chosen.kind === "choice" ? " · 선다형" : ` · ${chosen.kind}`;
     const levelLabel = chosen.level.length ? ` · ${[...chosen.level].sort().map((level) => DIFFICULTY_LABEL[level]).join("·")}` : "";
-    const extra = chosen.onlyWrong ? " · 오답" : chosen.unsolvedOnly ? " · 안 푼 문제" : "";
+    const extra = chosen.everWrong ? " · 틀린 적 있는 문제" : chosen.onlyWrong ? " · 아직 못 맞힌 문제" : chosen.unsolvedOnly ? " · 안 푼 문제" : "";
     onStart({ ids, mode: overrideMode ?? mode, title: `${scopeTitle(chosen.scope)}${kindLabel}${levelLabel}${extra}` });
   }
 
@@ -132,7 +132,7 @@ export function HomeView({
               <button
                 key={part.id}
                 type="button"
-                onClick={() => start({ scope: `part:${part.id}`, kind: "all", level: [], onlyWrong: false, unsolvedOnly: false })}
+                onClick={() => start({ scope: `part:${part.id}`, kind: "all", level: [], onlyWrong: false, everWrong: false, unsolvedOnly: false })}
                 className="group flex items-center gap-3 rounded-2xl border border-transparent bg-card p-3.5 text-left transition-all hover:border-border hover:bg-accent"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-sm font-black text-primary">
@@ -304,24 +304,24 @@ export function HomeView({
 
             <fieldset className="flex flex-wrap gap-x-6 gap-y-3">
               <legend className="mb-3 text-sm font-extrabold">추가 조건</legend>
-              <label className="flex items-center gap-2 text-sm font-semibold">
-                <input
-                  type="checkbox"
-                  className="size-4 accent-[var(--primary)]"
-                  checked={options.onlyWrong}
-                  onChange={(event) => setOptions((c) => ({ ...c, onlyWrong: event.target.checked, unsolvedOnly: event.target.checked ? false : c.unsolvedOnly }))}
-                />
-                오답·모르겠어요만
-              </label>
-              <label className="flex items-center gap-2 text-sm font-semibold">
-                <input
-                  type="checkbox"
-                  className="size-4 accent-[var(--primary)]"
-                  checked={options.unsolvedOnly}
-                  onChange={(event) => setOptions((c) => ({ ...c, unsolvedOnly: event.target.checked, onlyWrong: event.target.checked ? false : c.onlyWrong }))}
-                />
-                아직 안 푼 문제만
-              </label>
+              {/* The three record filters exclude each other. */}
+              {([
+                ["everWrong", "틀린 적 있는 문제만"],
+                ["onlyWrong", "아직 못 맞힌 문제만"],
+                ["unsolvedOnly", "아직 안 푼 문제만"],
+              ] as const).map(([key, label]) => (
+                <label key={key} className="flex items-center gap-2 text-sm font-semibold">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-[var(--primary)]"
+                    checked={options[key]}
+                    onChange={(event) =>
+                      setOptions((c) => ({ ...c, everWrong: false, onlyWrong: false, unsolvedOnly: false, [key]: event.target.checked }))
+                    }
+                  />
+                  {label}
+                </label>
+              ))}
             </fieldset>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
@@ -349,7 +349,7 @@ export function HomeView({
                 <button
                   key={section.id}
                   type="button"
-                  onClick={() => start({ scope: `section:${section.id}`, kind: "all", level: [], onlyWrong: false, unsolvedOnly: false, order: "number", count: "all" })}
+                  onClick={() => start({ scope: `section:${section.id}`, kind: "all", level: [], onlyWrong: false, everWrong: false, unsolvedOnly: false, order: "number", count: "all" })}
                   className="rounded-2xl border border-border bg-card p-4 text-left transition hover:border-primary/40 hover:bg-accent/50"
                 >
                   <p className="text-xs font-bold text-primary">{PART_NAMES[section.part - 1]}장</p>

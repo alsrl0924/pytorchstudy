@@ -1,5 +1,5 @@
 import type { Difficulty, DifficultyData, ExplanationMap, Question, QuestionBank } from "./types";
-import { isInWrongNote, type ProgressStore } from "./progress";
+import { everWrong, isInWrongNote, type ProgressStore } from "./progress";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -37,6 +37,8 @@ export type PoolOptions = {
   kind: KindFilter;
   level: LevelFilter;
   onlyWrong: boolean;
+  /** Ever answered wrong or skipped, even if later answered correctly. */
+  everWrong: boolean;
   unsolvedOnly: boolean;
   order: "number" | "random";
   count: number | "all";
@@ -47,6 +49,7 @@ export const defaultPoolOptions: PoolOptions = {
   kind: "all",
   level: [],
   onlyWrong: false,
+  everWrong: false,
   unsolvedOnly: false,
   order: "number",
   count: "all",
@@ -70,6 +73,7 @@ export function filterPool(bank: QuestionBank, store: ProgressStore, options: Po
     if (options.level.length && !(question.difficulty && options.level.includes(question.difficulty))) return false;
     const progress = store.questions[question.clusterId];
     if (options.onlyWrong && !isInWrongNote(progress)) return false;
+    if (options.everWrong && !everWrong(progress)) return false;
     if (options.unsolvedOnly && progress && progress.history.length > 0) return false;
     return true;
   });

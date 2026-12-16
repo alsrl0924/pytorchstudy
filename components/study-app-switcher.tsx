@@ -7,6 +7,7 @@ import { Check, ChevronDown, LayoutGrid } from "lucide-react";
 const apps = [
   { id: "netstudy", label: "네트워크관리사", href: "/netstudy/" },
   { id: "linuxstudy", label: "리눅스마스터", href: "/linuxstudy/" },
+  { id: "ieipstudy", label: "정보처리산업기사", href: "/ieipstudy/" },
   { id: "vibe", label: "생성형 AI 용어집", href: "/vibe/" },
 ];
 
